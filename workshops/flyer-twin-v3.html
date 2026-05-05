@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🏆 Atelier Maqueen — Achievement Unlocked (v3 boys-friendly)</title>
+
+<style>
+  /* ───────────── A4 print frame ───────────── */
+  @page { size: A4 portrait; margin: 0; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:#000;
+    font-family: 'Press Start 2P', 'JetBrains Mono', 'Courier New', monospace;
+    color:#0a1018;
+  }
+  body{display:grid;place-items:center;min-height:100vh;padding:14px;}
+
+  /* Pixel font with web fallback (uses generic if not installed) */
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Russo+One&family=Bangers&display=swap');
+  .pixel { font-family: 'Press Start 2P', 'Courier New', monospace; }
+  .gamer { font-family: 'Russo One', 'Bangers', sans-serif; }
+
+  /* ───────────── PAGE ───────────── */
+  .page{
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    /* Deep-space gamer background — purple to black, with grid overlay */
+    background:
+      linear-gradient(rgba(124,58,237,0.04) 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg, rgba(124,58,237,0.04) 1px, transparent 1px) 0 0/24px 24px,
+      radial-gradient(ellipse at 50% 30%, #4c1d95 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 100%, #06b6d4 0%, transparent 50%),
+      linear-gradient(180deg, #0f0728 0%, #050211 100%);
+    box-shadow: 0 20px 70px rgba(0,0,0,0.7);
+    overflow: hidden;
+    border: 6px solid #fbbf24;
+    page-break-after: always;
+    color: #fef9e7;
+  }
+
+  /* HUD scanlines + particles */
+  .stars{position:absolute;inset:0;pointer-events:none;
+    background-image:
+      radial-gradient(2px 2px at 8% 12%,#fbbf24 50%,transparent 50%),
+      radial-gradient(2px 2px at 28% 8%,#22d3ee 50%,transparent 50%),
+      radial-gradient(2px 2px at 56% 16%,#a78bfa 50%,transparent 50%),
+      radial-gradient(2px 2px at 88% 22%,#fbbf24 50%,transparent 50%),
+      radial-gradient(2px 2px at 12% 38%,#22d3ee 50%,transparent 50%),
+      radial-gradient(2px 2px at 92% 48%,#ec4899 50%,transparent 50%),
+      radial-gradient(2px 2px at 32% 88%,#fbbf24 50%,transparent 50%),
+      radial-gradient(2px 2px at 78% 92%,#22d3ee 50%,transparent 50%);
+    opacity:0.85;}
+
+  .scanlines{position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 4px);
+    mix-blend-mode:overlay;opacity:0.7;}
+
+  /* ─── XP bar at top ─── */
+  .xp-bar{
+    position:relative;z-index:5;
+    margin: 6mm 8mm 0;
+    background: rgba(0,0,0,0.6);
+    border: 2px solid #fbbf24;
+    border-radius: 4px;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+  }
+  .xp-bar .lvl{color:#fbbf24;}
+  .xp-bar .track{flex:1;height:10px;background:#1e1b3a;border:1px solid #4c1d95;position:relative;overflow:hidden;}
+  .xp-bar .fill{position:absolute;inset:0;width:78%;
+    background:linear-gradient(90deg, #22d3ee, #a78bfa, #ec4899);
+    box-shadow:0 0 8px #a78bfa;}
+  .xp-bar .fill::after{content:'';position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);
+    animation:xpShine 2s linear infinite;}
+  @keyframes xpShine {0%{transform:translateX(-100%);}100%{transform:translateX(200%);}}
+  .xp-bar .pts{color:#22d3ee;}
+
+  /* ─── ACHIEVEMENT BANNER ─── */
+  .achievement{
+    position:relative;z-index:5;
+    margin: 4mm 6mm 2mm;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #fbbf24 100%);
+    border: 4px solid #1e1b3a;
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: #1e1b3a;
+    box-shadow:
+      0 0 0 3px #fbbf24,
+      0 0 20px 6px rgba(251,191,36,0.5),
+      0 4px 0 rgba(0,0,0,0.5);
+    text-align: center;
+    transform: rotate(-1deg);
+    animation: achievementGlow 1.4s ease-in-out infinite;
+  }
+  @keyframes achievementGlow {
+    0%,100% { box-shadow: 0 0 0 3px #fbbf24, 0 0 20px 6px rgba(251,191,36,0.5), 0 4px 0 rgba(0,0,0,0.5); }
+    50%     { box-shadow: 0 0 0 3px #fbbf24, 0 0 36px 12px rgba(251,191,36,0.85), 0 4px 0 rgba(0,0,0,0.5); }
+  }
+  .achievement .ico{font-size:32px;display:inline-block;vertical-align:middle;margin-right:8px;
+    animation:trophySpin 3s ease-in-out infinite;}
+  @keyframes trophySpin {0%,100%{transform:rotate(-10deg);}50%{transform:rotate(10deg);}}
+  .achievement .ttl{font-family:'Press Start 2P','Courier New',monospace;font-size:18px;letter-spacing:0.04em;display:inline-block;vertical-align:middle;}
+
+  /* ─── HERO summon-circle with mascot ─── */
+  .hero{
+    position:relative;z-index:5;
+    margin: 4mm 12mm 2mm;
+    text-align: center;
+    padding: 8mm 0 4mm;
+  }
+  .summon{
+    position:relative;
+    display:inline-block;
+    padding: 16px 28px;
+  }
+  /* Glowing magic circle */
+  .summon::before{
+    content:'';
+    position:absolute;
+    inset:-10px;
+    border:3px dashed #a78bfa;
+    border-radius:50%;
+    animation:summonSpin 8s linear infinite;
+    opacity:0.7;
+  }
+  .summon::after{
+    content:'';
+    position:absolute;
+    inset:10px;
+    border:2px dotted #22d3ee;
+    border-radius:50%;
+    animation:summonSpin 6s linear infinite reverse;
+    opacity:0.6;
+  }
+  @keyframes summonSpin {to{transform:rotate(360deg);}}
+  .summon img{
+    position:relative;z-index:2;
+    width: 130mm;
+    max-width: 100%;
+    height: auto;
+    filter:
+      drop-shadow(0 0 18px #a78bfa)
+      drop-shadow(0 0 36px rgba(34,211,238,0.6))
+      drop-shadow(0 8px 18px rgba(0,0,0,0.5));
+    animation: heroBob 2.6s ease-in-out infinite;
+  }
+  @keyframes heroBob {
+    0%,100%{transform:translateY(0) scale(1);}
+    50%   {transform:translateY(-8px) scale(1.03);}
+  }
+  /* Sparkle particles around the hero */
+  .sparkles{position:absolute;inset:0;pointer-events:none;}
+  .sparkles span{position:absolute;font-size:24px;animation:sparkleFloat 3s ease-in-out infinite;}
+  @keyframes sparkleFloat {
+    0%,100%{transform:translateY(0) scale(1);opacity:0.4;}
+    50%   {transform:translateY(-12px) scale(1.4);opacity:1;}
+  }
+
+  /* ─── Character name + rarity ─── */
+  .char-info{
+    position:relative;z-index:5;
+    text-align:center;
+    margin: 0 12mm 6mm;
+  }
+  .char-info .label{
+    font-family:'Press Start 2P','Courier New',monospace;
+    font-size:11px;
+    color:#22d3ee;
+    letter-spacing:0.15em;
+    margin-bottom:6px;
+    text-shadow:0 0 8px #22d3ee;
+  }
+  .char-info .name{
+    font-family:'Russo One','Bangers',sans-serif;
+    font-size:48px;
+    color:#fbbf24;
+    letter-spacing:0.1em;
+    text-shadow:
+      0 0 12px #fbbf24,
+      4px 4px 0 #1e1b3a,
+      6px 6px 0 #ec4899;
+    margin-bottom:4px;
+    transform:rotate(-1deg);
+  }
+  .char-info .rarity{
+    display:inline-block;
+    background: linear-gradient(90deg, #ec4899, #a78bfa, #22d3ee);
+    color:#fef9e7;
+    padding:4px 14px;
+    border-radius:999px;
+    font-family:'Press Start 2P','Courier New',monospace;
+    font-size:10px;
+    letter-spacing:0.15em;
+    border:2px solid #1e1b3a;
+    box-shadow:0 0 14px rgba(167,139,250,0.7), 0 4px 0 rgba(0,0,0,0.5);
+    text-shadow:1px 1px 0 #1e1b3a;
+  }
+  .char-info .rarity .stars{position:relative;display:inline;background:none;opacity:1;color:#fef9e7;letter-spacing:0;}
+
+  /* ─── Stats grid ─── */
+  .panels{
+    position:relative;z-index:5;
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    margin: 2mm 8mm 4mm;
+  }
+  .panel{
+    background: rgba(15, 7, 40, 0.85);
+    border: 3px solid #fbbf24;
+    border-radius: 8px;
+    padding: 8px 10px;
+    box-shadow:
+      0 0 0 1px rgba(251,191,36,0.3) inset,
+      0 4px 0 #1e1b3a;
+    color: #fef9e7;
+  }
+  .panel .ph{
+    font-family:'Press Start 2P','Courier New',monospace;
+    font-size:9px;
+    color:#fbbf24;
+    letter-spacing:0.1em;
+    border-bottom:2px solid #4c1d95;
+    padding-bottom:5px;
+    margin-bottom:6px;
+    text-align:center;
+  }
+  .stat-row{display:flex;align-items:center;gap:6px;font-size:10px;margin-bottom:4px;}
+  .stat-row .name{flex:0 0 70px;color:#22d3ee;font-family:'Press Start 2P','Courier New',monospace;font-size:8px;letter-spacing:0.05em;}
+  .stat-row .bar{flex:1;height:8px;background:#1e1b3a;border:1px solid #4c1d95;position:relative;overflow:hidden;}
+  .stat-row .bar .fill{position:absolute;inset:0;background:linear-gradient(90deg,#22c55e,#fbbf24);}
+  .stat-row .bar .fill.low{background:linear-gradient(90deg,#fbbf24,#ef4444);}
+  .stat-row .bar .fill.max{background:linear-gradient(90deg,#22d3ee,#a78bfa,#ec4899);box-shadow:0 0 6px #a78bfa;}
+  .stat-row .val{flex:0 0 36px;color:#fbbf24;font-family:'Press Start 2P',monospace;font-size:9px;text-align:right;}
+
+  .move{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:10px;}
+  .move .ico{font-size:18px;width:24px;text-align:center;}
+  .move .ttl{flex:1;color:#fef9e7;font-family:'Russo One','Bangers',sans-serif;font-size:13px;letter-spacing:0.04em;}
+  .move .badge{
+    font-family:'Press Start 2P','Courier New',monospace;
+    font-size:7px;
+    padding:2px 6px;
+    border-radius:4px;
+    border:1px solid;
+    letter-spacing:0.05em;
+  }
+  .move .badge.passive{color:#22c55e;border-color:#22c55e;background:rgba(34,197,94,0.15);}
+  .move .badge.active{color:#fbbf24;border-color:#fbbf24;background:rgba(251,191,36,0.15);}
+  .move .badge.legend{color:#a78bfa;border-color:#a78bfa;background:rgba(167,139,250,0.2);
+    box-shadow:0 0 8px rgba(167,139,250,0.5);}
+  .move .badge.cosmet{color:#ec4899;border-color:#ec4899;background:rgba(236,72,153,0.15);}
+
+  /* ─── Anti-parent mode wink badge ─── */
+  .anti-parent{
+    position:absolute;
+    top:14mm;right:6mm;
+    background:#dc2626;color:#fef9e7;
+    border:2px solid #fef9e7;
+    padding:4px 10px;border-radius:4px;
+    font-family:'Press Start 2P','Courier New',monospace;
+    font-size:7px;letter-spacing:0.08em;
+    transform:rotate(8deg);
+    z-index:6;
+    box-shadow:0 0 12px rgba(220,38,38,0.7), 0 3px 0 #1e1b3a;
+    animation: warningBlink 1.2s ease-in-out infinite;
+  }
+  @keyframes warningBlink {
+    0%,100%{opacity:1;}50%{opacity:0.6;}
+  }
+
+  /* ─── CTA at bottom ─── */
+  .cta{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    background: linear-gradient(180deg, transparent, rgba(124,58,237,0.4), #4c1d95 60%, #1e1b3a);
+    padding: 10mm 12mm 8mm;
+    text-align:center;
+    border-top:3px dashed #fbbf24;
+  }
+  .cta .enter{
+    display:inline-block;
+    background: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%);
+    color:#1e1b3a;
+    padding: 10px 28px;
+    border: 4px solid #fbbf24;
+    border-radius: 6px;
+    font-family:'Press Start 2P','Courier New',monospace;
+    font-size:13px;
+    letter-spacing:0.1em;
+    text-shadow:1px 1px 0 #fef9e7;
+    box-shadow:
+      0 0 0 2px #1e1b3a,
+      0 0 24px rgba(34,211,238,0.7),
+      0 6px 0 #fbbf24,
+      0 10px 0 #1e1b3a;
+    transform:rotate(-1deg);
+    animation: ctaPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes ctaPulse {
+    0%,100%{transform:rotate(-1deg) scale(1);}
+    50%   {transform:rotate(1deg)  scale(1.04);}
+  }
+  .cta .age-line{
+    margin-top:14px;
+    color:#fbbf24;
+    font-family:'Press Start 2P','Courier New',monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-shadow:0 0 6px rgba(251,191,36,0.6);
+  }
+  .cta .contact{
+    margin-top:8px;
+    color:#22d3ee;
+    font-family:'Press Start 2P','Courier New',monospace;
+    font-size:8px;
+    letter-spacing:0.06em;
+  }
+  .cta .contact a{color:#fef9e7;text-decoration:underline;text-decoration-color:#fbbf24;}
+
+  .brand-stamp{
+    position:absolute;
+    bottom:2mm;right:6mm;
+    font-family:'Press Start 2P','Courier New',monospace;
+    font-size:7px;
+    color:rgba(254,249,231,0.5);
+    letter-spacing:0.1em;
+  }
+
+  /* ─── Print ─── */
+  @media print {
+    body{background:#fff;padding:0;}
+    .page{box-shadow:none;border-width:5px;width:210mm;height:297mm;}
+    .scanlines{display:none;}  /* save ink */
+    .achievement,.summon img,.cta .enter,.anti-parent,.xp-bar .fill::after,.summon::before,.summon::after { animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="stars"></div>
+  <div class="scanlines"></div>
+
+  <!-- Wink badge -->
+  <div class="anti-parent">⚠ ANTI-PARENT MODE: ON</div>
+
+  <!-- XP bar -->
+  <div class="xp-bar">
+    <span class="lvl">▲ LVL 8</span>
+    <span class="track"><span class="fill"></span></span>
+    <span class="pts">XP 7800/9999</span>
+  </div>
+
+  <!-- ACHIEVEMENT banner -->
+  <div class="achievement">
+    <span class="ico">🏆</span>
+    <span class="ttl">ACHIEVEMENT UNLOCKED!</span>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="sparkles">
+      <span style="top:0%;left:8%;">✨</span>
+      <span style="top:5%;right:10%;animation-delay:0.4s;">⭐</span>
+      <span style="top:60%;left:0%;animation-delay:0.8s;">💫</span>
+      <span style="top:65%;right:2%;animation-delay:1.2s;">✨</span>
+      <span style="bottom:10%;left:30%;animation-delay:1.6s;">⭐</span>
+      <span style="bottom:5%;right:30%;animation-delay:2s;">💫</span>
+    </div>
+    <div class="summon">
+      <img src="../assets/svg/robot/twin/twin-01.svg" alt="Maqueen — character unlocked">
+    </div>
+  </div>
+
+  <!-- Character name + rarity -->
+  <div class="char-info">
+    <div class="label">▸ NEW CHARACTER UNLOCKED ◂</div>
+    <div class="name">▣ MAQUEEN ▣</div>
+    <div class="rarity"><span class="stars">★★★★★</span>&nbsp;&nbsp;LEGENDARY</div>
+  </div>
+
+  <!-- 2 stat panels side-by-side -->
+  <div class="panels">
+
+    <div class="panel">
+      <div class="ph">══ STATS ══</div>
+      <div class="stat-row">
+        <span class="name">POWER</span>
+        <span class="bar"><span class="fill max" style="width:99%;"></span></span>
+        <span class="val">999</span>
+      </div>
+      <div class="stat-row">
+        <span class="name">SPEED</span>
+        <span class="bar"><span class="fill" style="width:88%;"></span></span>
+        <span class="val">88</span>
+      </div>
+      <div class="stat-row">
+        <span class="name">BRAIN</span>
+        <span class="bar"><span class="fill" style="width:76%;"></span></span>
+        <span class="val">76</span>
+      </div>
+      <div class="stat-row">
+        <span class="name">RANGE</span>
+        <span class="bar"><span class="fill" style="width:65%;"></span></span>
+        <span class="val">4 m</span>
+      </div>
+      <div class="stat-row">
+        <span class="name">MISSIONS</span>
+        <span class="bar"><span class="fill max" style="width:100%;"></span></span>
+        <span class="val">6/6</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ph">══ SPECIAL MOVES ══</div>
+      <div class="move">
+        <span class="ico">🎤</span>
+        <span class="ttl">VOICE TOUR</span>
+        <span class="badge passive">PASSIVE</span>
+      </div>
+      <div class="move">
+        <span class="ico">🎯</span>
+        <span class="ttl">MISSION MODE</span>
+        <span class="badge active">ACTIVE</span>
+      </div>
+      <div class="move">
+        <span class="ico">🔗</span>
+        <span class="ttl">BLE LINK</span>
+        <span class="badge legend">LEGENDARY</span>
+      </div>
+      <div class="move">
+        <span class="ico">🎨</span>
+        <span class="ttl">7 SKINS</span>
+        <span class="badge cosmet">COSMETIC</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CTA -->
+  <div class="cta">
+    <div class="enter">▶ ENTER THE GAME</div>
+    <div class="age-line">► PLAYER LVL 8+ &nbsp;&nbsp; ► 0 COINS NEEDED &nbsp;&nbsp; ► OPEN ACCESS</div>
+    <div class="contact">JOIN GUILD: <a href="mailto:contact@workshop-diy.org">contact@workshop-diy.org</a></div>
+    <div class="brand-stamp">▣ MAQUEEN.LAB v3.0</div>
+  </div>
+
+</div>
+
+</body>
+</html>
