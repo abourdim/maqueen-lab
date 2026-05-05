@@ -8279,6 +8279,12 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
 #mqMascotFan .mq-fab-label { font-size: 9px;  letter-spacing: 0.10em; margin-top: 2px; }
 .mq-fan-stop    { background: radial-gradient(circle at 30% 30%, #fca5a5, #dc2626 60%, #7f1d1d); }
 .mq-fan-labs    { background: radial-gradient(circle at 30% 30%, #fed7aa, #fb923c 60%, #c2410c); }
+.mq-fan-fit     { background: radial-gradient(circle at 30% 30%, #ddd6fe, #a78bfa 60%, #6d28d9); }
+.mq-fan-fit.mq-fan-fit-active {
+  background: radial-gradient(circle at 30% 30%, #fde68a, #fbbf24 60%, #a16207);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45), 0 0 0 3px rgba(0,0,0,0.25),
+              0 0 0 8px rgba(251,191,36,0.35);
+}
 .mq-fan-connect { background: radial-gradient(circle at 30% 30%, #67e8f9, #0284c7 60%, #0c4a6e);
                   animation: mqFanConnectPulse 2s ease-in-out infinite; }
 .mq-fan-connect.mq-fan-connected {
@@ -8298,6 +8304,7 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
 #mqMascotFan.mq-fan-open .mq-fan-btn:nth-child(1) { transition-delay: 0.00s; }
 #mqMascotFan.mq-fan-open .mq-fan-btn:nth-child(2) { transition-delay: 0.06s; }
 #mqMascotFan.mq-fan-open .mq-fan-btn:nth-child(3) { transition-delay: 0.12s; }
+#mqMascotFan.mq-fan-open .mq-fan-btn:nth-child(4) { transition-delay: 0.18s; }
 
 /* HOVER-TO-PREVIEW fallback — if the user mouses over the hub area, the fan
    appears too. This guarantees button access regardless of click handler
@@ -8310,6 +8317,7 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
 #mqMascotHub:hover #mqMascotFan .mq-fan-btn:nth-child(1) { transition-delay: 0.00s; }
 #mqMascotHub:hover #mqMascotFan .mq-fan-btn:nth-child(2) { transition-delay: 0.06s; }
 #mqMascotHub:hover #mqMascotFan .mq-fan-btn:nth-child(3) { transition-delay: 0.12s; }
+#mqMascotHub:hover #mqMascotFan .mq-fan-btn:nth-child(4) { transition-delay: 0.18s; }
 /* Make the hover area slightly bigger so the fan doesn't snap shut when
    the cursor crosses the gap between mascot and fan */
 #mqMascotHub::before {
@@ -8318,7 +8326,7 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
   bottom: 88px;
   right: -10px;
   width: 110px;
-  height: 220px;
+  height: 300px;  /* fits 4 items (76 px each incl. gap) instead of 3 */
   pointer-events: auto;
   z-index: -1;
 }

@@ -57,6 +57,9 @@
       + '    <span class="mq-fab-icon">🧪</span><span class="mq-fab-label">LABS</span>'
       + '    <span class="mq-fan-badge" id="mqLabsBadge" hidden>!</span>'
       + '  </a>'
+      + '  <button id="mqFanFit" type="button" class="mq-fan-btn mq-fan-fit" title="Fit the whole app to the screen (toggle)">'
+      + '    <span class="mq-fab-icon">⊡</span><span class="mq-fab-label">FIT</span>'
+      + '  </button>'
       + '  <button id="mqFanConnect" type="button" class="mq-fan-btn mq-fan-connect" title="Connect / Disconnect robot">'
       + '    <span class="mq-fab-icon">🔗</span><span class="mq-fab-label">CONNECT</span>'
       + '  </button>'
@@ -164,6 +167,62 @@
       const isConnected = window.bleScheduler && window.bleScheduler.isConnected && window.bleScheduler.isConnected();
       if (isConnected && dc && !dc.disabled) dc.click();
       else if (cb) cb.click();
+    });
+
+    // ── ⊡ FIT button — auto-zoom so the whole app fits the viewport ──
+    // Toggles between 'fit' (browser zoom = ratio so app's natural size
+    // squeezes into the viewport) and 100%. Uses CSS `zoom` (Chromium
+    // standard) which actually re-lays-out at the new scale, so click
+    // targets stay aligned. Saves the user from manually Ctrl+- / Ctrl+0.
+    let fitActive = false;
+    document.getElementById('mqFanFit').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const btn = e.currentTarget;
+      if (fitActive) {
+        // Restore 100%
+        document.documentElement.style.zoom = '';
+        document.body.style.zoom = '';
+        btn.classList.remove('mq-fan-fit-active');
+        btn.querySelector('.mq-fab-label').textContent = 'FIT';
+        fitActive = false;
+        return;
+      }
+      // Reset first so we measure unzoomed dimensions
+      document.documentElement.style.zoom = '';
+      document.body.style.zoom = '';
+      // Use scrollWidth/scrollHeight of the doc (full content size)
+      // and clientWidth/clientHeight (viewport size)
+      const root = document.documentElement;
+      const wRatio = window.innerWidth  / Math.max(root.scrollWidth,  1);
+      const hRatio = window.innerHeight / Math.max(root.scrollHeight, 1);
+      // Pick the smaller ratio so BOTH dimensions fit; clamp to a
+      // useful range (don't shrink below 0.4 = 40%, never grow > 1)
+      const z = Math.min(1, Math.max(0.4, Math.min(wRatio, hRatio)));
+      document.body.style.zoom = z;
+      btn.classList.add('mq-fan-fit-active');
+      btn.querySelector('.mq-fab-label').textContent = Math.round(z * 100) + '%';
+      fitActive = true;
+    });
+    // Esc with fan closed always exits fit mode too
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && fitActive && !isOpen) {
+        document.body.style.zoom = '';
+        document.getElementById('mqFanFit').classList.remove('mq-fan-fit-active');
+        document.getElementById('mqFanFit').querySelector('.mq-fab-label').textContent = 'FIT';
+        fitActive = false;
+      }
+    });
+    // If the window is resized while fit is active, recompute
+    window.addEventListener('resize', () => {
+      if (!fitActive) return;
+      document.body.style.zoom = '';
+      const root = document.documentElement;
+      const z = Math.min(1, Math.max(0.4,
+        Math.min(window.innerWidth / Math.max(root.scrollWidth, 1),
+                 window.innerHeight / Math.max(root.scrollHeight, 1))));
+      document.body.style.zoom = z;
+      const lbl = document.getElementById('mqFanFit').querySelector('.mq-fab-label');
+      if (lbl) lbl.textContent = Math.round(z * 100) + '%';
     });
 
     // ── Smart contextual: BLE state → mascot status dot + connect button label ──
