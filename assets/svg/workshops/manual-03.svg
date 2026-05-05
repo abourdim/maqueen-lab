@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 130">
+      <rect width="460" height="130" fill="#02050a"/>
+      <g stroke="#1f2937" stroke-width="0.5">
+        <line x1="0" y1="32" x2="460" y2="32"/><line x1="0" y1="64" x2="460" y2="64"/><line x1="0" y1="96" x2="460" y2="96"/>
+      </g>
+      <polygon points="100,40 110,65 90,65" fill="none" stroke="#ff6b00" stroke-width="1.5"/>
+      <polygon points="200,90 210,115 190,115" fill="none" stroke="#ff6b00" stroke-width="1.5"/>
+      <polygon points="300,40 310,65 290,65" fill="none" stroke="#ff6b00" stroke-width="1.5"/>
+      <polygon points="400,90 410,115 390,115" fill="none" stroke="#ff6b00" stroke-width="1.5"/>
+      <path d="M 30 70 Q 100 90 150 50 T 250 90 Q 300 110 350 50 T 440 70" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="4 3"/>
+      <g transform="translate(20 60)">
+        <rect width="22" height="14" fill="#00d4ff"/>
+        <circle cx="4" cy="16" r="2" fill="#22c55e"/>
+        <circle cx="18" cy="16" r="2" fill="#22c55e"/>
+      </g>
+    </svg>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+                                                    <defs>
+                                                        <radialGradient id="mqGaugeFaceSpeed" cx="50%" cy="50%" r="50%">
+                                                            <stop offset="0%" stop-color="#0c1d3a"/>
+                                                            <stop offset="100%" stop-color="#020a14"/>
+                                                        </radialGradient>
+                                                    </defs>
+                                                    <!-- Face -->
+                                                    <circle cx="50" cy="50" r="46" fill="url(#mqGaugeFaceSpeed)" stroke="#1d3556" stroke-width="1.2"/>
+                                                    <!-- Tick marks (270° sweep, -135° to +135°) -->
+                                                    <g class="mq-gauge-ticks" stroke="#93a8c4" stroke-linecap="round">
+                                                        <!-- Major ticks at 0%, 25%, 50%, 75%, 100% -->
+                                                        <line x1="50" y1="10" x2="50" y2="16" stroke-width="1.2" transform="rotate(-135 50 50)"/>
+                                                        <line x1="50" y1="10" x2="50" y2="16" stroke-width="1.2" transform="rotate(-67.5 50 50)"/>
+                                                        <line x1="50" y1="10" x2="50" y2="16" stroke-width="1.2"/>
+                                                        <line x1="50" y1="10" x2="50" y2="16" stroke-width="1.2" transform="rotate(67.5 50 50)"/>
+                                                        <line x1="50" y1="10" x2="50" y2="16" stroke-width="1.2" transform="rotate(135 50 50)"/>
+                                                        <!-- Minor ticks every 13.5° between majors -->
+                                                        <g stroke-width="0.6" opacity="0.55">
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(-121.5 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(-108 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(-94.5 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(-81 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(-54 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(-40.5 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(-27 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(-13.5 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(13.5 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(27 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(40.5 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(54 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(81 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(94.5 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(108 50 50)"/>
+                                                            <line x1="50" y1="10" x2="50" y2="14" transform="rotate(121.5 50 50)"/>
+                                                        </g>
+                                                    </g>
+                                                    <!-- Number labels at 0 / 50% / 100% -->
+                                                    <g fill="var(--text-secondary, #93a8c4)" font-family="JetBrains Mono, monospace" font-size="6" text-anchor="middle">
+                                                        <text x="18" y="86">0</text>
+                                                        <text x="50" y="20">15</text>
+                                                        <text x="82" y="86">30</text>
+                                                    </g>
+                                                    <!-- PEAK marker — red thin needle that climbs to peak and stays -->
+                                                    <line id="mqGaugePeakSpeed" x1="50" y1="50" x2="50" y2="14" stroke="#f87171" stroke-width="0.7" stroke-linecap="round" opacity="0.85" transform="rotate(-135 50 50)"/>
+                                                    <!-- Main needle -->
+                                                    <g id="mqGaugeNeedleSpeed" transform="rotate(-135 50 50)" style="transition:transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                                                        <polygon points="50,52 50.5,18 49.5,18" fill="var(--gauge-color)" stroke="var(--gauge-color)" stroke-width="0.4"/>
+                                                    </g>
+                                                    <!-- Center pin -->
+                                                    <circle cx="50" cy="50" r="3" fill="#1d3556" stroke="var(--gauge-color)" stroke-width="0.8"/>
+                                                    <circle cx="50" cy="50" r="1" fill="var(--gauge-color)"/>
+                                                    <!-- Glass reflection sweep -->
+                                                    <path d="M 12 36 A 40 40 0 0 1 64 12" stroke="rgba(255,255,255,0.06)" stroke-width="3" fill="none"/>
+                                                </svg>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 140">
+      <defs>
+        <marker id="ar1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22c55e"/></marker>
+      </defs>
+      <line x1="50" y1="70" x2="650" y2="70" stroke="#22c55e" stroke-width="1" stroke-dasharray="3 3"/>
+      <g font-family="monospace" font-size="11" fill="#e2e8f0">
+        <g transform="translate(100 70)">
+          <rect x="-40" y="-22" width="80" height="44" fill="#0e1424" stroke="#22c55e" stroke-width="1.5"/>
+          <text y="3" text-anchor="middle" fill="#22c55e" font-weight="700">1 · WATCH</text>
+          <text y="40" text-anchor="middle" fill="#94a3b8">Robi shows</text>
+        </g>
+        <g transform="translate(280 70)">
+          <rect x="-40" y="-22" width="80" height="44" fill="#0e1424" stroke="#00d4ff" stroke-width="1.5"/>
+          <text y="3" text-anchor="middle" fill="#00d4ff" font-weight="700">2 · TRY</text>
+          <text y="40" text-anchor="middle" fill="#94a3b8">free play</text>
+        </g>
+        <g transform="translate(460 70)">
+          <rect x="-40" y="-22" width="80" height="44" fill="#0e1424" stroke="#ffcc00" stroke-width="1.5"/>
+          <text y="3" text-anchor="middle" fill="#ffcc00" font-weight="700">3 · CHALLENGE</text>
+          <text y="40" text-anchor="middle" fill="#94a3b8">do the goal</text>
+        </g>
+        <g transform="translate(640 70)">
+          <rect x="-40" y="-22" width="80" height="44" fill="#0e1424" stroke="#ff6b00" stroke-width="1.5"/>
+          <text y="3" text-anchor="middle" fill="#ff6b00" font-weight="700">4 · SHARE</text>
+          <text y="40" text-anchor="middle" fill="#94a3b8">what we learned</text>
+        </g>
+      </g>
+    </svg>

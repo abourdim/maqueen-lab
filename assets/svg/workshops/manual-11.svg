@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="d4-arena" viewBox="0 0 400 200" style="width:100%;">
+        <rect width="400" height="200" fill="#02050a"/>
+        <rect x="10" y="10" width="380" height="180" fill="none" stroke="#ff3344" stroke-width="2"/>
+        <g stroke="#1f2937" stroke-width="0.3">
+          <line x1="100" y1="0" x2="100" y2="200"/><line x1="200" y1="0" x2="200" y2="200"/><line x1="300" y1="0" x2="300" y2="200"/>
+          <line x1="0" y1="50" x2="400" y2="50"/><line x1="0" y1="100" x2="400" y2="100"/><line x1="0" y1="150" x2="400" y2="150"/>
+        </g>
+        <g id="d4-bot" transform="translate(200 100)">
+          <rect x="-15" y="-10" width="30" height="20" fill="none" stroke="#22c55e" stroke-width="2"/>
+          <text y="3" text-anchor="middle" fill="#22c55e" font-size="9" font-weight="700" font-family="monospace" id="d4-lbl">RDY</text>
+        </g>
+      </svg>

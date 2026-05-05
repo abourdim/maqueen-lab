@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <line x1="60" y1="6" x2="60" y2="22" stroke="var(--cyan)" stroke-width="3" stroke-linecap="round"/>
+      <circle class="antenna" cx="60" cy="5" r="4" fill="var(--amber)"/>
+      <circle cx="60" cy="5" r="7" fill="none" stroke="var(--amber)" stroke-width="1" opacity="0.5"/>
+      <rect x="26" y="22" width="68" height="50" rx="14" fill="var(--bg-soft)" stroke="var(--amber)" stroke-width="2.5"/>
+      <rect x="34" y="34" width="52" height="24" rx="6" fill="var(--ink)" stroke="var(--cyan)" stroke-width="2"/>
+      <g class="eyes">
+        <circle cx="46" cy="46" r="3.5" fill="var(--amber)"/>
+        <circle cx="74" cy="46" r="3.5" fill="var(--amber)"/>
+      </g>
+      <circle cx="46" cy="46" r="6" fill="var(--amber)" opacity="0.15"/>
+      <circle cx="74" cy="46" r="6" fill="var(--amber)" opacity="0.15"/>
+      <path d="M 42 66 L 78 66" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="48" cy="66" r="1.2" fill="var(--cyan)"/>
+      <circle cx="60" cy="66" r="1.2" fill="var(--cyan)"/>
+      <circle cx="72" cy="66" r="1.2" fill="var(--cyan)"/>
+      <rect x="32" y="72" width="56" height="28" rx="6" fill="var(--bg-soft)" stroke="var(--amber)" stroke-width="2"/>
+      <rect x="38" y="78" width="44" height="14" rx="3" fill="var(--ink)" stroke="var(--border)"/>
+      <line x1="42" y1="85" x2="56" y2="85" stroke="var(--amber)" stroke-width="1.5"/>
+      <line x1="42" y1="88" x2="62" y2="88" stroke="var(--cyan)" stroke-width="1.2" opacity="0.7"/>
+      <circle class="led-l" cx="44" cy="96" r="2" fill="var(--amber)"/>
+      <circle class="led-r" cx="76" cy="96" r="2" fill="var(--orange)"/>
+      <rect x="14" y="76" width="14" height="18" rx="4" fill="var(--steel)" stroke="var(--ink)" stroke-width="1"/>
+      <rect x="92" y="76" width="14" height="18" rx="4" fill="var(--steel)" stroke="var(--ink)" stroke-width="1"/>
+      <ellipse cx="40" cy="106" rx="8" ry="4" fill="var(--ink)" stroke="var(--amber)" stroke-width="1.5"/>
+      <ellipse cx="80" cy="106" rx="8" ry="4" fill="var(--ink)" stroke="var(--amber)" stroke-width="1.5"/>
+    </svg>

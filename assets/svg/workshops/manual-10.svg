@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 180">
+      <defs><marker id="arA" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#22c55e"/></marker></defs>
+      <g font-family="monospace" font-size="11">
+        <rect x="20" y="40" width="110" height="60" fill="#0e1424" stroke="#00d4ff" stroke-width="2"/>
+        <text x="75" y="65" text-anchor="middle" fill="#00d4ff" font-weight="700">[01] SENSE</text>
+        <text x="75" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">read channels</text>
+        <line x1="135" y1="70" x2="165" y2="70" stroke="#22c55e" stroke-width="2" marker-end="url(#arA)"/>
+        <rect x="170" y="40" width="110" height="60" fill="#0e1424" stroke="#ffcc00" stroke-width="2"/>
+        <text x="225" y="65" text-anchor="middle" fill="#ffcc00" font-weight="700">[02] DECIDE</text>
+        <text x="225" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">apply rules</text>
+        <line x1="285" y1="70" x2="315" y2="70" stroke="#22c55e" stroke-width="2" marker-end="url(#arA)"/>
+        <rect x="320" y="40" width="110" height="60" fill="#0e1424" stroke="#22c55e" stroke-width="2"/>
+        <text x="375" y="65" text-anchor="middle" fill="#22c55e" font-weight="700">[03] ACTUATE</text>
+        <text x="375" y="82" text-anchor="middle" fill="#94a3b8" font-size="10">drive motors</text>
+        <path d="M 375 100 Q 375 150 225 150 T 75 100" fill="none" stroke="#ff6b00" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arA)"/>
+        <text x="225" y="170" text-anchor="middle" fill="#ff6b00" font-weight="700">// LOOP @ 10 Hz</text>
+      </g>
+    </svg>

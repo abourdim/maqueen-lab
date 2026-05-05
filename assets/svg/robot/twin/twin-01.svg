@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="chassis" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#1a1f28"/>
+          <stop offset="100%" stop-color="#04060a"/>
+        </linearGradient>
+        <radialGradient id="rim" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#fde68a"/>
+          <stop offset="50%" stop-color="#fbbf24"/>
+          <stop offset="100%" stop-color="#a16207"/>
+        </radialGradient>
+        <radialGradient id="motorG" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#fff"/>
+          <stop offset="50%" stop-color="#fbbf24"/>
+          <stop offset="100%" stop-color="#7c5a32"/>
+        </radialGradient>
+      </defs>
+
+      <!-- floor shadow -->
+      <ellipse cx="400" cy="600" rx="280" ry="22" fill="#000" opacity="0.5"/>
+
+      <!-- LEFT wheel (chunky toy wheel — tread, 5-spoke star rim, hub, speed lines) -->
+      <g id="wheel-l">
+        <!-- speed lines (left of wheel, hinting motion) -->
+        <g opacity="0.5">
+          <line x1="55" y1="440" x2="85" y2="440" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <line x1="60" y1="460" x2="90" y2="460" stroke="#fff"    stroke-width="3" stroke-linecap="round"/>
+          <line x1="55" y1="480" x2="85" y2="480" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <!-- chunky black tire with rounded outline -->
+        <circle cx="150" cy="460" r="80" fill="#0a0a0a" stroke="#000" stroke-width="3"/>
+        <!-- tire tread blocks around perimeter -->
+        <g transform="translate(150 460)">
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(30)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(60)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(90)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(120)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(150)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(180)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(210)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(240)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(270)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(300)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(330)"/>
+        </g>
+        <!-- yellow rim with 5-spoke star, spins -->
+        <g transform="translate(150 460)" style="transform-origin:150px 460px;transform-box:fill-box;animation:spin 1.4s linear infinite;">
+          <circle cx="0" cy="0" r="58" fill="url(#rim)" stroke="#000" stroke-width="3"/>
+          <!-- 5-pointed star spokes -->
+          <g stroke="#000" stroke-width="3" fill="none" stroke-linecap="round">
+            <line x1="0" y1="0" x2="0"     y2="-50"/>
+            <line x1="0" y1="0" x2="47.6"  y2="-15.5"/>
+            <line x1="0" y1="0" x2="29.4"  y2="40.5"/>
+            <line x1="0" y1="0" x2="-29.4" y2="40.5"/>
+            <line x1="0" y1="0" x2="-47.6" y2="-15.5"/>
+          </g>
+          <!-- chrome center hub -->
+          <circle cx="0" cy="0" r="14" fill="#9ca3af" stroke="#000" stroke-width="2"/>
+          <circle cx="0" cy="0" r="6"  fill="#1f2937"/>
+          <!-- highlight reflection -->
+          <ellipse cx="-4" cy="-4" rx="3" ry="2" fill="#fff" opacity="0.6"/>
+        </g>
+        <!-- dust puff underneath -->
+        <ellipse cx="150" cy="552" rx="14" ry="5" fill="#fff" opacity="0.35">
+          <animate attributeName="rx" values="10;18;10" dur="0.9s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.5;0.1;0.5" dur="0.9s" repeatCount="indefinite"/>
+        </ellipse>
+      </g>
+
+      <!-- RIGHT wheel (mirror of left) -->
+      <g id="wheel-r">
+        <g opacity="0.5">
+          <line x1="715" y1="440" x2="745" y2="440" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <line x1="710" y1="460" x2="740" y2="460" stroke="#fff"    stroke-width="3" stroke-linecap="round"/>
+          <line x1="715" y1="480" x2="745" y2="480" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <circle cx="650" cy="460" r="80" fill="#0a0a0a" stroke="#000" stroke-width="3"/>
+        <g transform="translate(650 460)">
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(30)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(60)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(90)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(120)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(150)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(180)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(210)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(240)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(270)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(300)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(330)"/>
+        </g>
+        <g transform="translate(650 460)" style="transform-origin:650px 460px;transform-box:fill-box;animation:spin 1.4s linear infinite;">
+          <circle cx="0" cy="0" r="58" fill="url(#rim)" stroke="#000" stroke-width="3"/>
+          <g stroke="#000" stroke-width="3" fill="none" stroke-linecap="round">
+            <line x1="0" y1="0" x2="0"     y2="-50"/>
+            <line x1="0" y1="0" x2="47.6"  y2="-15.5"/>
+            <line x1="0" y1="0" x2="29.4"  y2="40.5"/>
+            <line x1="0" y1="0" x2="-29.4" y2="40.5"/>
+            <line x1="0" y1="0" x2="-47.6" y2="-15.5"/>
+          </g>
+          <circle cx="0" cy="0" r="14" fill="#9ca3af" stroke="#000" stroke-width="2"/>
+          <circle cx="0" cy="0" r="6"  fill="#1f2937"/>
+          <ellipse cx="-4" cy="-4" rx="3" ry="2" fill="#fff" opacity="0.6"/>
+        </g>
+        <ellipse cx="650" cy="552" rx="14" ry="5" fill="#fff" opacity="0.35">
+          <animate attributeName="rx" values="10;18;10" dur="0.9s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.5;0.1;0.5" dur="0.9s" repeatCount="indefinite"/>
+        </ellipse>
+      </g>
+
+      <!-- Body (tilts via JS on accel) -->
+      <g id="body" style="transform-origin:400px 460px;animation:bob 1.6s ease-in-out infinite;">
+        <path d="M 230 400 Q 230 340 290 320 L 510 320 Q 570 340 570 400 L 570 480 Q 570 510 540 510 L 260 510 Q 230 510 230 480 Z"
+              fill="url(#chassis)" stroke="#000" stroke-width="4"/>
+
+        <!-- Motors -->
+        <g transform="translate(220, 450)">
+          <rect x="-20" y="-22" width="44" height="44" rx="6" fill="url(#motorG)" stroke="#000" stroke-width="3"/>
+          <circle cx="2" cy="0" r="14" fill="#1f2937" stroke="#000" stroke-width="2"/>
+          <g style="transform-origin:222px 450px;animation:spin 0.6s linear infinite;">
+            <circle r="5" fill="#9ca3af"/>
+          </g>
+          <text y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">MOTOR L</text>
+        </g>
+        <g transform="translate(580, 450)">
+          <rect x="-24" y="-22" width="44" height="44" rx="6" fill="url(#motorG)" stroke="#000" stroke-width="3"/>
+          <circle cx="-2" cy="0" r="14" fill="#1f2937" stroke="#000" stroke-width="2"/>
+          <text y="36" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">MOTOR R</text>
+        </g>
+
+        <!-- 4 RGB LEDs row (decorative — clickable to flash demo color) -->
+        <g class="click-zone" id="led-1" data-led="1">
+          <circle cx="320" cy="500" r="20" fill="#ef4444" opacity="0.3"/>
+          <circle cx="320" cy="500" r="11" fill="#ef4444" stroke="#000" stroke-width="2.5"/>
+        </g>
+        <g class="click-zone" id="led-2" data-led="2">
+          <circle cx="374" cy="500" r="20" fill="#22c55e" opacity="0.3"/>
+          <circle cx="374" cy="500" r="11" fill="#22c55e" stroke="#000" stroke-width="2.5"/>
+        </g>
+        <g class="click-zone" id="led-3" data-led="3">
+          <circle cx="428" cy="500" r="20" fill="#3b82f6" opacity="0.3"/>
+          <circle cx="428" cy="500" r="11" fill="#3b82f6" stroke="#000" stroke-width="2.5"/>
+        </g>
+        <g class="click-zone" id="led-4" data-led="4">
+          <circle cx="482" cy="500" r="20" fill="#fbbf24" opacity="0.3"/>
+          <circle cx="482" cy="500" r="11" fill="#fbbf24" stroke="#000" stroke-width="2.5"/>
+        </g>
+
+        <!-- Top deck + battery -->
+        <path d="M 280 320 L 520 320 L 540 360 L 260 360 Z" fill="rgba(229,231,235,0.55)" stroke="#000" stroke-width="3"/>
+        <g transform="translate(450, 326)">
+          <rect width="80" height="32" rx="4" fill="#dc2626" stroke="#000" stroke-width="3"/>
+          <text x="40" y="14" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">3.7V Li-Po</text>
+          <text x="40" y="26" text-anchor="middle" fill="#fff" font-size="7">⚡ <tspan id="bat-pct">--</tspan></text>
+        </g>
+
+        <!-- micro:bit + matrix (LIVE — click to cycle, also mirrors RX) -->
+        <g class="click-zone" id="matrix-zone">
+          <rect x="330" y="380" width="120" height="100" rx="6" fill="#1a3a5a" stroke="#000" stroke-width="3"/>
+          <rect x="330" y="478" width="120" height="8" fill="#fbbf24" stroke="#000" stroke-width="1"/>
+          <text x="390" y="394" text-anchor="middle" fill="#fff" font-size="8" font-weight="900">micro:bit V2</text>
+          <g id="matrix-grid" transform="translate(370, 408)"><!-- 5x5 cells injected by JS --></g>
+          <g class="click-zone" id="btn-A">
+            <circle cx="344" cy="438" r="8" fill="#000" stroke="#fff" stroke-width="2"/>
+            <text x="344" y="442" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">A</text>
+          </g>
+          <g class="click-zone" id="btn-B">
+            <circle cx="436" cy="438" r="8" fill="#000" stroke="#fff" stroke-width="2"/>
+            <text x="436" y="442" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">B</text>
+          </g>
+        </g>
+
+        <!-- caster + IR + blush -->
+        <circle cx="400" cy="495" r="11" fill="#fff" stroke="#000" stroke-width="2.5"/>
+        <ellipse cx="400" cy="488" rx="11" ry="6" fill="#0a0a0a" stroke="#000" stroke-width="2"/>
+        <circle cx="400" cy="488" r="3" fill="#f472b6"><animate attributeName="opacity" values="1;0.3;1" dur="1.4s" repeatCount="indefinite"/></circle>
+        <ellipse cx="270" cy="455" rx="14" ry="9" fill="#f472b6" opacity="0.65"/>
+        <ellipse cx="530" cy="455" rx="14" ry="9" fill="#f472b6" opacity="0.65"/>
+
+        <!-- Buzzer (LIVE click) -->
+        <g class="click-zone" id="buzzer-zone" transform="translate(530, 460)">
+          <circle r="12" fill="#0a0a0a" stroke="#fbbf24" stroke-width="2.5"/>
+          <text y="3" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="900">♪</text>
+          <path d="M 16 -6 Q 24 0 16 6" fill="none" stroke="#fbbf24" stroke-width="2"><animate attributeName="opacity" values="1;0;1" dur="1.2s" repeatCount="indefinite"/></path>
+        </g>
+
+        <!-- line sensors -->
+        <rect x="385" y="510" width="10" height="6" fill="#22d3ee" stroke="#000" stroke-width="1"><animate attributeName="opacity" values="0.5;1;0.5" dur="1.2s" repeatCount="indefinite"/></rect>
+        <rect x="405" y="510" width="10" height="6" fill="#22d3ee" stroke="#000" stroke-width="1"><animate attributeName="opacity" values="1;0.5;1" dur="1.2s" repeatCount="indefinite"/></rect>
+      </g>
+
+      <!-- Servo arm + ULTRASONIC HEAD with googly eyes -->
+      <g style="transform-origin:400px 320px;animation:sweep 4s ease-in-out infinite;">
+        <line x1="400" y1="320" x2="400" y2="200" stroke="#000" stroke-width="9"/>
+        <line x1="400" y1="320" x2="400" y2="200" stroke="#9ca3af" stroke-width="5"/>
+        <rect x="380" y="240" width="40" height="50" rx="6" fill="#fbbf24" stroke="#000" stroke-width="3"/>
+        <text x="400" y="270" text-anchor="middle" fill="#000" font-size="10" font-weight="900">SERVO</text>
+
+        <g transform="translate(290, 100)">
+          <rect width="220" height="100" rx="14" fill="#1f2937" stroke="#000" stroke-width="4"/>
+          <circle cx="60" cy="50" r="32" fill="#374151" stroke="#000" stroke-width="3"/>
+          <circle cx="160" cy="50" r="32" fill="#374151" stroke="#000" stroke-width="3"/>
+          <!-- ping rings (decorative — could pulse based on incoming distance later) -->
+          <circle id="ping1" cx="110" cy="50" r="14" fill="none" stroke="#22d3ee" stroke-width="3" opacity="0.85"><animate attributeName="r" values="14;46;14" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.85;0;0.85" dur="1.4s" repeatCount="indefinite"/></circle>
+          <text x="110" y="92" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="900">DFROBOT</text>
+
+          <!-- Googly eyes -->
+          <g transform="translate(0, -38)" style="animation:bob 2.2s ease-in-out infinite;">
+            <circle cx="60" cy="20" r="26" fill="#fff" stroke="#000" stroke-width="4"/>
+            <g style="transform-origin:60px 20px;animation:blinkEye 4s infinite;">
+              <ellipse cx="60" cy="20" rx="22" ry="22" fill="#fff"/>
+              <g id="pupil-l" style="animation:pupilWiggle 2.5s ease-in-out infinite;">
+                <circle cx="60" cy="20" r="11" fill="#1e40af"/>
+                <circle cx="63" cy="17" r="3" fill="#fff"/>
+              </g>
+            </g>
+            <circle cx="160" cy="20" r="26" fill="#fff" stroke="#000" stroke-width="4"/>
+            <g style="transform-origin:160px 20px;animation:blinkEye 4s infinite;">
+              <ellipse cx="160" cy="20" rx="22" ry="22" fill="#fff"/>
+              <g id="pupil-r" style="animation:pupilWiggle 2.5s ease-in-out infinite 0.3s;">
+                <circle cx="160" cy="20" r="11" fill="#1e40af"/>
+                <circle cx="163" cy="17" r="3" fill="#fff"/>
+              </g>
+            </g>
+            <ellipse cx="40" cy="44" rx="10" ry="6" fill="#f472b6" opacity="0.7"/>
+            <ellipse cx="180" cy="44" rx="10" ry="6" fill="#f472b6" opacity="0.7"/>
+          </g>
+        </g>
+      </g>
+    </svg>

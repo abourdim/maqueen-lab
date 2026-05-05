@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="mqStackFlowSvg" viewBox="0 0 600 100" preserveAspectRatio="none" style="width:100%; height:64px; display:block;">
+                            <defs>
+                                <linearGradient id="mqStackLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%"  stop-color="var(--accent, #38bdf8)" stop-opacity="0.45"/>
+                                    <stop offset="100%" stop-color="var(--accent, #38bdf8)" stop-opacity="0.45"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Connecting line -->
+                            <line x1="40" y1="30" x2="560" y2="30" stroke="url(#mqStackLine)" stroke-width="1.6" stroke-dasharray="2 4"/>
+                            <!-- 6 stage nodes — circle + label. Bumped label font-size 8→13
+                                 and node radius 11→13 so the labels are actually readable
+                                 in the narrow rail context. ViewBox grew 70→80 to give
+                                 the bigger labels vertical room. -->
+                            <g font-family="JetBrains Mono, monospace" font-size="12" font-weight="400" text-anchor="middle">
+                                <g transform="translate(40 30)">
+                                    <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
+                                    <text fill="var(--accent, #38bdf8)" font-size="20" y="7">🌐</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">Browser</text>
+                                </g>
+                                <g transform="translate(144 30)">
+                                    <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
+                                    <text fill="var(--accent, #38bdf8)" font-size="20" y="7">⏳</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">Queue</text>
+                                </g>
+                                <g transform="translate(248 30)">
+                                    <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
+                                    <text fill="var(--accent, #38bdf8)" font-size="20" y="7">📡</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">BLE</text>
+                                </g>
+                                <g transform="translate(352 30)">
+                                    <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
+                                    <text fill="var(--accent, #38bdf8)" font-size="20" y="7">🤖</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">micro:bit</text>
+                                </g>
+                                <g transform="translate(456 30)">
+                                    <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
+                                    <text fill="var(--accent, #38bdf8)" font-size="20" y="7">⚙️</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">Driver</text>
+                                </g>
+                                <g transform="translate(560 30)">
+                                    <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
+                                    <text fill="var(--accent, #38bdf8)" font-size="20" y="7">🎯</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">Output</text>
+                                </g>
+                            </g>
+                            <!-- Particle layer — JS appends animated dots here -->
+                            <g id="mqStackFlowParticles"></g>
+                        </svg>

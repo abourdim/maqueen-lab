@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="width:100%;height:100%;position:absolute;inset:0;">
+      <!-- shadow on panel -->
+      <ellipse cx="50" cy="92" rx="36" ry="6" fill="rgba(0,0,0,0.55)"/>
+      <!-- base ring -->
+      <circle cx="50" cy="50" r="44" fill="#0a0a0a"/>
+      <!-- knob body w/ chrome gradient -->
+      <defs>
+        <radialGradient id="kg30" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#fafafa"/>
+          <stop offset="35%" stop-color="#9ca3af"/>
+          <stop offset="75%" stop-color="#374151"/>
+          <stop offset="100%" stop-color="#0a0a0a"/>
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="40" fill="url(#kg30)"/>
+      <line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(0 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(15 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(30 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(45 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(60 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(75 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(90 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(105 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(120 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(135 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(150 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(165 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(180 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(195 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(210 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(225 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(240 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(255 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(270 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(285 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(300 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(315 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(330 50 50)"/><line x1="50" y1="14" x2="50" y2="20" stroke="rgba(0,0,0,0.6)" stroke-width="1.2" transform="rotate(345 50 50)"/>
+      <!-- top dish -->
+      <circle cx="50" cy="50" r="22" fill="radial-gradient(circle,#1f2937,#000)" stroke="#000" stroke-width="0.6"/>
+      <circle cx="50" cy="50" r="22" fill="url(#kg30)" opacity="0.65"/>
+      <!-- pointer line -->
+      <line x1="50" y1="50" x2="50" y2="14" stroke="#22c55e" stroke-width="3" stroke-linecap="round" transform="rotate(30 50 50)" style="filter:drop-shadow(0 0 2px #22c55e);"/>
+      <circle cx="50" cy="50" r="3" fill="#000"/>
+      <!-- highlight -->
+      <ellipse cx="38" cy="32" rx="14" ry="6" fill="rgba(255,255,255,0.35)"/>
+    </svg>

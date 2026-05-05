@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="mqOdoSvg" viewBox="-100 -100 200 200" preserveAspectRatio="xMidYMid meet">
+                                                <defs>
+                                                    <marker id="mqOdoArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+                                                        <path d="M0,0 L8,4 L0,8 z" fill="#fb923c"/>
+                                                    </marker>
+                                                </defs>
+                                                <!-- Concentric range rings + crosshair grid -->
+                                                <g fill="none" stroke="var(--border, #1d3556)" stroke-width="0.4" stroke-opacity="0.55">
+                                                    <line x1="-100" y1="0" x2="100" y2="0"/>
+                                                    <line x1="0" y1="-100" x2="0" y2="100"/>
+                                                    <circle cx="0" cy="0" r="25"/>
+                                                    <circle cx="0" cy="0" r="50"/>
+                                                    <circle cx="0" cy="0" r="75"/>
+                                                </g>
+                                                <!-- Scale label (auto-updated by JS) -->
+                                                <text id="mqOdoScale" x="-94" y="92" font-family="JetBrains Mono, monospace" font-size="6" fill="var(--text-secondary, #93a8c4)" opacity="0.7">grid · 25 cm</text>
+                                                <!-- Origin marker (where the robot started / was last reset) -->
+                                                <g pointer-events="none">
+                                                    <circle cx="0" cy="0" r="2" fill="none" stroke="#4ade80" stroke-width="0.6" stroke-dasharray="1 1"/>
+                                                    <text x="3" y="-3" font-family="JetBrains Mono, monospace" font-size="5" fill="#4ade80" opacity="0.6">origin</text>
+                                                </g>
+                                                <!-- 🎯 Challenge target shape — dashed outline UNDER everything else
+                                                     so the trail visually covers it as the user drives. Empty unless
+                                                     a challenge is selected. -->
+                                                <polyline id="mqOdoTarget" points="" fill="none" stroke="#facc15" stroke-width="0.7" stroke-dasharray="2 2" opacity="0.55" pointer-events="none"/>
+                                                <!-- Obstacles projected from sonar — drawn UNDER the trail
+                                                     so the robot's path stays on top, but ABOVE the grid. -->
+                                                <g id="mqOdoObstacles" pointer-events="none"></g>
+                                                <!-- The trail itself (filled by JS) -->
+                                                <polyline id="mqOdoTrail" points="" fill="none" stroke="#4ade80" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+                                                <!-- 🖊️ Turtle preview path + draw-mode waypoints -->
+                                                <polyline id="mqTurtlePreview" points="" fill="none" stroke="#facc15" stroke-width="1.6" stroke-dasharray="5,3" opacity="0.85" pointer-events="none"/>
+                                                <g id="mqWaypointDots" pointer-events="none"></g>
+                                                <!-- 📍 Home pin — drag to set the replay origin -->
+                                                <g id="mqHomePinGroup" transform="translate(0 0)" style="cursor:grab" title="Drag to set replay starting position">
+                                                    <circle r="7" fill="rgba(0,0,0,0.45)" stroke="#38bdf8" stroke-width="1.5"/>
+                                                    <line x1="0" y1="-10" x2="0" y2="10" stroke="#38bdf8" stroke-width="1.2"/>
+                                                    <line x1="-10" y1="0" x2="10" y2="0" stroke="#38bdf8" stroke-width="1.2"/>
+                                                    <circle r="2" fill="#38bdf8"/>
+                                                    <text y="-11" font-size="4.5" text-anchor="middle" fill="#38bdf8" font-family="JetBrains Mono,monospace" font-weight="700">HOME</text>
+                                                </g>
+                                                <!-- Replay start-point marker — moved by the scrubber -->
+                                                <g id="mqReplayStartDot" display="none">
+                                                    <circle r="5" fill="#f97316" stroke="#fff" stroke-width="1.2" opacity="0.9"/>
+                                                    <text y="-8" font-size="5" text-anchor="middle" fill="#f97316" font-family="JetBrains Mono,monospace" font-weight="700">▶</text>
+                                                </g>
+                                                <!-- Robot indicator: dot + heading triangle -->
+                                                <g id="mqOdoRobot" transform="translate(0 0) rotate(0)">
+                                                    <circle cx="0" cy="0" r="3.2" fill="#fb923c"/>
+                                                    <polygon points="0,-7 -3,-1 3,-1" fill="#fb923c"/>
+                                                </g>
+                                                <!-- Compass needle (top-right corner) — rotates with heading -->
+                                                <g transform="translate(78 -78)">
+                                                    <circle r="13" fill="rgba(0,0,0,0.35)" stroke="var(--border, #1d3556)" stroke-width="0.4"/>
+                                                    <text y="-7.5" font-family="JetBrains Mono, monospace" font-size="5" text-anchor="middle" fill="#f87171" font-weight="700">N</text>
+                                                    <text y="9.5" font-family="JetBrains Mono, monospace" font-size="5" text-anchor="middle" fill="var(--text-secondary, #93a8c4)">S</text>
+                                                    <text x="-7.5" y="1.8" font-family="JetBrains Mono, monospace" font-size="5" text-anchor="middle" fill="var(--text-secondary, #93a8c4)">W</text>
+                                                    <text x="7.5" y="1.8" font-family="JetBrains Mono, monospace" font-size="5" text-anchor="middle" fill="var(--text-secondary, #93a8c4)">E</text>
+                                                    <g id="mqOdoCompass" transform="rotate(0)">
+                                                        <polygon points="0,-9 -1.8,1.2 0,0.5 1.8,1.2" fill="#f87171"/>
+                                                        <polygon points="0,9 -1.8,-1.2 0,-0.5 1.8,-1.2" fill="#93a8c4"/>
+                                                        <circle cx="0" cy="0" r="1" fill="#fb923c"/>
+                                                    </g>
+                                                </g>
+                                            </svg>

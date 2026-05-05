@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 30 200 160" style="width:100%; height:auto; overflow:visible;">
+                                                    <defs>
+                                                        <linearGradient id="mqServoBodyG2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                            <stop offset="0%"  stop-color="#1f2937"/>
+                                                            <stop offset="50%" stop-color="#111827"/>
+                                                            <stop offset="100%" stop-color="#030712"/>
+                                                        </linearGradient>
+                                                        <radialGradient id="mqServoWellG2" cx="50%" cy="50%" r="50%">
+                                                            <stop offset="0%"  stop-color="#020a05"/>
+                                                            <stop offset="100%" stop-color="#0a1410"/>
+                                                        </radialGradient>
+                                                        <linearGradient id="mqServoHornG2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                            <stop offset="0%"  stop-color="#bbf7d0"/>
+                                                            <stop offset="50%" stop-color="#4ade80"/>
+                                                            <stop offset="100%" stop-color="#15803d"/>
+                                                        </linearGradient>
+                                                        <filter id="mqHornShadow2" x="-20%" y="-20%" width="140%" height="140%">
+                                                            <feDropShadow dx="0.8" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity="0.55"/>
+                                                        </filter>
+                                                    </defs>
+                                                    <text x="6"   y="105" fill="var(--text, #93a8c4)" font-size="9" font-family="JetBrains Mono, monospace" text-anchor="start">0°</text>
+                                                    <text x="194" y="105" fill="var(--text, #93a8c4)" font-size="9" font-family="JetBrains Mono, monospace" text-anchor="end">180°</text>
+                                                    <rect x="20" y="40" width="160" height="120" rx="10" fill="url(#mqServoBodyG2)" stroke="#000" stroke-width="1"/>
+                                                    <rect x="22" y="42" width="156" height="10" rx="6" fill="rgba(255,255,255,0.12)"/>
+                                                    <rect x="6" y="68" width="20" height="64" rx="3" fill="url(#mqServoBodyG2)" stroke="#000" stroke-width="0.8"/>
+                                                    <rect x="174" y="68" width="20" height="64" rx="3" fill="url(#mqServoBodyG2)" stroke="#000" stroke-width="0.8"/>
+                                                    <g>
+                                                        <circle cx="16" cy="84" r="3.5" fill="#3a3a3a" stroke="#1a1a1a" stroke-width="0.5"/>
+                                                        <line x1="13.5" y1="84" x2="18.5" y2="84" stroke="#101010" stroke-width="0.8"/>
+                                                        <circle cx="16" cy="116" r="3.5" fill="#3a3a3a" stroke="#1a1a1a" stroke-width="0.5"/>
+                                                        <line x1="13.5" y1="116" x2="18.5" y2="116" stroke="#101010" stroke-width="0.8"/>
+                                                        <circle cx="184" cy="84" r="3.5" fill="#3a3a3a" stroke="#1a1a1a" stroke-width="0.5"/>
+                                                        <line x1="181.5" y1="84" x2="186.5" y2="84" stroke="#101010" stroke-width="0.8"/>
+                                                        <circle cx="184" cy="116" r="3.5" fill="#3a3a3a" stroke="#1a1a1a" stroke-width="0.5"/>
+                                                        <line x1="181.5" y1="116" x2="186.5" y2="116" stroke="#101010" stroke-width="0.8"/>
+                                                    </g>
+                                                    <text x="100" y="148" fill="rgba(255,255,255,0.55)" font-size="7" font-weight="700" font-family="JetBrains Mono, monospace" text-anchor="middle">SG90</text>
+                                                    <circle cx="100" cy="100" r="22" fill="url(#mqServoWellG2)" stroke="#000" stroke-width="1"/>
+                                                    <circle cx="100" cy="100" r="22" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.8" transform="translate(0 -1)"/>
+                                                    <g id="mqServoDialS2" transform="rotate(0 100 100)" filter="url(#mqHornShadow2)" style="transition: transform 0.18s ease-out;">
+                                                        <rect x="65" y="97" width="70" height="6" rx="3" fill="url(#mqServoHornG2)"/>
+                                                        <rect x="97" y="65" width="6" height="70" rx="3" fill="url(#mqServoHornG2)"/>
+                                                        <circle cx="68"  cy="100" r="2.5" fill="#0a1628" stroke="#000" stroke-width="0.5"/>
+                                                        <circle cx="132" cy="100" r="2.5" fill="#0a1628" stroke="#000" stroke-width="0.5"/>
+                                                        <circle cx="100" cy="68"  r="2.5" fill="#0a1628" stroke="#000" stroke-width="0.5"/>
+                                                        <circle cx="100" cy="132" r="2.5" fill="#0a1628" stroke="#000" stroke-width="0.5"/>
+                                                        <circle cx="100" cy="68" r="4.5" fill="#facc15" stroke="#92400e" stroke-width="0.6"/>
+                                                        <circle cx="100" cy="100" r="13" fill="url(#mqServoHornG2)" stroke="#0a4a25" stroke-width="0.6"/>
+                                                        <circle cx="100" cy="100" r="6" fill="#0a1c10"/>
+                                                        <line x1="96" y1="100" x2="104" y2="100" stroke="#000" stroke-width="0.8"/>
+                                                        <line x1="100" y1="96" x2="100" y2="104" stroke="#000" stroke-width="0.8"/>
+                                                    </g>
+                                                    <rect x="92" y="160" width="16" height="6" rx="2" fill="#1a1a1a" stroke="#000" stroke-width="0.6"/>
+                                                    <text x="100" y="180" fill="var(--text-secondary, #93a8c4)" font-size="6.5" font-family="JetBrains Mono, monospace" text-anchor="middle">SG90 · top view</text>
+                                                </svg>

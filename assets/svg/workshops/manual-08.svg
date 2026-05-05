@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
+      <rect width="400" height="240" fill="#02050a"/>
+      <rect x="100" y="60" width="200" height="120" fill="#0e1424" stroke="#22c55e" stroke-width="2"/>
+      <rect x="80" y="80" width="20" height="40" fill="#0e1424" stroke="#1f2937"/>
+      <rect x="300" y="80" width="20" height="40" fill="#0e1424" stroke="#1f2937"/>
+      <rect x="80" y="130" width="20" height="40" fill="#0e1424" stroke="#1f2937"/>
+      <rect x="300" y="130" width="20" height="40" fill="#0e1424" stroke="#1f2937"/>
+      <circle cx="200" cy="60" r="8" fill="#ffcc00"/>
+      <text x="200" y="48" text-anchor="middle" fill="#ffcc00" font-size="11" font-weight="700" font-family="monospace">SONAR · CH-A</text>
+      <g stroke="#ffcc00" stroke-width="1" fill="none" opacity="0.5">
+        <path d="M 192 30 Q 200 22 208 30"/>
+        <path d="M 188 22 Q 200 12 212 22"/>
+      </g>
+      <circle cx="170" cy="180" r="5" fill="#22c55e"/>
+      <circle cx="200" cy="184" r="5" fill="#22c55e"/>
+      <circle cx="230" cy="180" r="5" fill="#22c55e"/>
+      <text x="200" y="208" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="700" font-family="monospace">LINE · CH-B (×3)</text>
+      <text x="200" y="222" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="monospace">L · M · R · ventral</text>
+      <circle cx="200" cy="120" r="6" fill="#ff6b00"/>
+      <text x="200" y="155" text-anchor="middle" fill="#ff6b00" font-size="11" font-weight="700" font-family="monospace">IR · CH-C</text>
+      <circle cx="140" cy="80" r="4" fill="#00d4ff"/>
+      <circle cx="260" cy="80" r="4" fill="#00d4ff"/>
+      <text x="200" y="105" text-anchor="middle" fill="#00d4ff" font-size="10" font-weight="700" font-family="monospace">LED · OUT (×2)</text>
+    </svg>

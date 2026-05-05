@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" class="scope" id="sonarSvg" width="420" height="420" viewBox="-220 -220 440 440">
+        <circle r="40" fill="none" stroke="#19354a"/><circle r="80" fill="none" stroke="#19354a"/>
+        <circle r="120" fill="none" stroke="#19354a"/><circle r="160" fill="none" stroke="#19354a"/>
+        <circle r="200" fill="none" stroke="#22e6ff" stroke-dasharray="4 4" opacity=".5"/>
+        <line x1="-200" y1="0" x2="200" y2="0" stroke="#19354a"/>
+        <line x1="0" y1="-200" x2="0" y2="200" stroke="#19354a"/>
+        <text x="42" y="-4" fill="#7d96ad" font-size="10">10cm</text>
+        <text x="82" y="-4" fill="#7d96ad" font-size="10">25cm</text>
+        <text x="122" y="-4" fill="#7d96ad" font-size="10">50cm</text>
+        <text x="162" y="-4" fill="#7d96ad" font-size="10">100cm</text>
+        <g id="sonarTrail"></g>
+        <line id="sonarSweep" x1="0" y1="0" x2="0" y2="-200" stroke="#7cff5b" stroke-width="2"/>
+        <circle id="sonarPing" r="6" fill="#22e6ff"/>
+      </svg>

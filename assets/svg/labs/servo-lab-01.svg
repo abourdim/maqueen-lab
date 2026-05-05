@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" id="mockSvg" viewBox="0 0 280 240">
+            <!-- base -->
+            <rect x="40" y="200" width="200" height="20" fill="#1e3548" rx="4"/>
+            <!-- S1 pivot -->
+            <circle cx="90" cy="200" r="8" fill="#22d3ee"/>
+            <g id="armS1" transform="rotate(0 90 200)">
+              <rect x="86" y="120" width="8" height="80" fill="#fbbf24" rx="2"/>
+              <circle cx="90" cy="120" r="5" fill="#a3e635"/>
+            </g>
+            <text x="90" y="234" text-anchor="middle" fill="#7d93a6" font-size="11">S1</text>
+            <!-- S2 pivot -->
+            <circle cx="190" cy="200" r="8" fill="#22d3ee"/>
+            <g id="armS2" transform="rotate(0 190 200)">
+              <rect x="186" y="120" width="8" height="80" fill="#fbbf24" rx="2"/>
+              <circle cx="190" cy="120" r="5" fill="#a3e635"/>
+            </g>
+            <text x="190" y="234" text-anchor="middle" fill="#7d93a6" font-size="11">S2</text>
+          </svg>
