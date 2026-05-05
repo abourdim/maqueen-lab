@@ -1,5 +1,7 @@
 # Maqueen Lab
 
+> 📚 **Perdu dans la doc ?** → Voir [**docs/README.md**](docs/README.md) pour une carte par rôle (enseignant · propriétaire · contributeur · vendeur).
+
 **Laboratoire BLE web pour le DFRobot Maqueen Lite v4 + kits mécaniques.**
 
 Chaque actionneur et capteur du Maqueen Lite est accessible depuis une carte de l'onglet **🤖 Maqueen** — pilote les roues, positionne les servomoteurs, allume les LEDs et NeoPixels, fais sonner le buzzer, mesure avec l'ultrason, lis la télécommande IR, suis une ligne. Un second onglet **🧪 Playground** garde les sous-onglets historiques de bit-playground (Controls, Sensors, Graph, 3D, Bench, More) pour des expériences libres avec micro:bit. Tout passe par BLE UART ; chaque commande porte un numéro de séquence et est confirmée par écho.

@@ -1,6 +1,6 @@
 # Maqueen Lab — User Guide
 
-**Version:** v0.1.60 — Maqueen tab feature-complete + **Labs surface** (8 single-purpose, kid-friendly experiments) + workshops (manual, booklet, cheat-cards, **flyer**, **poster**). Live sensor strip across the top, auto-pollers with persisted rate sliders, draggable cockpit FABs (Connect / Labs / Stop).
+**Version:** v0.1.61 — Maqueen tab feature-complete + **10 Labs** (8 component labs + 🪞 Living Twin + 🛩 Cockpit Lab) + workshops (manual, booklet, cheat-cards, **flyer**, **poster**). Live sensor strip across the top, auto-pollers with persisted rate sliders, draggable cockpit FABs (Connect / Labs / Stop).
 
 **Live:** https://abourdim.github.io/maqueen-lab/
 
@@ -55,7 +55,15 @@ Everything runs in the browser via Web Bluetooth — no install, no app store, j
 
 ---
 
-## What's in v0.1.55
+## What's in v0.1.61
+
+### Labs (10 single-purpose, kid-friendly surfaces)
+
+- **`labs/`** — 8 component labs: Joystick, Distance, Music, Servos, IR, Lights, Vision, Co-Pilot. Each connects via the same `js/ble.js`, mirrors the live robot, and pins a right-rail Message Log faithful to the main app.
+- **`labs/maqueen-twin.html`** — 🪞 Living Twin: cartoon Maqueen mirroring the real robot in real time over BLE. Click cartoon buzzer/matrix → real robot reacts. Press real A/B → cartoon flashes. Includes 🎤 Voice Tour, 🎯 Mission Mode (6 challenges + confetti), 🌐 EN/FR/AR i18n with RTL.
+- **`labs/cockpit-lab/`** — 🛩 Cockpit Lab: 10 photo-realistic skeuomorphic flight-sim panels (Flight Sim, Race Car, Submarine, Spaceship, Steam Loco, Helicopter, Sailboat, Excavator, Mech, Rally), one Python generator. Static visual showcase.
+
+### Earlier (v0.1.55) — original UI structure
 
 ### UI structure
 

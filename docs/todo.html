@@ -67,9 +67,60 @@
 <!-- inlined-md:start -->
 <script type="text/markdown" id="md-en"># Maqueen Lab — Roadmap
 
-> **Phase 1 (10 + 10 = 20 items) is complete as of v0.1.60.** Phase 2 below
-> shifts focus from *features* → *reach, hardening, depth*. Pick whichever
-> chunk fits the next session — each item is self-contained.
+> **Single source of truth** for what shipped and what's next. **`docs/next.md` was merged into this file** on 2026-05-04 to kill duplication; that file now redirects here. The "🟢 Now" section at the top is the active to-do (formerly `next.md`); the rest is the historical phase plan.
+
+---
+
+<a id="now"></a>
+## 🟢 Now (active to-do — last touched 2026-05-04)
+
+### 🔴 Bugs to fix from the smoke run (P0)
+
+| # | Item | Where | Effort |
+|---|------|-------|--------|
+| 1 | Hub-load tests timing out on teardown (5 tests) — `index.html`, `labs/index.html`, `docs/index.html`, `workshops/hub.html`, `docs/lessons/index.html` heavy animations don't finish | `tests/smoke.spec.mjs` — pass `{ waitUntil: 'domcontentloaded' }` to `page.goto`, or stop animations before assertion | 15 min |
+| 2 | Pre-commit linter hook keeps re-running `inline-md.mjs` on every commit | `tools/git-hooks/pre-commit` — only run if a `.md` file is in the staged diff | 10 min |
+| 3 | `tests/tests.html` orphan in CI — should be in `ALLOWED_ORPHANS` *or* linked from `docs/index.html` | `tools/_audit-links.py` already allows it; confirm | 5 min |
+
+### 🟡 Phase 2B remaining
+
+| # | Item | Why | Effort |
+|---|------|------|--------|
+| 2B-7 | **Split `js/maqueen-tab.js` (4580 LoC)** into per-card modules. Pre-condition: smoke tests green first. | One file = one accident. | 3-4 h |
+| 2B-10 | **Performance budget** — Lighthouse CI pass + budget file (≤ 1.5 s LCP on cheap Android tablets) | School hardware is slow. | 1 h |
+
+### 🚀 Phase 2C ideas
+
+| # | Item | Why | Effort |
+|---|------|------|--------|
+| 11 | Top 3 wishlist labs (`labs/wishlist.html` votes) | Channel new ideas through the wishlist | varies |
+| 12 | **Multi-robot Lab** (WebRTC peer-to-peer) | Two Maqueens dancing = viral | 4-6 h |
+| 13 | **Progress badges / kid passport** (localStorage) | Motivator; no backend | 2 h |
+| 14 | **Add-on framework** (Gravity sensors + I2C accessories) | Verb namespace stubbed in firmware | 4 h |
+| 15 | **Phase 2 firmware** (`firmware/v2-raw-pins.ts`) | For advanced learners | 6 h |
+
+### 🟢 Manual / human-only (not codable)
+
+| Item | Owner |
+|------|-------|
+| 📷 Photograph a real micro:bit on a laptop running the app (Etsy hero) | You |
+| 🎬 Record 60-sec listing video using `seller-only/ETSY_LISTING.md` script | You |
+| 🛒 Create LAUNCH10 promo code in Etsy Shop Manager | You |
+
+### 🔇 Won't do
+- Translate technical docs (`CHANGELOG.md`, `CUSTOMIZE.md`) — contributor-facing, EN is fine
+- Cross-browser smoke tests (Firefox/WebKit) — Web Bluetooth is Chromium-only anyway
+- A virtual physics layer for demo-mode — current synthetic responses are enough
+
+### ✅ Recently shipped (v0.1.61, 2026-05-04)
+
+- **Living Twin** (`labs/maqueen-twin.html`) — bidirectional BLE-wired cartoon mirror, 🎤 Voice Tour, 🎯 Mission Mode, 🌐 EN/FR/AR with RTL.
+- **Cockpit Lab** (`labs/cockpit-lab/`) — 10 photo-realistic skeuomorphic flight-sim panels.
+- 4 design iterations preserved in `labs/_archive/cockpit-lab/v1..v4/` + sandbox in `labs/_archive/maqueen/{emu,kid}/`.
+- Lesson plans for both new labs (`docs/lessons/maqueen-twin.md`, `docs/lessons/cockpit-lab.md`).
+- Cockpit subfolder reorg: `labs/cockpit-lab/index.html + 1..10.html`.
+- README EN/FR/AR + CHANGELOG EN/FR/AR + curriculum refreshed.
+- Production link audit: 128 hrefs, 0 broken.
 
 ---
 

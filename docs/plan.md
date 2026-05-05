@@ -1,4 +1,12 @@
-# Maqueen-App — Build Plan
+# Maqueen-App — Build Plan (HISTORICAL)
+
+> **📜 Status: SHIPPED.** This is the **original** April 2026 build plan, kept for history. Phases 1, 2A and most of 2B are done as of v0.1.61.
+>
+> **Active roadmap → [todo.md](todo.html).**
+> **What shipped → [CHANGELOG.md](CHANGELOG.html).**
+> **Next steps → [todo.md § 🟢 Now](todo.html#now).**
+
+---
 
 **Target repo:** `https://github.com/abourdim/maqueen-lab`
 **Local path:** `D:\work\dev\16_workshop\102_etsy\maqueen-lab\`
