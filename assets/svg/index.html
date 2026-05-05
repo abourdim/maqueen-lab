@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎨 Maqueen Lab — SVG asset gallery</title>
+<link rel="stylesheet" href="../../workshops/theme.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--font-body,system-ui);background:var(--bg);color:var(--text);
+    padding:24px 18px 60px;min-height:100vh;}
+  h1{color:var(--neon);font-family:var(--font-display);text-align:center;
+    font-size:1.8rem;margin-bottom:6px;text-shadow:0 1px 2px rgba(0,0,0,0.4);}
+  .sub{text-align:center;color:var(--steel);max-width:760px;margin:0 auto 28px;
+    font-size:0.95rem;line-height:1.55;}
+  .nav{text-align:center;margin:14px 0 28px;}
+  .nav a{color:var(--steel);text-decoration:none;border:1px solid var(--border);
+    border-radius:999px;padding:6px 14px;font-size:0.85rem;margin:0 4px;}
+  .nav a:hover{color:var(--neon);border-color:var(--neon);}
+  .filter-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:24px;}
+  .filter-bar button{background:var(--bg-card);color:var(--text);
+    border:1.5px solid var(--border);border-radius:999px;padding:6px 14px;
+    font-family:inherit;font-size:0.85rem;cursor:pointer;transition:all 0.15s;}
+  .filter-bar button.active{background:var(--neon);color:var(--bg);border-color:var(--neon);}
+  .filter-bar button:hover:not(.active){border-color:var(--neon);color:var(--neon);}
+
+  .section{max-width:1280px;margin:0 auto 36px;}
+  .section-title{display:flex;align-items:baseline;gap:10px;margin-bottom:14px;}
+  .section-title h2{font-family:var(--font-display);color:var(--neon);font-size:1.2rem;}
+  .section-title .count{color:var(--steel);font-size:0.85rem;}
+  .section-title .desc{color:var(--text);opacity:0.8;font-size:0.85rem;margin-left:auto;
+    max-width:560px;line-height:1.4;}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+  .card{background:var(--bg-card);border:1.5px solid var(--border);
+    border-radius:12px;padding:14px;transition:transform 0.15s,border-color 0.15s,box-shadow 0.15s;
+    display:flex;flex-direction:column;text-decoration:none;color:inherit;}
+  .card:hover{transform:translateY(-2px);border-color:var(--neon);
+    box-shadow:0 6px 18px rgba(74,222,128,0.18);}
+  .preview{aspect-ratio:1.4;background:repeating-conic-gradient(rgba(255,255,255,0.04) 0% 25%,transparent 0% 50%) 0 0/20px 20px;
+    border-radius:8px;display:grid;place-items:center;padding:10px;margin-bottom:10px;
+    border:1px solid var(--border);overflow:hidden;}
+  .preview svg{max-width:100%;max-height:100%;width:auto;height:auto;}
+  .preview img{max-width:100%;max-height:100%;display:block;}
+  .name{font-weight:700;font-size:0.95rem;color:var(--text);
+    word-break:break-word;line-height:1.3;}
+  .file{font-family:'JetBrains Mono','Courier New',monospace;font-size:0.7rem;
+    color:var(--steel);margin-top:3px;word-break:break-all;}
+  .meta{font-size:0.72rem;color:var(--steel);margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;}
+  .meta span{padding:2px 6px;border-radius:4px;background:var(--bg);
+    border:1px solid var(--border);font-family:'JetBrains Mono',monospace;}
+
+  .toolbar{position:fixed;top:14px;right:14px;background:var(--bg-card);
+    border:1.5px solid var(--border);border-radius:999px;padding:6px 12px;
+    font-size:0.85rem;color:var(--steel);z-index:100;box-shadow:0 4px 14px rgba(0,0,0,0.3);}
+
+  /* Hidden via filter */
+  .hidden{display:none;}
+</style>
+</head>
+<body>
+
+<div class="toolbar"><span id="visibleCount">24</span>/24 SVG visible</div>
+
+<h1>🎨 SVG Asset Gallery</h1>
+<p class="sub">Standalone SVGs extracted from the Maqueen Lab codebase for poster work, reuse, and reference. Click any thumbnail to open the SVG full-size in a new tab — drop the file into Inkscape / Illustrator / Figma / Canva for editing.</p>
+
+<div class="nav">
+  <a href="../../index.html">🤖 Robot App</a>
+  <a href="../../labs/index.html">🧪 Labs</a>
+  <a href="../../docs/index.html">🗂 Docs</a>
+  <a href="README.md">📋 Catalog (md)</a>
+</div>
+
+<div class="filter-bar">
+  <button class="active" data-filter="all">All (24)</button>
+  <button data-filter="brand">🏷 Brand (2)</button>
+  <button data-filter="robot">🤖 Robot (9)</button>
+  <button data-filter="vehicles">🚀 Vehicles (2)</button>
+  <button data-filter="cockpit">✈️ Cockpit (11)</button>
+</div>
+
+<!-- ── Brand ── -->
+<section class="section" data-cat="brand">
+  <div class="section-title">
+    <h2>🏷 Brand</h2><span class="count">2 files</span>
+    <span class="desc">Logos and brand marks. The wordmark and the round Workshop-DIY badge.</span>
+  </div>
+  <div class="grid">
+    <a class="card" href="brand/maqueen-lab-logo.svg" target="_blank">
+      <div class="preview"><img src="brand/maqueen-lab-logo.svg" alt=""></div>
+      <div class="name">Maqueen Lab logo</div>
+      <div class="file">brand/maqueen-lab-logo.svg</div>
+    </a>
+    <a class="card" href="brand/workshop-diy-logo.svg" target="_blank">
+      <div class="preview"><img src="brand/workshop-diy-logo.svg" alt=""></div>
+      <div class="name">Workshop-DIY badge</div>
+      <div class="file">brand/workshop-diy-logo.svg</div>
+    </a>
+  </div>
+</section>
+
+<!-- ── Robot ── -->
+<section class="section" data-cat="robot">
+  <div class="section-title">
+    <h2>🤖 Robot</h2><span class="count">9 files</span>
+    <span class="desc">The blue top-down anatomy + 7 kid-friendly cartoon variants + the Living Twin.</span>
+  </div>
+  <div class="grid">
+    <a class="card" href="robot/anatomy-top-down.svg" target="_blank">
+      <div class="preview"><img src="robot/anatomy-top-down.svg" alt=""></div>
+      <div class="name">Anatomy (top-down)</div>
+      <div class="file">robot/anatomy-top-down.svg</div>
+      <div class="meta"><span>220×140</span><span>Technical</span></div>
+    </a>
+    <a class="card" href="robot/twin-living.svg" target="_blank">
+      <div class="preview"><img src="robot/twin-living.svg" alt=""></div>
+      <div class="name">Living Twin</div>
+      <div class="file">robot/twin-living.svg</div>
+      <div class="meta"><span>Animated</span></div>
+    </a>
+    <a class="card" href="robot/kids/kid-1-classic-cartoon.svg" target="_blank">
+      <div class="preview"><img src="robot/kids/kid-1-classic-cartoon.svg" alt=""></div>
+      <div class="name">Kid #1 — Classic</div>
+      <div class="file">robot/kids/kid-1-classic-cartoon.svg</div>
+      <div class="meta"><span>Cartoon</span><span>Smile</span></div>
+    </a>
+    <a class="card" href="robot/kids/kid-2-superhero.svg" target="_blank">
+      <div class="preview"><img src="robot/kids/kid-2-superhero.svg" alt=""></div>
+      <div class="name">Kid #2 — Superhero</div>
+      <div class="file">robot/kids/kid-2-superhero.svg</div>
+      <div class="meta"><span>Cape</span><span>Mask</span></div>
+    </a>
+    <a class="card" href="robot/kids/kid-3-puppy.svg" target="_blank">
+      <div class="preview"><img src="robot/kids/kid-3-puppy.svg" alt=""></div>
+      <div class="name">Kid #3 — Puppy</div>
+      <div class="file">robot/kids/kid-3-puppy.svg</div>
+      <div class="meta"><span>Ears</span><span>Tail</span></div>
+    </a>
+    <a class="card" href="robot/kids/kid-4-astronaut.svg" target="_blank">
+      <div class="preview"><img src="robot/kids/kid-4-astronaut.svg" alt=""></div>
+      <div class="name">Kid #4 — Astronaut</div>
+      <div class="file">robot/kids/kid-4-astronaut.svg</div>
+      <div class="meta"><span>Helmet</span><span>Planets</span></div>
+    </a>
+    <a class="card" href="robot/kids/kid-5-race-driver.svg" target="_blank">
+      <div class="preview"><img src="robot/kids/kid-5-race-driver.svg" alt=""></div>
+      <div class="name">Kid #5 — Race Driver</div>
+      <div class="file">robot/kids/kid-5-race-driver.svg</div>
+      <div class="meta"><span>Helmet</span><span>Flames</span></div>
+    </a>
+    <a class="card" href="robot/kids/kid-6-construction.svg" target="_blank">
+      <div class="preview"><img src="robot/kids/kid-6-construction.svg" alt=""></div>
+      <div class="name">Kid #6 — Construction</div>
+      <div class="file">robot/kids/kid-6-construction.svg</div>
+      <div class="meta"><span>Hard hat</span><span>Hazard</span></div>
+    </a>
+    <a class="card" href="robot/kids/kid-7-wizard.svg" target="_blank">
+      <div class="preview"><img src="robot/kids/kid-7-wizard.svg" alt=""></div>
+      <div class="name">Kid #7 — Wizard</div>
+      <div class="file">robot/kids/kid-7-wizard.svg</div>
+      <div class="meta"><span>Hat</span><span>Sparkles</span></div>
+    </a>
+  </div>
+</section>
+
+<!-- ── Vehicles (v4 cutaways) ── -->
+<section class="section" data-cat="vehicles">
+  <div class="section-title">
+    <h2>🚀 Vehicles — sci-fi neon cutaways</h2><span class="count">2 files</span>
+    <span class="desc">Top-down / side neon vehicle silhouettes with holographic callouts. Originally meant to be 10, only #1 + #2 were rendered.</span>
+  </div>
+  <div class="grid">
+    <a class="card" href="vehicles/v4-cutaway-01-plane-topdown.svg" target="_blank">
+      <div class="preview"><img src="vehicles/v4-cutaway-01-plane-topdown.svg" alt=""></div>
+      <div class="name">Plane (top-down cutaway)</div>
+      <div class="file">vehicles/v4-cutaway-01-plane-topdown.svg</div>
+    </a>
+    <a class="card" href="vehicles/v4-cutaway-02-car-side.svg" target="_blank">
+      <div class="preview"><img src="vehicles/v4-cutaway-02-car-side.svg" alt=""></div>
+      <div class="name">Car (side cutaway)</div>
+      <div class="file">vehicles/v4-cutaway-02-car-side.svg</div>
+    </a>
+  </div>
+</section>
+
+<!-- ── Cockpit ── -->
+<section class="section" data-cat="cockpit">
+  <div class="section-title">
+    <h2>✈️ Cockpit — wooden vehicle silhouettes</h2><span class="count">11 files</span>
+    <span class="desc">The "perched on the panel" wooden vehicle silhouettes from the 10 v5 cockpit-lab simulator panels + a sample gauge.</span>
+  </div>
+  <div class="grid">
+    <a class="card" href="cockpit/wooden-01-flight-sim.svg" target="_blank">
+      <div class="preview"><img src="cockpit/wooden-01-flight-sim.svg" alt=""></div>
+      <div class="name">Wooden biplane</div>
+      <div class="file">cockpit/wooden-01-flight-sim.svg</div>
+    </a>
+    <a class="card" href="cockpit/wooden-02-race-car.svg" target="_blank">
+      <div class="preview"><img src="cockpit/wooden-02-race-car.svg" alt=""></div>
+      <div class="name">Wooden race car</div>
+      <div class="file">cockpit/wooden-02-race-car.svg</div>
+    </a>
+    <a class="card" href="cockpit/wooden-03-submarine.svg" target="_blank">
+      <div class="preview"><img src="cockpit/wooden-03-submarine.svg" alt=""></div>
+      <div class="name">Wooden submarine</div>
+      <div class="file">cockpit/wooden-03-submarine.svg</div>
+    </a>
+    <a class="card" href="cockpit/wooden-04-spaceship.svg" target="_blank">
+      <div class="preview"><img src="cockpit/wooden-04-spaceship.svg" alt=""></div>
+      <div class="name">Wooden spaceship</div>
+      <div class="file">cockpit/wooden-04-spaceship.svg</div>
+    </a>
+    <a class="card" href="cockpit/wooden-05-locomotive.svg" target="_blank">
+      <div class="preview"><img src="cockpit/wooden-05-locomotive.svg" alt=""></div>
+      <div class="name">Wooden locomotive</div>
+      <div class="file">cockpit/wooden-05-locomotive.svg</div>
+    </a>
+    <a class="card" href="cockpit/wooden-06-helicopter.svg" target="_blank">
+      <div class="preview"><img src="cockpit/wooden-06-helicopter.svg" alt=""></div>
+      <div class="name">Wooden helicopter</div>
+      <div class="file">cockpit/wooden-06-helicopter.svg</div>
+    </a>
+    <a class="card" href="cockpit/wooden-07-sailboat.svg" target="_blank">
+      <div class="preview"><img src="cockpit/wooden-07-sailboat.svg" alt=""></div>
+      <div class="name">Wooden sailboat</div>
+      <div class="file">cockpit/wooden-07-sailboat.svg</div>
+    </a>
+    <a class="card" href="cockpit/wooden-08-excavator.svg" target="_blank">
+      <div class="preview"><img src="cockpit/wooden-08-excavator.svg" alt=""></div>
+      <div class="name">Wooden excavator</div>
+      <div class="file">cockpit/wooden-08-excavator.svg</div>
+    </a>
+    <a class="card" href="cockpit/wooden-09-mech.svg" target="_blank">
+      <div class="preview"><img src="cockpit/wooden-09-mech.svg" alt=""></div>
+      <div class="name">Wooden mech</div>
+      <div class="file">cockpit/wooden-09-mech.svg</div>
+    </a>
+    <a class="card" href="cockpit/wooden-10-rally-car.svg" target="_blank">
+      <div class="preview"><img src="cockpit/wooden-10-rally-car.svg" alt=""></div>
+      <div class="name">Wooden rally car</div>
+      <div class="file">cockpit/wooden-10-rally-car.svg</div>
+    </a>
+    <a class="card" href="cockpit/parts/gauge-sample.svg" target="_blank">
+      <div class="preview"><img src="cockpit/parts/gauge-sample.svg" alt=""></div>
+      <div class="name">Gauge (sample)</div>
+      <div class="file">cockpit/parts/gauge-sample.svg</div>
+      <div class="meta"><span>Reference</span></div>
+    </a>
+  </div>
+</section>
+
+<script>
+  const buttons = document.querySelectorAll('.filter-bar button');
+  const sections = document.querySelectorAll('.section');
+  const cards = document.querySelectorAll('.card');
+  const counter = document.getElementById('visibleCount');
+  buttons.forEach(b => b.addEventListener('click', () => {
+    buttons.forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const f = b.dataset.filter;
+    sections.forEach(sec => {
+      const match = (f === 'all') || (sec.dataset.cat === f);
+      sec.classList.toggle('hidden', !match);
+    });
+    counter.textContent = document.querySelectorAll('.section:not(.hidden) .card').length;
+  }));
+</script>
+
+</body>
+</html>

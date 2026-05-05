@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 160" style="width:100%;height:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.7));">
+    <defs>
+      <linearGradient id="wood" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" stop-color="#d4a574"/>
+        <stop offset="40%" stop-color="#b8864e"/>
+        <stop offset="100%" stop-color="#7c5a32"/>
+      </linearGradient>
+      <linearGradient id="wood2" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0%" stop-color="#a87a4a"/>
+        <stop offset="50%" stop-color="#d4a574"/>
+        <stop offset="100%" stop-color="#a87a4a"/>
+      </linearGradient>
+    </defs>
+    <!-- lower wing -->
+    <rect x="20" y="92" width="240" height="14" rx="2" fill="url(#wood2)" stroke="#5c3f1e" stroke-width="1"/>
+    <!-- upper wing -->
+    <rect x="20" y="42" width="240" height="14" rx="2" fill="url(#wood2)" stroke="#5c3f1e" stroke-width="1"/>
+    <!-- struts between wings -->
+    <line x1="60" y1="56" x2="60" y2="92" stroke="#5c3f1e" stroke-width="2.5"/>
+    <line x1="220" y1="56" x2="220" y2="92" stroke="#5c3f1e" stroke-width="2.5"/>
+    <line x1="100" y1="56" x2="100" y2="92" stroke="#5c3f1e" stroke-width="1.5"/>
+    <line x1="180" y1="56" x2="180" y2="92" stroke="#5c3f1e" stroke-width="1.5"/>
+    <!-- fuselage -->
+    <path d="M 90 70 L 230 70 L 250 78 L 250 82 L 230 90 L 90 90 L 80 86 L 80 74 Z" fill="url(#wood)" stroke="#5c3f1e" stroke-width="1"/>
+    <!-- propeller -->
+    <ellipse cx="76" cy="80" rx="3" ry="22" fill="#5c3f1e" opacity="0.7"/>
+    <!-- tail -->
+    <path d="M 250 78 L 270 70 L 270 90 L 250 82 Z" fill="url(#wood)" stroke="#5c3f1e" stroke-width="1"/>
+    <path d="M 248 70 L 256 50 L 264 70 Z" fill="url(#wood)" stroke="#5c3f1e" stroke-width="1"/>
+    <!-- wing ribs (decorative cross-cuts) -->
+    <line x1="40" y1="42" x2="40" y2="56" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="40" y1="92" x2="40" y2="106" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="80" y1="42" x2="80" y2="56" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="80" y1="92" x2="80" y2="106" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="120" y1="42" x2="120" y2="56" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="120" y1="92" x2="120" y2="106" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="160" y1="42" x2="160" y2="56" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="160" y1="92" x2="160" y2="106" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="200" y1="42" x2="200" y2="56" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="200" y1="92" x2="200" y2="106" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="240" y1="42" x2="240" y2="56" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/><line x1="240" y1="92" x2="240" y2="106" stroke="#5c3f1e" stroke-width="0.5" opacity="0.5"/>
+    <!-- wheels -->
+    <circle cx="120" cy="120" r="10" fill="#1a1a1a" stroke="#5c3f1e" stroke-width="1.5"/>
+    <circle cx="170" cy="120" r="10" fill="#1a1a1a" stroke="#5c3f1e" stroke-width="1.5"/>
+    <line x1="120" y1="110" x2="120" y2="92" stroke="#5c3f1e" stroke-width="2"/>
+    <line x1="170" y1="110" x2="170" y2="92" stroke="#5c3f1e" stroke-width="2"/>
+  </svg>

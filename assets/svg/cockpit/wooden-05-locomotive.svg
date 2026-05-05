@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 140" style="width:100%;height:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,0.7));">
+<defs><linearGradient id="lo" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#3a0a0a"/></linearGradient></defs>
+<!-- boiler -->
+<rect x="50" y="50" width="180" height="50" rx="25" fill="url(#lo)" stroke="#000" stroke-width="1.5"/>
+<!-- cab -->
+<rect x="200" y="30" width="60" height="60" fill="#1a1a1a" stroke="#000" stroke-width="1.5"/>
+<rect x="210" y="40" width="40" height="20" fill="#fbbf24" opacity="0.7"/>
+<!-- chimney -->
+<rect x="80" y="20" width="22" height="35" fill="#1a1a1a" stroke="#000" stroke-width="1"/>
+<rect x="76" y="14" width="30" height="8" fill="#1a1a1a" stroke="#000" stroke-width="1"/>
+<!-- steam -->
+<circle cx="91" cy="10" r="6" fill="#e5e7eb" opacity="0.7"><animate attributeName="cy" values="10;-10;10" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0;0.7" dur="2s" repeatCount="indefinite"/></circle>
+<!-- dome -->
+<rect x="130" y="40" width="20" height="14" rx="3" fill="#fbbf24" stroke="#000" stroke-width="1"/>
+<!-- headlight -->
+<circle cx="46" cy="70" r="8" fill="#fef3c7" stroke="#000" stroke-width="1"><animate attributeName="opacity" values="1;0.7;1" dur="2s" repeatCount="indefinite"/></circle>
+<!-- wheels -->
+<circle cx="80" cy="110" r="14" fill="#1a1a1a" stroke="#666" stroke-width="1.5"/><circle cx="80" cy="110" r="6" fill="#9ca3af"/><circle cx="130" cy="110" r="14" fill="#1a1a1a" stroke="#666" stroke-width="1.5"/><circle cx="130" cy="110" r="6" fill="#9ca3af"/><circle cx="180" cy="110" r="14" fill="#1a1a1a" stroke="#666" stroke-width="1.5"/><circle cx="180" cy="110" r="6" fill="#9ca3af"/><circle cx="230" cy="110" r="14" fill="#1a1a1a" stroke="#666" stroke-width="1.5"/><circle cx="230" cy="110" r="6" fill="#9ca3af"/>
+<line x1="80" y1="110" x2="230" y2="110" stroke="#1a1a1a" stroke-width="3"/>
+</svg>

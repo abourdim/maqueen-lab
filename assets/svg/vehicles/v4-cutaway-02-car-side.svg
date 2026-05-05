@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" style="position:absolute;inset:0;width:100%;height:100%;z-index:1;" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <linearGradient id="body2" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.06"/>
+      <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="glass2" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.05"/>
+    </linearGradient>
+    <radialGradient id="head2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#fef3c7" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tail2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff" stop-opacity="0.8"/>
+      <stop offset="40%" stop-color="#ef4444" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow2"><feGaussianBlur stdDeviation="3"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+
+  <!-- ROAD with center line stripe (animated would be JS; we do dashed) -->
+  <line x1="0" y1="720" x2="1500" y2="720" stroke="#22d3ee" stroke-width="1.5" opacity="0.6"/>
+  <line x1="0" y1="730" x2="1500" y2="730" stroke="#22d3ee" stroke-width="0.4" stroke-dasharray="20 16" opacity="0.45"/>
+  <line x1="0" y1="745" x2="1500" y2="745" stroke="#22d3ee" stroke-width="0.4" stroke-dasharray="40 30" opacity="0.25"/>
+  <!-- ground glow -->
+  <rect x="0" y="720" width="1500" height="180" fill="url(#body2)" opacity="0.4"/>
+
+  <!-- CAR BODY shape: hatchback rally silhouette pointing right.
+       Path runs: lower-front-bumper → up to hood → windshield rake →
+       roof → rear hatch slope → rear bumper → wheel arches → back to start. -->
+  <path d="M 380 700
+           L 370 660
+           Q 360 645 360 625
+           L 380 605
+           Q 410 588 460 580
+           L 510 460
+           Q 530 430 575 415
+           L 720 408
+           Q 800 405 870 415
+           Q 920 425 950 460
+           L 1010 580
+           Q 1060 588 1090 605
+           L 1115 625
+           Q 1115 645 1105 660
+           L 1095 700
+           Z"
+        fill="url(#body2)" stroke="#fbbf24" stroke-width="2.4" filter="url(#glow2)"/>
+
+  <!-- WINDSHIELD + WINDOWS (one big greenhouse shape) -->
+  <path d="M 540 460
+           L 590 425
+           Q 720 415 870 425
+           L 920 460
+           L 880 470
+           Q 720 460 580 470 Z"
+        fill="url(#glass2)" stroke="#22d3ee" stroke-width="1.4"/>
+  <!-- B-pillar -->
+  <line x1="730" y1="425" x2="730" y2="460" stroke="#fbbf24" stroke-width="1.6" opacity="0.7"/>
+  <!-- Door line -->
+  <line x1="730" y1="475" x2="730" y2="600" stroke="#fbbf24" stroke-width="0.8" opacity="0.55"/>
+  <!-- Hood line -->
+  <line x1="475" y1="582" x2="540" y2="468" stroke="#fbbf24" stroke-width="0.6" opacity="0.4"/>
+
+  <!-- WHEEL WELLS (cut-outs on body) -->
+  <circle cx="510" cy="700" r="68" fill="#02040a" stroke="#fbbf24" stroke-width="1.2"/>
+  <circle cx="960" cy="700" r="68" fill="#02040a" stroke="#fbbf24" stroke-width="1.2"/>
+
+  <!-- TIRES -->
+  <circle cx="510" cy="700" r="58" fill="#0a0a0a" stroke="#3a3328" stroke-width="2"/>
+  <circle cx="960" cy="700" r="58" fill="#0a0a0a" stroke="#3a3328" stroke-width="2"/>
+  <!-- WHEEL HUBS w/ spokes (will spin via CSS overlay div) -->
+  <circle cx="510" cy="700" r="32" fill="#1a1a1a" stroke="#666" stroke-width="1.5"/>
+  <circle cx="960" cy="700" r="32" fill="#1a1a1a" stroke="#666" stroke-width="1.5"/>
+
+  <!-- HEADLIGHT (front, 2 stacked) -->
+  <ellipse cx="380" cy="615" rx="20" ry="14" fill="url(#head2)" stroke="#fbbf24" stroke-width="1.4" filter="url(#glow2)">
+    <animate attributeName="opacity" values="1;0.7;1" dur="2s" repeatCount="indefinite"/>
+  </ellipse>
+  <ellipse cx="380" cy="645" rx="14" ry="10" fill="url(#head2)" stroke="#fbbf24" stroke-width="1" filter="url(#glow2)"/>
+  <!-- headlight beam cone -->
+  <path d="M 360 615 L 230 560 L 230 670 Z" fill="#fbbf24" opacity="0.13" filter="url(#glow2)"/>
+
+  <!-- TAILLIGHT (rear) -->
+  <ellipse cx="1115" cy="615" rx="18" ry="12" fill="url(#tail2)" stroke="#ef4444" stroke-width="1.4" filter="url(#glow2)">
+    <animate attributeName="opacity" values="0.6;1;0.6" dur="1.4s" repeatCount="indefinite"/>
+  </ellipse>
+  <ellipse cx="1115" cy="645" rx="12" ry="8" fill="url(#tail2)" stroke="#ef4444" stroke-width="1"/>
+
+  <!-- HOOD: small horn icon (buzzer) -->
+  <circle cx="450" cy="595" r="6" fill="none" stroke="#fbbf24" stroke-width="1.2"/>
+  <path d="M 446 593 L 454 593 M 446 597 L 454 597" stroke="#fbbf24" stroke-width="1"/>
+
+  <!-- ROOF ANTENNA (IR receiver) -->
+  <line x1="800" y1="408" x2="800" y2="362" stroke="#f472b6" stroke-width="2"/>
+  <circle cx="800" cy="358" r="5" fill="#f472b6" filter="url(#glow2)">
+    <animate attributeName="opacity" values="1;0.3;1" dur="0.9s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- LICENSE PLATE / 5x5 MATRIX on rear hatch -->
+  <rect x="1030" y="495" width="60" height="40" fill="#0a0408" stroke="#f472b6" stroke-width="1.2"/>
+
+  <!-- LINE SENSORS under chassis (just under front wheel) -->
+  <rect x="430" y="750" width="14" height="14" fill="#22d3ee" stroke="#0ff" stroke-width="0.6" filter="url(#glow2)">
+    <animate attributeName="opacity" values="1;0.5;1" dur="1.2s" repeatCount="indefinite"/>
+  </rect>
+  <rect x="450" y="750" width="14" height="14" fill="#22d3ee" stroke="#0ff" stroke-width="0.6" filter="url(#glow2)">
+    <animate attributeName="opacity" values="0.5;1;0.5" dur="1.2s" repeatCount="indefinite"/>
+  </rect>
+  <!-- track patch on road -->
+  <rect x="425" y="765" width="44" height="8" fill="#000" opacity="0.85"/>
+
+  <!-- CALLOUT LINES -->
+  <line x1="380" y1="610" x2="170" y2="500" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="1130" y1="615" x2="1340" y2="500" stroke="#ef4444" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="510" y1="700" x2="170" y2="780" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="960" y1="700" x2="1340" y2="780" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="800" y1="356" x2="170" y2="200" stroke="#f472b6" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="660" y1="430" x2="1340" y2="200" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="730" y1="430" x2="170" y2="350" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="850" y1="430" x2="1340" y2="350" stroke="#a78bfa" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="450" y1="588" x2="170" y2="60" stroke="#fbbf24" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="1060" y1="515" x2="1340" y2="60" stroke="#f472b6" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="450" y1="780" x2="1340" y2="855" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+  <line x1="1010" y1="582" x2="170" y2="855" stroke="#22c55e" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+</svg>
