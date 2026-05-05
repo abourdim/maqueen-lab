@@ -475,6 +475,7 @@ def title_bar(idx, name, emoji, vibe, accent='#fbbf24', dim='#5c3f1e'):
     return f'''<div class="title-bar">
   <div class="badge" style="color:{accent};">{emoji} v5 #{idx} · {name}</div>
   <div class="vibe">{vibe}</div>
+  <span title="This page is a fixed design showcase — your selected app theme doesn't apply here." style="font-size:10px;font-weight:800;letter-spacing:0.05em;background:rgba(0,0,0,0.4);color:{accent};border:1px solid {dim};border-radius:999px;padding:3px 9px;cursor:help;">🎨 Fixed design</span>
   <div class="nav">
     <a href="index.html" style="color:{accent};border-color:{dim};">⚙ Gallery</a>
     <a href="{prev_idx}.html" style="color:{accent};border-color:{dim};">‹ Prev</a>
@@ -1407,36 +1408,53 @@ for i, maker in enumerate(makers, 1):
 
 # Tiny gallery (just 1 entry for now)
 gallery = '''<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="carbon">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>🛩 Cockpit Lab v5 — flight simulator panel</title>
+<title>🛩 Cockpit Lab — 10 simulator panels</title>
+<link rel="stylesheet" href="../../workshops/theme.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:Helvetica,Arial,sans-serif;
-  background:linear-gradient(180deg,#1a1410,#000);
-  color:#e5e7eb;padding:30px 20px 50px;min-height:100vh;}
-h1{color:#fbbf24;font-size:1.8rem;margin-bottom:6px;text-align:center;text-shadow:0 1px 2px #000;}
-.sub{text-align:center;color:#d4a574;margin-bottom:24px;font-size:0.95rem;max-width:780px;margin-left:auto;margin-right:auto;line-height:1.5;}
+body{font-family:var(--font-body,Helvetica,Arial,sans-serif);
+  background:var(--bg,#0a1018);color:var(--text,#e0e6ee);
+  padding:30px 20px 50px;min-height:100vh;}
+h1{color:var(--neon,#4ade80);font-size:1.8rem;margin-bottom:6px;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,0.6);}
+.sub{text-align:center;color:var(--steel,#93a8c4);margin-bottom:24px;font-size:0.95rem;max-width:780px;margin-left:auto;margin-right:auto;line-height:1.5;}
 .nav{text-align:center;margin:14px 0 28px;}
-.nav a{color:#d4a574;text-decoration:none;padding:6px 14px;border:1px solid #5c3f1e;border-radius:999px;font-size:0.85rem;margin:0 4px;}
-.nav a:hover{color:#fbbf24;border-color:#fbbf24;}
+.nav a{color:var(--steel,#93a8c4);text-decoration:none;padding:6px 14px;
+  border:1px solid var(--border,#1d3556);border-radius:999px;font-size:0.85rem;margin:0 4px;
+  background:var(--bg-card,#142036);}
+.nav a:hover{color:var(--neon,#4ade80);border-color:var(--neon,#4ade80);}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;max-width:900px;margin:0 auto;}
 .card{display:block;text-decoration:none;padding:20px 22px;border-radius:14px;
-  border:1.5px solid #5c3f1e;background:linear-gradient(180deg,#3a2818,#1a1208);color:#e5e7eb;
-  box-shadow:0 6px 18px rgba(0,0,0,0.7);transition:transform 0.15s,border-color 0.15s;}
-.card:hover{transform:translateY(-3px);border-color:#fbbf24;}
+  border:1.5px solid var(--border,#1d3556);background:var(--bg-card,#142036);color:var(--text,#e0e6ee);
+  box-shadow:0 6px 18px rgba(0,0,0,0.4);transition:transform 0.15s,border-color 0.15s;}
+.card:hover{transform:translateY(-3px);border-color:var(--neon,#4ade80);}
 .card .emoji{font-size:2.4rem;line-height:1;margin-bottom:8px;}
-.card .num{font-family:'Courier New',monospace;font-size:0.7rem;color:#d4a574;}
-.card h3{font-size:1.15rem;color:#fbbf24;margin:6px 0 8px;}
-.card .vibe{font-size:0.86rem;color:#e5e7eb;opacity:0.85;line-height:1.45;}
-.dna{margin-top:10px;font-size:0.78rem;color:#22d3ee;font-family:'Courier New',monospace;}
+.card .num{font-family:'JetBrains Mono','Courier New',monospace;font-size:0.7rem;color:var(--steel,#93a8c4);}
+.card h3{font-size:1.15rem;color:var(--neon,#4ade80);margin:6px 0 8px;}
+.card .vibe{font-size:0.86rem;color:var(--text,#e0e6ee);opacity:0.85;line-height:1.45;}
+.dna{margin-top:10px;font-size:0.78rem;color:var(--cyan,#38bdf8);font-family:'JetBrains Mono','Courier New',monospace;}
+.theme-row{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:14px;font-size:0.85rem;color:var(--steel,#93a8c4);}
+.theme-row select{background:var(--bg-card,#142036);color:var(--text,#e0e6ee);
+  border:1px solid var(--border,#1d3556);border-radius:6px;padding:4px 10px;font-family:inherit;}
+.fixed-note{text-align:center;font-size:0.78rem;color:var(--steel,#93a8c4);opacity:0.75;margin-top:14px;}
 </style>
 </head>
 <body>
-<h1>🛩 Cockpit Lab v5 — flight simulator panel</h1>
+<h1>🛩 Cockpit Lab — 10 simulator panels</h1>
 <p class="sub">Photo-realistic skeuomorphic cockpit. Brushed metal panel, chrome-bezel gauges, real throttle levers, knurled knobs, switches with shadow depth, wooden biplane perched on top — like the workshop poster.</p>
+<div class="theme-row">
+  <span>Theme:</span>
+  <select id="themeSel">
+    <option value="carbon">🪨 Carbon</option>
+    <option value="forest">🌲 Forest</option>
+    <option value="steel">⚙️ Steel</option>
+    <option value="paper">📄 Paper</option>
+    <option value="pearl">🦪 Pearl</option>
+  </select>
+</div>
 <div class="nav">
   <a href="../index.html">🧪 All Labs</a>
   <a href="../../index.html">🤖 Robot App</a>
@@ -1457,6 +1475,24 @@ for i, (emoji, name, vibe) in enumerate(labels, 1):
   </a>
 '''
 gallery += '''</div>
+<p class="fixed-note">🎨 Each panel inside has a <b>fixed design</b> — the theme picker only restyles this gallery, not the panel art.</p>
+<script>
+// Standard theme boot snippet (matches labs/index.html, etc.)
+(function () {
+  var themeSel = document.getElementById('themeSel');
+  var t = (function () { try { return localStorage.getItem('robi.theme'); } catch (e) { return null; } })() || 'carbon';
+  var _validThemes = ['carbon', 'forest', 'steel', 'paper', 'pearl'];
+  if (_validThemes.indexOf(t) === -1) t = 'carbon';
+  document.documentElement.setAttribute('data-theme', t);
+  if (themeSel) themeSel.value = t;
+  if (themeSel) themeSel.addEventListener('change', function () {
+    var nt = themeSel.value;
+    if (_validThemes.indexOf(nt) === -1) nt = 'carbon';
+    document.documentElement.setAttribute('data-theme', nt);
+    try { localStorage.setItem('robi.theme', nt); } catch (e) {}
+  });
+})();
+</script>
 </body>
 </html>
 '''
