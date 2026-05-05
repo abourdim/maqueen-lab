@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🪞 Atelier Maqueen · Le Jumeau Vivant — Flyer FR (v2)</title>
+
+<style>
+  /* ─── A4 print frame ───────────────────────────────────────── */
+  @page { size: A4 portrait; margin: 0; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:#0a1628;
+    font-family: 'Comic Sans MS', 'Marker Felt', 'Bangers', system-ui, sans-serif;
+    color:#0a1018;
+  }
+  body{display:grid;place-items:center;min-height:100vh;padding:14px;}
+
+  .page{
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    /* Brighter, more candy-bright background — pink-yellow-cyan rainbow */
+    background:
+      radial-gradient(ellipse at 20% 10%, #fbbf24 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 8%, #ec4899 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 90%, #06b6d4 0%, transparent 60%),
+      linear-gradient(180deg, #fef3c7 0%, #fed7aa 40%, #fbcfe8 75%, #cffafe 100%);
+    box-shadow: 0 20px 70px rgba(0,0,0,0.5);
+    overflow: hidden;
+    border: 10px solid #1e40af;
+    border-radius: 4px;
+    page-break-after: always;
+  }
+
+  /* ─── Sparkle + emoji-confetti background ──────────────────── */
+  .stars{position:absolute;inset:0;pointer-events:none;opacity:0.55;
+    background-image:
+      radial-gradient(3px 3px at 10% 12%,#fbbf24 50%,transparent 50%),
+      radial-gradient(3px 3px at 75% 18%,#ec4899 50%,transparent 50%),
+      radial-gradient(3px 3px at 35% 30%,#22c55e 50%,transparent 50%),
+      radial-gradient(3px 3px at 88% 42%,#0284c7 50%,transparent 50%),
+      radial-gradient(3px 3px at 18% 58%,#7c3aed 50%,transparent 50%),
+      radial-gradient(3px 3px at 65% 64%,#fbbf24 50%,transparent 50%),
+      radial-gradient(3px 3px at 40% 80%,#ec4899 50%,transparent 50%),
+      radial-gradient(3px 3px at 90% 88%,#22c55e 50%,transparent 50%);}
+  .floaters{position:absolute;inset:0;pointer-events:none;}
+  .floaters span{position:absolute;font-size:28px;animation:floatY 4s ease-in-out infinite;}
+  .floaters span:nth-child(2n){animation-duration:5.4s;}
+  .floaters span:nth-child(3n){animation-duration:6.8s;}
+  @keyframes floatY {
+    0%,100%{transform:translateY(0) rotate(-8deg);}
+    50%   {transform:translateY(-8px) rotate(8deg);}
+  }
+
+  /* ─── Header band — bigger, brighter ───────────────────────── */
+  .header{
+    position:relative;z-index:2;
+    background: linear-gradient(90deg, #ec4899 0%, #fbbf24 50%, #06b6d4 100%);
+    color:#fef9e7;
+    padding: 12mm 12mm 8mm;
+    text-align:center;
+    border-bottom: 6px dashed #1e40af;
+    box-shadow: 0 4px 0 #1e40af;
+  }
+  .header .badge{
+    display:inline-block;
+    background:#1e40af;color:#fef9e7;
+    padding:5px 18px;border-radius:999px;
+    font-weight:900;font-size:13px;
+    letter-spacing:0.18em;
+    border:2px dashed #fef9e7;
+    box-shadow:0 4px 0 rgba(0,0,0,0.4);
+    text-transform:uppercase;
+    margin-bottom:6px;
+  }
+  .header h1{
+    font-family: 'Bangers', 'Marker Felt', 'Comic Sans MS', sans-serif;
+    font-size: 78px;
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    text-shadow:
+      4px 4px 0 #1e40af,
+      8px 8px 0 #ec4899,
+      12px 12px 0 rgba(0,0,0,0.25);
+    color: #fef9e7;
+    margin: 4px 0 8px;
+    transform: rotate(-1.5deg);
+  }
+  .header h2{
+    font-family: 'Bangers', 'Comic Sans MS', sans-serif;
+    font-size: 36px;
+    color: #1e40af;
+    text-shadow: 2px 2px 0 #fef9e7, 4px 4px 0 rgba(0,0,0,0.25);
+    letter-spacing: 0.06em;
+    transform: rotate(0.8deg);
+  }
+  .header .tag{
+    margin-top:6px;
+    font-size:18px;
+    color:#fef9e7;
+    font-weight:700;
+    text-shadow:2px 2px 0 #1e40af;
+  }
+
+  /* ─── HERO — much bigger, animated bob, bigger comic bursts ─ */
+  .hero{
+    position:relative;z-index:2;
+    display:grid;
+    place-items:center;
+    padding: 6mm 6mm 4mm;
+  }
+  .hero-card{
+    position:relative;
+    background: rgba(255,255,255,0.78);
+    border: 6px dashed #ec4899;
+    border-radius: 32px;
+    padding: 16px 22px;
+    box-shadow: 10px 10px 0 rgba(30,64,175,0.3);
+  }
+  .hero-card img{
+    display:block;
+    /* Way bigger — fills most of the card */
+    width: 175mm;
+    max-width: 100%;
+    height: auto;
+    filter: drop-shadow(0 12px 28px rgba(0,0,0,0.45));
+    animation: heroBounce 2.4s ease-in-out infinite;
+  }
+  @keyframes heroBounce {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg) scale(1); }
+    50%      { transform: translateY(-10px) rotate(1.5deg) scale(1.02); }
+  }
+  /* Bigger, bolder comic bursts */
+  .burst{
+    position:absolute;
+    font-family:'Bangers','Marker Felt','Comic Sans MS',sans-serif;
+    font-weight:900;
+    color:#fef9e7;
+    text-shadow:4px 4px 0 #1e40af, 7px 7px 0 rgba(0,0,0,0.45);
+    z-index:3;
+    animation: burstPop 1.6s ease-in-out infinite;
+  }
+  @keyframes burstPop {
+    0%,100% { transform: scale(1) rotate(var(--rot, -10deg)); }
+    50%     { transform: scale(1.15) rotate(var(--rot2, 10deg)); }
+  }
+  .burst.b1{top:8mm;left:4mm;font-size:54px;color:#dc2626;text-shadow:4px 4px 0 #fef9e7, 7px 7px 0 rgba(0,0,0,0.4);--rot:-22deg;--rot2:-12deg;}
+  .burst.b2{top:8mm;right:4mm;font-size:48px;color:#22c55e;text-shadow:4px 4px 0 #fef9e7, 7px 7px 0 rgba(0,0,0,0.4);--rot:18deg;--rot2:8deg;animation-delay:0.3s;}
+  .burst.b3{bottom:8mm;left:8mm;font-size:42px;color:#7c3aed;text-shadow:4px 4px 0 #fef9e7, 7px 7px 0 rgba(0,0,0,0.4);--rot:-12deg;--rot2:-2deg;animation-delay:0.6s;}
+  .burst.b4{bottom:6mm;right:6mm;font-size:50px;color:#0284c7;text-shadow:4px 4px 0 #fef9e7, 7px 7px 0 rgba(0,0,0,0.4);--rot:14deg;--rot2:4deg;animation-delay:0.9s;}
+  .burst.b5{top:50%;left:0mm;font-size:38px;color:#ec4899;text-shadow:4px 4px 0 #fef9e7, 7px 7px 0 rgba(0,0,0,0.4);--rot:-30deg;--rot2:-20deg;animation-delay:1.2s;}
+  .burst.b6{top:50%;right:0mm;font-size:38px;color:#fbbf24;text-shadow:4px 4px 0 #1e40af, 7px 7px 0 rgba(0,0,0,0.4);--rot:30deg;--rot2:20deg;animation-delay:1.5s;}
+
+  /* ─── Big punchy pitch — kid-friendly speech bubble ───────── */
+  .pitch{
+    position:relative;z-index:2;
+    padding: 2mm 12mm 4mm;
+    text-align:center;
+  }
+  .pitch p{
+    font-family: 'Comic Sans MS', system-ui;
+    font-size: 22px;
+    line-height: 1.4;
+    font-weight:700;
+    color: #1e293b;
+    background: #fef9e7;
+    border: 4px solid #1e40af;
+    border-radius: 22px;
+    padding: 14px 24px;
+    display: inline-block;
+    box-shadow: 6px 6px 0 #ec4899;
+    transform: rotate(-0.5deg);
+    position: relative;
+  }
+  .pitch p::after{
+    content:'';
+    position:absolute;
+    left:30px;bottom:-22px;
+    border:12px solid transparent;
+    border-top-color:#1e40af;
+  }
+  .pitch p::before{
+    content:'';
+    position:absolute;
+    left:33px;bottom:-15px;
+    border:9px solid transparent;
+    border-top-color:#fef9e7;
+    z-index:2;
+  }
+  .pitch .punchline{
+    margin-top:14px;
+    font-family:'Bangers','Comic Sans MS',sans-serif;
+    font-size:32px;
+    color:#1e40af;
+    letter-spacing:0.05em;
+    text-shadow: 2px 2px 0 #fef9e7, 4px 4px 0 rgba(0,0,0,0.2);
+    transform: rotate(0.5deg);
+    display: inline-block;
+  }
+
+  /* ─── BIG kid-style activity tiles ────────────────────────── */
+  .activities{
+    position:relative;z-index:2;
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 4mm 12mm 4mm;
+  }
+  .act{
+    background:#fef9e7;
+    border:4px solid #1e40af;
+    border-radius: 18px;
+    padding: 12px 6px 10px;
+    text-align:center;
+    box-shadow: 4px 4px 0 #ec4899;
+    transform: rotate(var(--tilt, 0deg));
+  }
+  .act:nth-child(1){--tilt:-1.5deg;background:#fef3c7;box-shadow:4px 4px 0 #ec4899;}
+  .act:nth-child(2){--tilt:1.5deg;background:#dcfce7;box-shadow:4px 4px 0 #22c55e;}
+  .act:nth-child(3){--tilt:-1deg;background:#dbeafe;box-shadow:4px 4px 0 #0284c7;}
+  .act:nth-child(4){--tilt:1deg;background:#fce7f3;box-shadow:4px 4px 0 #7c3aed;}
+  .act .ico{font-size:42px;line-height:1;display:block;margin-bottom:4px;}
+  .act .ttl{font-family:'Bangers','Comic Sans MS',sans-serif;font-weight:900;font-size:18px;color:#1e40af;letter-spacing:0.04em;}
+  .act .desc{font-size:11px;color:#475569;margin-top:3px;line-height:1.3;font-weight:600;}
+
+  /* ─── Bottom strip — just contact + brand, NO date NO QR ──── */
+  .footer{
+    position:absolute;
+    bottom:0;left:0;right:0;
+    background: linear-gradient(90deg, #1e40af 0%, #7c3aed 100%);
+    color:#fef9e7;
+    padding: 8mm 14mm 7mm;
+    border-top: 5px dashed #fbbf24;
+    text-align:center;
+  }
+  .footer .contact{
+    font-family:'Bangers','Comic Sans MS',sans-serif;
+    font-size: 26px;
+    color: #fbbf24;
+    letter-spacing: 0.06em;
+    text-shadow: 2px 2px 0 #1e40af, 4px 4px 0 rgba(0,0,0,0.3);
+    margin-bottom: 4px;
+  }
+  .footer .contact .email{
+    color:#fef9e7;text-decoration:underline;text-decoration-color:#fbbf24;
+    text-decoration-thickness:3px;text-underline-offset:4px;
+  }
+  .footer .age-band{
+    display:inline-block;
+    margin-top: 6px;
+    background: #fbbf24;
+    color: #1e40af;
+    padding: 6px 18px;
+    border-radius: 999px;
+    font-family:'Bangers','Comic Sans MS',sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    border: 3px dashed #fef9e7;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+  }
+  .footer .brand{
+    margin-top: 8px;
+    font-family:'Bangers','Comic Sans MS',sans-serif;
+    font-size: 14px;
+    color: #fef9e7;
+    opacity: 0.85;
+    letter-spacing: 0.1em;
+  }
+
+  /* ─── Print ──────────────────────────────────────────────── */
+  @media print {
+    body{background:#fff;padding:0;}
+    .page{box-shadow:none;border-width:8px;width:210mm;height:297mm;}
+    .header h1{text-shadow:3px 3px 0 #1e40af, 6px 6px 0 #ec4899;}
+    .floaters span,
+    .hero-card img,
+    .burst { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="stars"></div>
+
+  <!-- Floating emoji confetti scattered across the page -->
+  <div class="floaters">
+    <span style="top:18%;left:6%;">⭐</span>
+    <span style="top:14%;right:8%;">✨</span>
+    <span style="top:38%;left:4%;">🎈</span>
+    <span style="top:42%;right:5%;">🎉</span>
+    <span style="top:62%;left:6%;">🌟</span>
+    <span style="top:68%;right:4%;">💫</span>
+    <span style="top:82%;left:10%;">🎁</span>
+    <span style="top:80%;right:9%;">🚀</span>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <span class="badge">🛠 Workshop-DIY · Atelier Robotique</span>
+    <h1>LE JUMEAU VIVANT</h1>
+    <h2>Pilote ton robot Maqueen!</h2>
+    <div class="tag">Code · Bouge · Crée — un robot dans tes mains</div>
+  </div>
+
+  <!-- HERO — bigger mascot, more bursts -->
+  <div class="hero">
+    <div class="hero-card">
+      <span class="burst b1">VROUM!</span>
+      <span class="burst b2">BIIIP!</span>
+      <span class="burst b3">CLIC!</span>
+      <span class="burst b4">POW!</span>
+      <span class="burst b5">YEAH!</span>
+      <span class="burst b6">★</span>
+      <img src="../assets/svg/robot/twin/twin-01.svg" alt="Maqueen — le Jumeau Vivant">
+    </div>
+  </div>
+
+  <!-- Pitch — kid speech bubble -->
+  <div class="pitch">
+    <p>
+      Un vrai robot. Un dessin animé sur ton écran.<br>
+      <strong>Touche le dessin → le robot bouge!</strong><br>
+      Appuie sur le robot → le dessin clignote!
+    </p>
+    <div class="punchline">— C'EST DE LA MAGIE! —</div>
+  </div>
+
+  <!-- 4 chunky activity tiles -->
+  <div class="activities">
+    <div class="act">
+      <span class="ico">🎤</span>
+      <div class="ttl">VISITE</div>
+      <div class="desc">Le robot te raconte ses pièces</div>
+    </div>
+    <div class="act">
+      <span class="ico">🎯</span>
+      <div class="ttl">MISSIONS</div>
+      <div class="desc">6 défis + confettis 🎉</div>
+    </div>
+    <div class="act">
+      <span class="ico">🌐</span>
+      <div class="ttl">3 LANGUES</div>
+      <div class="desc">FR · EN · العربية</div>
+    </div>
+    <div class="act">
+      <span class="ico">🧪</span>
+      <div class="ttl">10 LABOS</div>
+      <div class="desc">Joystick · son · lumière · vision</div>
+    </div>
+  </div>
+
+  <!-- FOOTER — no date, no QR, just contact + age + brand -->
+  <div class="footer">
+    <div class="contact">
+      📧 Inscription : <span class="email">contact@workshop-diy.org</span>
+    </div>
+    <div class="age-band">👶 8 ANS ET PLUS · GRATUIT 🎁</div>
+    <div class="brand">▣ MAQUEEN LAB · workshop-diy.org</div>
+  </div>
+
+</div>
+
+</body>
+</html>
