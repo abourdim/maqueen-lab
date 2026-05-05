@@ -13,23 +13,11 @@
      Style: kid-friendly + geeky-honest. Theme matches the app's
      "cosmos" palette so this feels like a chapter of the app.
      ============================================================ */
-  :root {
-    --bg:        #0a0f1a;       /* near-black navy   */
-    --bg-elev:   #0f172a;       /* engineering slate */
-    --bg-card:   #131c2e;
-    --border:    #1f2a44;
-    --text:      #e6eef9;
-    --text-dim:  #94a3b8;
-    --accent:    #38bdf8;       /* electric cyan — primary engineering blue */
-    --accent2:   #fbbf24;       /* amber           — high-contrast accent  */
-    --green:     #4ade80;
-    --amber:     #fbbf24;
-    --red:       #f87171;
-    --pink:      #f472b6;
-    --orange:    #fb923c;
-    --yellow:    #facc15;
-    --mono: 'JetBrains Mono','Fira Code',Consolas,monospace;
-  }
+  /* :root overrides removed 2026-05-05 — theme.css now drives all colors
+     via per-[data-theme] blocks, with semantic aliases (--accent, --bg-elev,
+     --text-dim, --mono, --green, --red, --pink, --yellow, --orange, --amber,
+     --accent2) defined at theme.css :root level. The picker now actually
+     re-skins this page across carbon/forest/steel/paper/pearl. */
   * { box-sizing: border-box; }
   html, body {
     margin: 0;

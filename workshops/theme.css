@@ -18,6 +18,7 @@
 :root {
   /* Color aliases */
   --accent: var(--neon);
+  --accent2: var(--cyan);
   --accent-color: var(--neon);
   --accent-soft: var(--bg-soft);
   --green: var(--neon);
@@ -32,6 +33,7 @@
   --bg-deep: var(--ink);
   --panel: var(--bg-card);
   --card: var(--bg-card);
+  --card2: var(--bg-soft);
   --card-bg: var(--bg-card);
   --card-bg-: var(--bg-soft);
   --card-border: var(--border);
