@@ -7,10 +7,12 @@ Chaque actionneur et capteur du Maqueen Lite est accessible depuis une carte de 
 Le dépôt fournit aussi :
 
 - **`labs/`** — 8 **Labos** mono-thèmes pour enfants, chacun centré sur une capacité (Joystick, Distance, Musique, Servos, IR, Lumières, Vision, Co-Pilote). Chaque labo épingle à droite un **journal de messages** fidèle au format TX/RX de l'app principale, avec thèmes/langues alignés sur la documentation (`carbon / forest / steel / paper / pearl`).
-- **`docs/`** — Guide utilisateur, Brochage, Plan, Schémas (variantes FR / EN / AR de chacun).
+- **`labs/maqueen-twin.html`** — 🪞 **Jumeau Vivant** : un Maqueen dessiné qui reflète le vrai robot en temps réel via BLE. Clique sur le buzzer dessiné → le vrai robot bipe. Clique sur la matrice → le vrai robot affiche CŒUR/SOURIRE/TRISTE. Appuie sur le **vrai** bouton A/B → le bouton dessiné clignote + une bulle apparaît. Inclut une **🎤 Visite Guidée** (8 étapes narrées via Web Speech API), un **🎯 Mode Mission** (6 défis + confettis à la victoire), et **🌐 i18n** (EN / FR / AR avec mise en page RTL). Esthétique poster atelier — grosses roues jouet, yeux mobiles, ton enfantin.
+- **`labs/cockpit-lab/`** — 🛩 **Cockpit Lab** : 10 panneaux skeuomorphes de simulateur de vol photoréalistes (Sim Vol, Course, Sous-marin, Vaisseau spatial, Locomotive, Hélico, Voilier, Pelleteuse, Mech, Rallye). Chaque panneau mappe le même matériel (moteurs, servo, LEDs RGB, matrice, IR, capteurs ligne) sur une métaphore différente (acier brossé · carbone · laiton · vert militaire · acajou · jaune danger), avec une silhouette de véhicule en bois sur le dessus. Cinq itérations de design préservées dans `labs/_archive/cockpit-lab/v1..v4/` et `labs/_archive/maqueen/{emu,kid}/`.
+- **`docs/`** — Guide utilisateur, Brochage, Plan, Schémas, Curriculum + plans de leçons par labo (variantes FR / EN / AR de chacun).
 - **`workshops/`** — supports imprimables A4 qualité PDF : **manuel** bilingue, **livret**, **cartes mémo**, **animations**, **hub**, plus un **flyer** et un **poster** attractifs pour enfants (FR, 8 ans+, étoiles BD, vrai QR code → app live, mise à l'échelle mobile).
 
-> **État :** v0.1.60 — onglet Maqueen complet ; surface Labs (8 labos) livrée ; FABs cockpit déplaçables ; nettoyage de marque `ROBI-9 LAB → MAQUEEN LAB` ; flyer + poster v2 avec QR codes. Voir [CHANGELOG.md](docs/CHANGELOG.md) pour les évolutions récentes, [plan.md](docs/plan.md) pour le plan de construction d'origine.
+> **État :** v0.1.61 — onglet Maqueen complet ; **10 labos** + **Jumeau Vivant** + **Cockpit Lab** (10 panneaux simulateur) ; 🎤 Visite Guidée + 🎯 Mode Mission + 🌐 i18n EN/FR/AR sur le Jumeau ; FABs cockpit déplaçables ; nettoyage de marque ; flyer + poster v2 avec QR codes. Voir [CHANGELOG.md](docs/CHANGELOG.md) pour les évolutions récentes, [plan.md](docs/plan.md) pour le plan de construction d'origine.
 
 **En ligne :** https://abourdim.github.io/maqueen-lab/
 
@@ -43,7 +45,7 @@ DFRobot Maqueen Lite v4 (ROB0148) — robot pédagogique basé sur micro:bit. Ki
 | `0x15` | Servo S2 |
 | `0x32` | Données 4× LEDs RGB |
 
-Brochage complet, alertes de conflit et spécification du protocole dans [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+Brochage complet, alertes de conflit et spécification du protocole dans [docs/guide.md](docs/guide.md) (et [docs/pinout.md](docs/pinout.md)).
 
 ---
 

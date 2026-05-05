@@ -1,8 +1,9 @@
 # Maqueen Lab — Next steps
 
-> Snapshot taken 2026-05-02 after smoke tests landed (commit `6dd1f1a`, v0.1.60).
+> Snapshot updated 2026-05-04 after Living Twin + Cockpit Lab landed (v0.1.61).
 > This file is the **active to-do**. The full historical roadmap lives in
-> [todo.md](todo.html) (Phase 1 shipped + Phase 2A complete + Multipliers all green).
+> [todo.md](todo.html) (Phase 1 + Phase 2A complete + Multipliers all green
+> + Cockpit Lab + Living Twin shipped in v0.1.61).
 
 ---
 
@@ -52,6 +53,18 @@
 **One commit:** fix bug #1 (hub-load test timeouts) → smoke suite goes 32/32. Once tests are fully green, **2B-7 (split `maqueen-tab.js`)** becomes safe to attempt.
 
 After that: **2B-10 (Lighthouse CI)** — small, high-leverage. Then Phase 2C.
+
+---
+
+## ✅ Recently shipped (v0.1.61)
+
+- **Living Twin** (`labs/maqueen-twin.html`) — bidirectional BLE-wired cartoon mirror, 🎤 Voice Tour (8-step Web Speech narration), 🎯 Mission Mode (6 challenges + confetti), 🌐 EN/FR/AR i18n with RTL.
+- **Cockpit Lab** (`labs/cockpit-lab/`) — 10 photo-realistic skeuomorphic flight-sim panels (10 themes, single Python generator).
+- 4 design iterations preserved in `labs/_archive/cockpit-lab/v1..v4/` + sandbox in `labs/_archive/maqueen/{emu,kid}/`.
+- Lesson plans for both new labs (`docs/lessons/maqueen-twin.md`, `docs/lessons/cockpit-lab.md`).
+- Cockpit subfolder reorg: `labs/cockpit-lab/index.html + 1..10.html` (was 11 files cluttering `labs/`).
+- README EN/FR/AR refreshed; CHANGELOG EN/FR/AR appended; curriculum updated to 10 labs.
+- Production link audit: 128 hrefs, 0 broken.
 
 ---
 

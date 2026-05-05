@@ -1,5 +1,46 @@
 # Changelog
 
+## v0.1.61 — 2026-05-04
+
+Two new labs: a photo-realistic Cockpit Lab (10 simulator panels) and a fully BLE-wired Living Twin (cartoon Maqueen mirroring the real robot in real time, with voice tour, mission mode, and EN/FR/AR i18n).
+
+### Added — Living Twin (`labs/maqueen-twin.html`)
+
+- **Bidirectional BLE wiring** via `js/ble-shim.js` + `js/ble.js` (the legacy main BLE module, **untouched**). Twin → Robot: click cartoon buzzer → `BUZZ:440,200`; click matrix → `CMD:HEART/SMILE/SAD/CLEAR`; click A/B → `CMD:`; type message → `TEXT:`. Robot → Twin: `ACC:` tilts the cartoon body, `BTN:A:PRESS` flashes the cartoon button + speech bubble + sticky-note narration, `TEMP/LIGHT/SOUND/COMPASS` update live readouts, `LEDS:` mirrors the real matrix.
+- **🎤 Voice Tour** — 8-step guided narration via Web Speech API. Each step glows a robot part with a yellow ring, speaks one kid-friendly sentence, auto-advances on speech end. Prev/Pause/Next/Stop.
+- **🎯 Mission Mode** — 6 challenges with star counter (⭐ N/6): say HEART, beep buzzer, press REAL Button A, tilt sideways, send a message, show all 4 faces. Confetti burst + voice "mission accomplished" on full clear.
+- **🌐 i18n picker** (🇬🇧 EN · 🇫🇷 FR · 🇸🇦 AR Modern Standard Arabic). Auto-detects browser language, persists via `localStorage`. Speech voice picks language-matched system voice. Arabic switches body to `dir="rtl"` for proper RTL layout.
+- **"What did I just do?" sticky note** narrates every action in kid language so cause→effect→name is explicit.
+- **🎨 demo / ✨ LIVE tags** — clearly labels which animations are real vs decorative (no lying to kids about wheels/ultrasonic/RGB-LEDs that aren't in the firmware protocol yet).
+
+### Added — Cockpit Lab (`labs/cockpit-lab/`)
+
+- **10 photo-realistic skeuomorphic flight-simulator-style panels** (Flight Sim, Race Car, Submarine, Spaceship, Steam Loco, Helicopter, Sailboat, Excavator, Mech, Rally). Brushed-metal panels, chrome bezel gauges, throttle levers, knurled knobs, switches with shadow depth, wooden vehicle silhouette perched on top — matching the workshop poster aesthetic.
+- 10 themes (steel, carbon, sub, space, wood, olive, mahogany, hazard, mech, rally) — same hardware mapping (motors, servo, RGB LEDs, matrix, IR, line sensors), 10 different metaphors.
+- Generator at `tools/_build-cockpit-mockups.py` — single Python source emits all 10 panels + gallery into `labs/cockpit-lab/`.
+
+### Added — Documentation
+
+- `docs/lessons/maqueen-twin.md` — 60-min lesson plan, ages 8-12.
+- `docs/lessons/cockpit-lab.md` — 45-min design-literacy lesson, ages 9-14.
+- `docs/curriculum.md` — updated to 10 Labs total with formal standards (FR Cycle 3-4, NGSS, CCSS, CSTA).
+- README (EN/FR/AR) — Living Twin + Cockpit Lab sections; status bumped to v0.1.61.
+
+### Reorganized
+
+- `labs/cockpit-lab*.html` (11 files) → `labs/cockpit-lab/index.html` + `1.html..10.html` subfolder.
+- 4 design iterations preserved in `labs/_archive/cockpit-lab/v1..v4/` + sandbox iteration in `labs/_archive/maqueen/{emu,kid}/` (3 emu views + 7 kid personalities).
+- Archived generator files in `tools/_archive/`.
+- `labs/index.html` collapsed: 5 cockpit-version pills → 1 + new Living Twin pill.
+
+### Notes
+
+- **`js/ble.js` is unchanged** (verified: last touched in commit `d5b87e6` for v0.1.60). Living Twin uses the same `ble-shim.js` + `ble.js` pattern as `distance-lab.html`, `copilot-lab.html`, `ir-lab.html`.
+- **No firmware changes.** The Twin uses only the existing protocol (`BUZZ:`, `CMD:`, `TEXT:`, `BENCH:` outgoing; `ACC:`, `BTN:`, `LEDS:`, `TEMP:`, `LIGHT:`, `SOUND:`, `COMPASS:` incoming).
+- Production link audit: 128 production hrefs checked, **0 broken** after the cockpit subfolder reorg.
+
+---
+
 ## v0.1.60 — 2026-05-02
 
 Big surface expansion: a `labs/` folder with 8 single-purpose kid labs, draggable cockpit FABs in the main app, brand sweep, and printable workshop artifacts (flyer + poster) with real QR codes.

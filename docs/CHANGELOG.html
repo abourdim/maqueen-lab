@@ -67,6 +67,47 @@
 <!-- inlined-md:start -->
 <script type="text/markdown" id="md-en"># Changelog
 
+## v0.1.61 — 2026-05-04
+
+Two new labs: a photo-realistic Cockpit Lab (10 simulator panels) and a fully BLE-wired Living Twin (cartoon Maqueen mirroring the real robot in real time, with voice tour, mission mode, and EN/FR/AR i18n).
+
+### Added — Living Twin (`labs/maqueen-twin.html`)
+
+- **Bidirectional BLE wiring** via `js/ble-shim.js` + `js/ble.js` (the legacy main BLE module, **untouched**). Twin → Robot: click cartoon buzzer → `BUZZ:440,200`; click matrix → `CMD:HEART/SMILE/SAD/CLEAR`; click A/B → `CMD:`; type message → `TEXT:`. Robot → Twin: `ACC:` tilts the cartoon body, `BTN:A:PRESS` flashes the cartoon button + speech bubble + sticky-note narration, `TEMP/LIGHT/SOUND/COMPASS` update live readouts, `LEDS:` mirrors the real matrix.
+- **🎤 Voice Tour** — 8-step guided narration via Web Speech API. Each step glows a robot part with a yellow ring, speaks one kid-friendly sentence, auto-advances on speech end. Prev/Pause/Next/Stop.
+- **🎯 Mission Mode** — 6 challenges with star counter (⭐ N/6): say HEART, beep buzzer, press REAL Button A, tilt sideways, send a message, show all 4 faces. Confetti burst + voice "mission accomplished" on full clear.
+- **🌐 i18n picker** (🇬🇧 EN · 🇫🇷 FR · 🇸🇦 AR Modern Standard Arabic). Auto-detects browser language, persists via `localStorage`. Speech voice picks language-matched system voice. Arabic switches body to `dir="rtl"` for proper RTL layout.
+- **"What did I just do?" sticky note** narrates every action in kid language so cause→effect→name is explicit.
+- **🎨 demo / ✨ LIVE tags** — clearly labels which animations are real vs decorative (no lying to kids about wheels/ultrasonic/RGB-LEDs that aren't in the firmware protocol yet).
+
+### Added — Cockpit Lab (`labs/cockpit-lab/`)
+
+- **10 photo-realistic skeuomorphic flight-simulator-style panels** (Flight Sim, Race Car, Submarine, Spaceship, Steam Loco, Helicopter, Sailboat, Excavator, Mech, Rally). Brushed-metal panels, chrome bezel gauges, throttle levers, knurled knobs, switches with shadow depth, wooden vehicle silhouette perched on top — matching the workshop poster aesthetic.
+- 10 themes (steel, carbon, sub, space, wood, olive, mahogany, hazard, mech, rally) — same hardware mapping (motors, servo, RGB LEDs, matrix, IR, line sensors), 10 different metaphors.
+- Generator at `tools/_build-cockpit-mockups.py` — single Python source emits all 10 panels + gallery into `labs/cockpit-lab/`.
+
+### Added — Documentation
+
+- `docs/lessons/maqueen-twin.md` — 60-min lesson plan, ages 8-12.
+- `docs/lessons/cockpit-lab.md` — 45-min design-literacy lesson, ages 9-14.
+- `docs/curriculum.md` — updated to 10 Labs total with formal standards (FR Cycle 3-4, NGSS, CCSS, CSTA).
+- README (EN/FR/AR) — Living Twin + Cockpit Lab sections; status bumped to v0.1.61.
+
+### Reorganized
+
+- `labs/cockpit-lab*.html` (11 files) → `labs/cockpit-lab/index.html` + `1.html..10.html` subfolder.
+- 4 design iterations preserved in `labs/_archive/cockpit-lab/v1..v4/` + sandbox iteration in `labs/_archive/maqueen/{emu,kid}/` (3 emu views + 7 kid personalities).
+- Archived generator files in `tools/_archive/`.
+- `labs/index.html` collapsed: 5 cockpit-version pills → 1 + new Living Twin pill.
+
+### Notes
+
+- **`js/ble.js` is unchanged** (verified: last touched in commit `d5b87e6` for v0.1.60). Living Twin uses the same `ble-shim.js` + `ble.js` pattern as `distance-lab.html`, `copilot-lab.html`, `ir-lab.html`.
+- **No firmware changes.** The Twin uses only the existing protocol (`BUZZ:`, `CMD:`, `TEXT:`, `BENCH:` outgoing; `ACC:`, `BTN:`, `LEDS:`, `TEMP:`, `LIGHT:`, `SOUND:`, `COMPASS:` incoming).
+- Production link audit: 128 production hrefs checked, **0 broken** after the cockpit subfolder reorg.
+
+---
+
 ## v0.1.60 — 2026-05-02
 
 Big surface expansion: a `labs/` folder with 8 single-purpose kid labs, draggable cockpit FABs in the main app, brand sweep, and printable workshop artifacts (flyer + poster) with real QR codes.
@@ -220,6 +261,44 @@ Initial scaffold. Forked from [bit-playground](https://github.com/abourdim/bit-p
 </script>
 <script type="text/markdown" id="md-fr"># Changelog
 
+## v0.1.61 — 2026-05-04
+
+Deux nouveaux labos majeurs : un Cockpit Lab photoréaliste (10 panneaux simulateur) et un Jumeau Vivant entièrement câblé en BLE (Maqueen dessiné qui reflète le vrai robot en temps réel, avec visite vocale, mode mission, et i18n EN/FR/AR).
+
+### Ajouté — Jumeau Vivant (`labs/maqueen-twin.html`)
+
+- **Câblage BLE bidirectionnel** via `js/ble-shim.js` + `js/ble.js` (module BLE historique, **non modifié**). Jumeau → Robot : clic buzzer → `BUZZ:`, clic matrice → `CMD:`, clic A/B → `CMD:`, saisie → `TEXT:`. Robot → Jumeau : `ACC:` incline le corps, `BTN:A:PRESS` fait clignoter le bouton + bulle + post-it, `TEMP/LIGHT/SOUND/COMPASS` se mettent à jour, `LEDS:` reflète la matrice réelle.
+- **🎤 Visite Guidée** — 8 étapes narrées via Web Speech API. Anneau jaune sur la pièce parlée, avance automatique. Préc / Pause / Suiv / Stop.
+- **🎯 Mode Mission** — 6 défis (cœur, buzzer, vrai bouton A, inclinaison, message, 4 visages) + confettis à la victoire.
+- **🌐 i18n** (🇬🇧 EN · 🇫🇷 FR · 🇸🇦 AR arabe standard moderne) avec mise en page RTL pour l'arabe. Voix de synthèse adaptée à la langue.
+- **Post-it « Qu'est-ce que j'ai fait ? »** narre chaque action en langage enfantin.
+- Étiquettes **🎨 demo / ✨ LIVE** distinguent animations réelles vs décoratives.
+
+### Ajouté — Cockpit Lab (`labs/cockpit-lab/`)
+
+- **10 panneaux skeuomorphes photoréalistes** (Sim Vol, Course, Sous-marin, Vaisseau, Locomotive, Hélico, Voilier, Pelleteuse, Mech, Rallye). Métal brossé, jauges chromées, leviers de gaz, boutons moletés, silhouette de véhicule en bois sur le dessus.
+- 10 thèmes (acier, carbone, sous-marin, espace, bois, olive, acajou, danger, mech, rallye).
+- Générateur unique : `tools/_build-cockpit-mockups.py`.
+
+### Ajouté — Documentation
+
+- `docs/lessons/maqueen-twin.md` (60 min, 8-12 ans), `docs/lessons/cockpit-lab.md` (45 min, 9-14 ans).
+- `docs/curriculum.md` mis à jour à 10 labos.
+- README EN/FR/AR rafraîchis ; statut → v0.1.61.
+
+### Réorganisé
+
+- `labs/cockpit-lab*.html` (11 fichiers) → sous-dossier `labs/cockpit-lab/`.
+- 4 itérations design dans `labs/_archive/cockpit-lab/v1..v4/` + bac à sable dans `labs/_archive/maqueen/{emu,kid}/`.
+
+### Notes
+
+- **`js/ble.js` non modifié** (dernière touche `d5b87e6` pour v0.1.60).
+- **Aucun changement firmware.** Le Jumeau utilise le protocole existant uniquement.
+- Audit des liens : 128 hrefs production vérifiés, **0 cassé**.
+
+---
+
 ## v0.1.60 — 2026-05-02
 
 Grosse expansion de surface : un dossier `labs/` avec 8 labos mono-thèmes pour enfants, FABs cockpit déplaçables dans l'app principale, nettoyage de marque, et supports workshop imprimables (flyer + poster) avec vrais QR codes.
@@ -370,6 +449,44 @@ Squelette initial. Fork depuis [bit-playground](https://github.com/abourdim/bit-
 - Le même protocole fil BLE UART marchera avec le futur firmware raw-pin (`firmware/v2-raw-pins.ts`).
 </script>
 <script type="text/markdown" id="md-ar"># سجلّ التغييرات
+
+## v0.1.61 — 2026-05-04
+
+مختبران جديدان كبيران: مختبر قمرة قيادة واقعي (10 لوحات محاكاة) وتوأم حيّ مربوط بالكامل عبر BLE (ماكوين كرتوني يعكس الروبوت الحقيقي مباشرةً، مع جولة صوتيّة، ووضع مهمّات، وi18n إنجليزية/فرنسية/عربية).
+
+### مُضاف — التوأم الحيّ (`labs/maqueen-twin.html`)
+
+- **ربط BLE ثنائي الاتجاه** عبر `js/ble-shim.js` + `js/ble.js` (وحدة BLE الرئيسية الموروثة، **بدون تعديل**). من التوأم إلى الروبوت: نقر الصفّارة الكرتونية → `BUZZ:`، نقر المصفوفة → `CMD:`، نقر A/B → `CMD:`، إدخال نصّ → `TEXT:`. من الروبوت إلى التوأم: `ACC:` يميل الجسم الكرتوني، `BTN:A:PRESS` يومض الزرّ + فقاعة كلام + سرد على الورقة اللاصقة، `TEMP/LIGHT/SOUND/COMPASS` تُحدِّث القراءات الحيّة، `LEDS:` يعكس المصفوفة الحقيقية.
+- **🎤 جولة صوتيّة** — 8 خطوات سرديّة عبر Web Speech API. حلقة صفراء على الجزء المتحدَّث عنه، تقدّم تلقائي، أزرار سابق/إيقاف/تالي/توقّف.
+- **🎯 وضع المهمّات** — 6 تحدّيات (قلب، صفّارة، زر A الحقيقي، إمالة، رسالة، 4 وجوه) + احتفال بالقصاصات الورقيّة عند الاكتمال.
+- **🌐 i18n** (🇬🇧 إنجليزية · 🇫🇷 فرنسية · 🇸🇦 عربية فصحى) مع تخطيط RTL للعربيّة. صوت تركيبي مطابق للّغة.
+- **ورقة لاصقة "ماذا فعلتُ للتو؟"** تسرد كلّ إجراء بلغة الأطفال (سبب → نتيجة → اسم).
+- **شارات 🎨 demo / ✨ LIVE** تميِّز الرسوم المتحرّكة الحقيقية عن الزخرفية.
+
+### مُضاف — مختبر قمرة القيادة (`labs/cockpit-lab/`)
+
+- **10 لوحات محاكاة طيران واقعيّة بأسلوب skeuomorphic** (محاكي طيران، سيّارة سباق، غوّاصة، مركبة فضائيّة، قاطرة بخار، مروحيّة، قارب، حفّارة، روبوت، رالي). فولاذ مصقول، جمجمات كروم، أذرع وقود حقيقيّة، أزرار مسنَّنة، شبَح خشبي للمَرْكَبَة في الأعلى.
+- 10 مظاهر (فولاذ، كربون، غوّاصة، فضاء، خشب، زيتي، ماهوغني، تحذير، روبوت، رالي).
+- مولِّد واحد: `tools/_build-cockpit-mockups.py`.
+
+### مُضاف — وثائق
+
+- `docs/lessons/maqueen-twin.md` (60 دق، 8-12 سنة)، `docs/lessons/cockpit-lab.md` (45 دق، 9-14 سنة).
+- `docs/curriculum.md` محدَّث إلى 10 مختبرات.
+- README إنجليزي/فرنسي/عربي محدَّث ؛ الحالة → v0.1.61.
+
+### إعادة تنظيم
+
+- `labs/cockpit-lab*.html` (11 ملفًّا) → مجلَّد فرعي `labs/cockpit-lab/`.
+- 4 مراحل تصميم محفوظة في `labs/_archive/cockpit-lab/v1..v4/` + بيئة تجريبيّة في `labs/_archive/maqueen/{emu,kid}/`.
+
+### ملاحظات
+
+- **`js/ble.js` بدون تعديل** (آخر تعديل في commit `d5b87e6` للنسخة v0.1.60).
+- **لا تغييرات في الفِرْموير.** يستخدم التوأم البروتوكول الموجود فحسب.
+- تدقيق الروابط: 128 رابط إنتاجي، **0 مكسور**.
+
+---
 
 ## v0.1.60 — 2026-05-02
 

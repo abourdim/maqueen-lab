@@ -7,10 +7,12 @@ Every actuator and sensor on the Maqueen Lite is reachable from a card in the **
 The repo also ships:
 
 - **`labs/`** — 8 single-purpose, kid-friendly **Labs** that each focus on one capability (Joystick, Distance, Music, Servos, IR, Lights, Vision, Co-Pilot). Each Lab pins a faithful right-rail **Message Log** that mirrors the main app's TX/RX format, and themes/langs match the docs surface (`carbon / forest / steel / paper / pearl`).
-- **`docs/`** — User Guide, Pinout, Plan, Schematics (FR / EN / AR variants of each).
+- **`labs/maqueen-twin.html`** — 🪞 **Living Twin**: a cartoon Maqueen mirrors the real robot in real time over BLE. Click the cartoon buzzer → real robot beeps. Click the cartoon matrix → real robot shows HEART/SMILE/SAD. Press the **real** A/B button → cartoon button flashes + speech bubble pops. Includes a **🎤 Voice Tour** (8-step guided narration via Web Speech API), **🎯 Mission Mode** (6 challenges + confetti on full clear), and **🌐 i18n** (EN / FR / AR Modern Standard Arabic with RTL layout). Designed for the workshop poster aesthetic — chunky toy wheels, googly eyes, kid-friendly speech.
+- **`labs/cockpit-lab/`** — 🛩 **Cockpit Lab**: 10 photo-realistic skeuomorphic flight-simulator-style panels (Flight Sim, Race Car, Submarine, Spaceship, Steam Loco, Helicopter, Sailboat, Excavator, Mech, Rally). Each panel maps the same hardware (motors, servo, RGB LEDs, matrix, IR, line sensors) into a different metaphor (brushed steel · carbon · brass · military olive · mahogany · hazard yellow), with a wooden vehicle silhouette perched on top. Static design showcase. Five design iterations preserved in `labs/_archive/cockpit-lab/v1..v4/` and `labs/_archive/maqueen/{emu,kid}/`.
+- **`docs/`** — User Guide, Pinout, Plan, Schematics, Curriculum + per-lab lesson plans (FR / EN / AR variants of each).
 - **`workshops/`** — printable A4 PDF-grade artifacts: bilingual **manual**, **booklet**, **cheat-cards**, **energizers**, **hub**, plus a kid-attracting **flyer** and **poster** (FR, 8 ans+, comic-book bursts, real QR code → live app, mobile scale-to-fit).
 
-> **Status:** v0.1.60 — Maqueen tab feature-complete; Labs surface (8 labs) shipped; draggable cockpit FABs; brand sweep `ROBI-9 LAB → MAQUEEN LAB`; flyer + poster v2 with QR codes. See [CHANGELOG.md](docs/CHANGELOG.md) for recent work, [plan.md](docs/plan.md) for the original build plan.
+> **Status:** v0.1.61 — Maqueen tab feature-complete; **10 labs** + **Living Twin** + **Cockpit Lab** (10 simulator panels); 🎤 Voice Tour + 🎯 Mission Mode + 🌐 EN/FR/AR i18n on the Twin; draggable cockpit FABs; brand sweep; flyer + poster v2 with QR codes. See [CHANGELOG.md](docs/CHANGELOG.md) for recent work, [plan.md](docs/plan.md) for the original build plan.
 
 **Live:** https://abourdim.github.io/maqueen-lab/
 
@@ -43,7 +45,7 @@ DFRobot Maqueen Lite v4 (ROB0148) — micro:bit-based educational robot. Optiona
 | `0x15` | Servo S2 |
 | `0x32` | 4× RGB LED data |
 
-Full pinout, conflict warnings, and protocol spec live in [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+Full pinout, conflict warnings, and protocol spec live in [docs/guide.md](docs/guide.md) (and [docs/pinout.md](docs/pinout.md)).
 
 ---
 

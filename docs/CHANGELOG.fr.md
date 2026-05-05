@@ -1,5 +1,43 @@
 # Changelog
 
+## v0.1.61 — 2026-05-04
+
+Deux nouveaux labos majeurs : un Cockpit Lab photoréaliste (10 panneaux simulateur) et un Jumeau Vivant entièrement câblé en BLE (Maqueen dessiné qui reflète le vrai robot en temps réel, avec visite vocale, mode mission, et i18n EN/FR/AR).
+
+### Ajouté — Jumeau Vivant (`labs/maqueen-twin.html`)
+
+- **Câblage BLE bidirectionnel** via `js/ble-shim.js` + `js/ble.js` (module BLE historique, **non modifié**). Jumeau → Robot : clic buzzer → `BUZZ:`, clic matrice → `CMD:`, clic A/B → `CMD:`, saisie → `TEXT:`. Robot → Jumeau : `ACC:` incline le corps, `BTN:A:PRESS` fait clignoter le bouton + bulle + post-it, `TEMP/LIGHT/SOUND/COMPASS` se mettent à jour, `LEDS:` reflète la matrice réelle.
+- **🎤 Visite Guidée** — 8 étapes narrées via Web Speech API. Anneau jaune sur la pièce parlée, avance automatique. Préc / Pause / Suiv / Stop.
+- **🎯 Mode Mission** — 6 défis (cœur, buzzer, vrai bouton A, inclinaison, message, 4 visages) + confettis à la victoire.
+- **🌐 i18n** (🇬🇧 EN · 🇫🇷 FR · 🇸🇦 AR arabe standard moderne) avec mise en page RTL pour l'arabe. Voix de synthèse adaptée à la langue.
+- **Post-it « Qu'est-ce que j'ai fait ? »** narre chaque action en langage enfantin.
+- Étiquettes **🎨 demo / ✨ LIVE** distinguent animations réelles vs décoratives.
+
+### Ajouté — Cockpit Lab (`labs/cockpit-lab/`)
+
+- **10 panneaux skeuomorphes photoréalistes** (Sim Vol, Course, Sous-marin, Vaisseau, Locomotive, Hélico, Voilier, Pelleteuse, Mech, Rallye). Métal brossé, jauges chromées, leviers de gaz, boutons moletés, silhouette de véhicule en bois sur le dessus.
+- 10 thèmes (acier, carbone, sous-marin, espace, bois, olive, acajou, danger, mech, rallye).
+- Générateur unique : `tools/_build-cockpit-mockups.py`.
+
+### Ajouté — Documentation
+
+- `docs/lessons/maqueen-twin.md` (60 min, 8-12 ans), `docs/lessons/cockpit-lab.md` (45 min, 9-14 ans).
+- `docs/curriculum.md` mis à jour à 10 labos.
+- README EN/FR/AR rafraîchis ; statut → v0.1.61.
+
+### Réorganisé
+
+- `labs/cockpit-lab*.html` (11 fichiers) → sous-dossier `labs/cockpit-lab/`.
+- 4 itérations design dans `labs/_archive/cockpit-lab/v1..v4/` + bac à sable dans `labs/_archive/maqueen/{emu,kid}/`.
+
+### Notes
+
+- **`js/ble.js` non modifié** (dernière touche `d5b87e6` pour v0.1.60).
+- **Aucun changement firmware.** Le Jumeau utilise le protocole existant uniquement.
+- Audit des liens : 128 hrefs production vérifiés, **0 cassé**.
+
+---
+
 ## v0.1.60 — 2026-05-02
 
 Grosse expansion de surface : un dossier `labs/` avec 8 labos mono-thèmes pour enfants, FABs cockpit déplaçables dans l'app principale, nettoyage de marque, et supports workshop imprimables (flyer + poster) avec vrais QR codes.
