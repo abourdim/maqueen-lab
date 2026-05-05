@@ -291,21 +291,52 @@
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap: 12px;
-    padding-top: 6px;
+    gap: 14px;
+    padding-top: 8px;
+    border-top: 3px solid #3b2410;
   }
   .bot .info{
     font-family:'Special Elite', monospace;
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: 17px;
+    line-height: 1.4;
     color:#3b2410;
     flex: 1;
   }
   .bot .info .when{
     font-family:'Rye', serif;
-    font-size: 18px;
+    font-size: 30px;
     color:#b91c1c;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
+    line-height: 1;
+    text-shadow: 2px 2px 0 #fbbf24;
+    letter-spacing: 1px;
+  }
+  .bot .info strong{
+    background: #fbbf24;
+    color: #1a0e05;
+    padding: 1px 6px;
+    font-family:'Bungee Inline', sans-serif;
+    font-size: 18px;
+    border: 2px solid #1a0e05;
+    letter-spacing: 1px;
+  }
+  .bot .info em{
+    font-style: normal;
+    color:#b91c1c;
+    font-weight:bold;
+    font-family:'Rye', serif;
+    font-size: 19px;
+  }
+  .bot .info .url{
+    display: inline-block;
+    margin-top: 4px;
+    font-family:'Bungee Inline', sans-serif;
+    font-size: 19px;
+    color: #15803d;
+    background: #fef9c3;
+    padding: 2px 8px;
+    border: 2px solid #3b2410;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.15);
   }
   .bot .star{
     width: 95px; height: 95px;
@@ -344,13 +375,15 @@
   }
 
   .ribbon{
-    margin-top: 4px;
+    margin-top: 6px;
     text-align:center;
     border-top: 2px dashed #3b2410;
-    padding-top: 3px;
-    font-size: 10px;
+    padding-top: 5px;
+    font-size: 13px;
     letter-spacing: 4px;
     font-family:'Special Elite';
+    color:#3b2410;
+    font-weight:bold;
   }
 
   @media print {
@@ -416,10 +449,11 @@
 
     <div class="bot">
       <div class="info">
-        <div class="when">— ATELIER WORKSHOP-DIY —</div>
-        Pilote un VRAI robot depuis<br>
-        ton navigateur. Aucune install.<br>
-        ⚙ workshop-diy.org
+        <div class="when">★ ATELIER WORKSHOP-DIY ★</div>
+        Pilote un <em>VRAI ROBOT</em> depuis ton<br>
+        navigateur — <strong>BLUETOOTH DIRECT</strong><br>
+        Aucune install · matériel fourni<br>
+        <span class="url">⚙ workshop-diy.org</span>
       </div>
       <div class="age-pill">8 ANS+</div>
       <div class="star"><span>WORK<br>SHOP<br>DIY</span></div>
