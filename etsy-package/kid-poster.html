@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🤖 Maqueen Lab — Kid Attractor Poster (A3)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Bungee&family=Russo+One&family=Black+Ops+One&family=Press+Start+2P&family=Bowlby+One+SC&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0;}
+  @page { size: A3 portrait; margin: 0; }
+  html,body{
+    background:#000;
+    font-family: 'Russo One', sans-serif;
+    color:#fef9e7;
+  }
+  body{display:grid;place-items:center;min-height:100vh;padding:14px;}
+
+  /* ─── A3 PAGE ─── */
+  .page{
+    width: 297mm;
+    height: 420mm;
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 90% 50% at 50% 0%, rgba(34,211,238,0.5) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 40% at 50% 100%, rgba(220,38,38,0.4) 0%, transparent 70%),
+      linear-gradient(180deg, #1e3a8a 0%, #0a0e1f 50%, #050810 100%);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.8);
+    border: 8px solid #fbbf24;
+    color: #fef9e7;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Faint grid backdrop */
+  .grid-bg{
+    position:absolute; inset:0; pointer-events:none;
+    background-image:
+      linear-gradient(rgba(34,211,238,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,0.06) 1px, transparent 1px);
+    background-size: 36px 36px;
+    z-index: 0;
+  }
+
+  /* Hazard tape on all 4 sides */
+  .hazard{
+    position:absolute;
+    background: repeating-linear-gradient(45deg, #fbbf24 0 18px, #050810 18px 36px);
+    z-index: 6;
+  }
+  .hazard.top  { top:0;     left:0; right:0;  height:14px; }
+  .hazard.bot  { bottom:0;  left:0; right:0;  height:14px; }
+  .hazard.left { top:14px;  bottom:14px; left:0;   width:14px;
+    background: repeating-linear-gradient(135deg, #fbbf24 0 18px, #050810 18px 36px); }
+  .hazard.right{ top:14px;  bottom:14px; right:0;  width:14px;
+    background: repeating-linear-gradient(135deg, #fbbf24 0 18px, #050810 18px 36px); }
+
+  /* ─── BRAND BADGE top-left ─── */
+  .brand-badge{
+    position:absolute; top:24px; left:24px; z-index:8;
+    width: 90px; height: 90px;
+    background: #fef9e7;
+    border-radius: 50%;
+    border: 5px solid #fbbf24;
+    display:grid; place-items:center;
+    box-shadow: 0 0 0 4px #050810, 0 0 24px rgba(251,191,36,0.7), 0 6px 0 rgba(0,0,0,0.5);
+    transform: rotate(-8deg);
+    font-family:'Black Ops One', sans-serif;
+    color: #050810;
+    text-align: center;
+    line-height: 1;
+    font-size: 13px;
+    padding: 10px;
+    letter-spacing: 1px;
+  }
+  .brand-badge .small { font-size: 9px; opacity: 0.7; }
+
+  /* ─── RANK S+ top-right ─── */
+  .rank-badge{
+    position:absolute; top:24px; right:24px; z-index:8;
+    width: 90px; height: 90px;
+    background: radial-gradient(circle at 30% 30%, #fde047, #f59e0b 60%, #b45309);
+    border-radius: 50%;
+    border: 5px solid #050810;
+    display:grid; place-items:center;
+    box-shadow: 0 0 24px rgba(245,158,11,0.6), 0 6px 0 rgba(0,0,0,0.5);
+    transform: rotate(8deg);
+    font-family:'Bowlby One SC', sans-serif;
+    color: #050810;
+    text-align: center;
+    line-height: 0.9;
+  }
+  .rank-badge .top  { font-size: 10px; letter-spacing: 2px; }
+  .rank-badge .big  { font-size: 38px; -webkit-text-stroke: 2px #fef9c3; text-shadow: 0 3px 0 #b45309; }
+  .rank-badge .bot  { font-size: 9px; letter-spacing: 1.5px; }
+
+  /* ─── TITLE BLOCK ─── */
+  .title-block{
+    position: relative;
+    z-index: 7;
+    text-align: center;
+    padding: 36mm 14mm 4mm;
+  }
+  .title-block .lab-tag{
+    display: inline-block;
+    background: #dc2626;
+    color: #fef9e7;
+    padding: 6px 18px;
+    border: 4px solid #050810;
+    box-shadow: 4px 4px 0 #050810;
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 18px;
+    letter-spacing: 5px;
+    transform: rotate(-2deg);
+    margin-bottom: 8px;
+  }
+  .title-block h1{
+    font-family: 'Bungee', sans-serif;
+    font-size: 130px;
+    line-height: 0.9;
+    letter-spacing: 4px;
+    color: #fff;
+    background: linear-gradient(180deg, #fff 0%, #fde047 35%, #f97316 70%, #dc2626 100%);
+    -webkit-background-clip: text;
+            background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 3px #050810;
+    filter: drop-shadow(6px 8px 0 #050810) drop-shadow(0 0 22px rgba(34,211,238,0.7));
+    margin-top: 4px;
+  }
+  .title-block .pitch{
+    font-family: 'Bangers', sans-serif;
+    font-size: 36px;
+    color: #22d3ee;
+    letter-spacing: 3px;
+    margin-top: 6px;
+    text-shadow: 3px 3px 0 #050810, 0 0 14px rgba(34,211,238,0.6);
+  }
+  .title-block .pitch .red{ color: #fca5a5; }
+  .title-block .pitch .yel{ color: #fde047; }
+
+  /* ─── HERO MASCOT ROW ─── */
+  .hero{
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: -8mm 0 4mm;
+    height: 130mm;
+  }
+  .hero img{
+    width: 165mm;
+    height: auto;
+    max-height: 120mm;
+    filter:
+      drop-shadow(0 0 18px #22d3ee)
+      drop-shadow(0 0 32px #f472b6)
+      drop-shadow(0 12px 0 #050810);
+    animation: heroBob 2.6s ease-in-out infinite;
+    z-index: 5;
+  }
+  @keyframes heroBob {
+    0%,100%{ transform: translateY(0) rotate(-1.5deg); }
+    50%   { transform: translateY(-8px) rotate(1.5deg); }
+  }
+
+  /* Lightning bolts */
+  .bolt{
+    position: absolute;
+    z-index: 4;
+    font-family: 'Bungee', sans-serif;
+    font-size: 90px;
+    color: #fde047;
+    filter: drop-shadow(4px 4px 0 #050810) drop-shadow(0 0 18px rgba(253,224,71,0.8));
+    animation: boltFlash 1.6s ease-in-out infinite;
+  }
+  .bolt.left  { top: 30%; left: 18%; transform: rotate(-15deg); }
+  .bolt.right { top: 30%; right: 18%; transform: rotate(15deg); animation-delay: 0.8s; }
+  @keyframes boltFlash {
+    0%,100% { opacity: 1; transform: scale(1) rotate(var(--rot,0)); }
+    50%     { opacity: 0.5; transform: scale(0.92) rotate(var(--rot,0)); }
+  }
+
+  /* Onomatopoeia bursts around mascot */
+  .burst{
+    position: absolute;
+    z-index: 6;
+    font-family: 'Bangers', sans-serif;
+    background: #fff;
+    color: #050810;
+    padding: 10px 22px;
+    border: 5px solid #050810;
+    border-radius: 50%;
+    box-shadow: 6px 6px 0 #050810, 0 0 24px rgba(34,211,238,0.5);
+    font-size: 36px;
+    letter-spacing: 2px;
+  }
+  .burst.b1{ top: 8%; left: 6%;   transform: rotate(-14deg); color: #dc2626; }
+  .burst.b2{ top: 4%;  right: 8%; transform: rotate(12deg);  color: #22d3ee; }
+  .burst.b3{ bottom: 18%; left: 4%; transform: rotate(8deg);  color: #15803d; font-size: 28px; }
+  .burst.b4{ bottom: 12%; right: 6%; transform: rotate(-8deg); color: #f472b6; font-size: 32px; }
+
+  /* ─── FEATURE CONSTELLATION 3x2 ─── */
+  .features{
+    position: relative;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 7mm;
+    padding: 4mm 16mm 4mm;
+  }
+  .feat-card{
+    background: rgba(5,8,16,0.85);
+    border: 4px solid var(--accent, #22d3ee);
+    border-radius: 14px;
+    padding: 10mm 8mm 8mm;
+    position: relative;
+    box-shadow:
+      0 0 0 3px #050810,
+      0 0 18px color-mix(in srgb, var(--accent, #22d3ee) 50%, transparent),
+      0 8px 0 rgba(0,0,0,0.5);
+    text-align: center;
+    transform: rotate(var(--tilt, 0deg));
+  }
+  .feat-card .badge{
+    position: absolute;
+    top: -16px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent, #22d3ee);
+    color: #050810;
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    padding: 4px 14px;
+    border: 3px solid #050810;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .feat-card .icon{
+    font-size: 56px;
+    line-height: 1;
+    margin-bottom: 4px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+  }
+  .feat-card .title{
+    font-family: 'Bungee', sans-serif;
+    font-size: 22px;
+    color: var(--accent, #22d3ee);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+    text-shadow: 2px 2px 0 #050810;
+  }
+  .feat-card .count{
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: #fde047;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+  .feat-card .list{
+    font-family: 'Russo One', sans-serif;
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.45;
+    letter-spacing: 0.5px;
+  }
+
+  /* Per-card accent + tilt */
+  .feat-card.play   { --accent: #ec4899; --tilt: -1.5deg; }
+  .feat-card.smart  { --accent: #a78bfa; --tilt: 1.5deg;  }
+  .feat-card.hack   { --accent: #22c55e; --tilt: -1.5deg; }
+  .feat-card.build  { --accent: #fbbf24; --tilt: 1.5deg;  }
+  .feat-card.sense  { --accent: #22d3ee; --tilt: -1.5deg; }
+  .feat-card.core   { --accent: #fb923c; --tilt: 1.5deg;  }
+
+  /* ─── BOTTOM SUPER-STRIP ─── */
+  .bottom{
+    position: relative;
+    z-index: 7;
+    margin-top: auto;
+    padding: 6mm 16mm 10mm;
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 8mm;
+    align-items: center;
+  }
+  .bottom .url-pane{
+    background: rgba(5,8,16,0.85);
+    border: 5px solid #fde047;
+    border-radius: 14px;
+    padding: 6mm 7mm;
+    box-shadow: 0 0 18px rgba(253,224,71,0.5), 0 6px 0 rgba(0,0,0,0.5);
+  }
+  .bottom .url-pane .label{
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: #fde047;
+    margin-bottom: 4px;
+  }
+  .bottom .url-pane .url{
+    font-family: 'Bungee', sans-serif;
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: 1.5px;
+    text-shadow: 2px 2px 0 #050810;
+    word-break: break-all;
+  }
+  .bottom .url-pane .url .accent{ color: #22d3ee; }
+  .bottom .url-pane .sub{
+    font-family: 'Russo One', sans-serif;
+    font-size: 13px;
+    color: #fde047;
+    margin-top: 4px;
+    letter-spacing: 1.5px;
+  }
+
+  /* Faux QR — decorative; real QR can be swapped in later */
+  .qr{
+    width: 110px; height: 110px;
+    background: #fef9e7;
+    border: 5px solid #050810;
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    grid-template-rows: repeat(11, 1fr);
+    padding: 6px;
+    gap: 1.5px;
+    box-shadow: 4px 4px 0 #050810;
+    position: relative;
+  }
+  .qr .cell { background: #050810; border-radius: 1px; }
+  .qr .cell.off { background: transparent; }
+  .qr::after{
+    content: 'SCAN';
+    position: absolute;
+    top: -22px; left: 50%;
+    transform: translateX(-50%);
+    background: #050810;
+    color: #fde047;
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 11px;
+    padding: 2px 8px;
+    border: 2px solid #fde047;
+    letter-spacing: 2px;
+  }
+
+  /* Stats column (FREE, AGE, INSTALL) */
+  .stats{
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stat-pill{
+    background: var(--bg, #22c55e);
+    color: #050810;
+    border: 4px solid #050810;
+    padding: 6px 14px;
+    font-family: 'Bowlby One SC', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    border-radius: 999px;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.6);
+    text-align: center;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .stat-pill.free    { --bg: #22c55e; }
+  .stat-pill.age     { --bg: #fbbf24; }
+  .stat-pill.noinstall { --bg: #22d3ee; }
+  .stat-pill .num{ font-size: 24px; }
+
+  /* Brand stamp at very bottom */
+  .brand-stamp{
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 8;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: rgba(254,249,231,0.4);
+    white-space: nowrap;
+  }
+
+  @media print{
+    body{background:#fff;padding:0;}
+    .page{box-shadow:none;border-width:6px;}
+    .hero img,.bolt,.brand-badge,.rank-badge{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="grid-bg"></div>
+
+  <!-- Hazard tape borders -->
+  <div class="hazard top"></div>
+  <div class="hazard bot"></div>
+  <div class="hazard left"></div>
+  <div class="hazard right"></div>
+
+  <!-- Brand badge -->
+  <div class="brand-badge">
+    <div>
+      MAQUEEN<br>LAB
+      <div class="small">v1.3</div>
+    </div>
+  </div>
+
+  <!-- RANK S+ -->
+  <div class="rank-badge">
+    <div>
+      <div class="top">★ RANK ★</div>
+      <div class="big">S+</div>
+      <div class="bot">34 LABS</div>
+    </div>
+  </div>
+
+  <!-- TITLE -->
+  <div class="title-block">
+    <span class="lab-tag">⚠ ROBOT LAB ⚠</span>
+    <h1>MAQUEEN<br>LAB</h1>
+    <div class="pitch">CODE A <span class="red">VRAI</span> ROBOT · DANS TON <span class="yel">NAVIGATEUR</span></div>
+  </div>
+
+  <!-- HERO MASCOT -->
+  <div class="hero">
+    <span class="bolt left" style="--rot:-15deg">⚡</span>
+    <span class="burst b1">VROUM!</span>
+    <span class="burst b2">BIIIP!</span>
+    <span class="burst b3">CLIC!</span>
+    <span class="burst b4">POW!</span>
+    <img src="../assets/svg/robot/twin/twin-01.svg" alt="MAQUEEN robot">
+    <span class="bolt right" style="--rot:15deg">⚡</span>
+  </div>
+
+  <!-- 6 FEATURE CARDS -->
+  <div class="features">
+
+    <div class="feat-card play">
+      <span class="badge">★ FUN ★</span>
+      <div class="icon">🎮</div>
+      <div class="title">PLAY</div>
+      <div class="count">6 LABS</div>
+      <div class="list">🏁 Race · 🐙 Swarm<br>🥊 Sumo · ✏️ Spirograph<br>📜 Story · 🐌 Slow Zen</div>
+    </div>
+
+    <div class="feat-card smart">
+      <span class="badge">★ TRAIN ★</span>
+      <div class="icon">🧠</div>
+      <div class="title">SMART</div>
+      <div class="count">5 LABS</div>
+      <div class="list">🎯 Drag-block code<br>🐾 Clap tricks · 🗺 Hunt<br>🪞 Mirror · 🤖 Personality</div>
+    </div>
+
+    <div class="feat-card hack">
+      <span class="badge">★ HACK ★</span>
+      <div class="icon">🥷</div>
+      <div class="title">HACK</div>
+      <div class="count">8 LABS</div>
+      <div class="list">📡 BLE Sniff · 🧬 Protocol<br>🥷 Fuzz · 🎭 Identity<br>🔐 Cipher · 🦠 Worm…</div>
+    </div>
+
+    <div class="feat-card build">
+      <span class="badge">★ MAKE ★</span>
+      <div class="icon">🔧</div>
+      <div class="title">BUILD</div>
+      <div class="count">4 LABS</div>
+      <div class="list">🛠 Wiring guide<br>🤖 I²C wizard<br>⚡ Power · 📐 3D Print</div>
+    </div>
+
+    <div class="feat-card sense">
+      <span class="badge">★ FEEL ★</span>
+      <div class="icon">👁</div>
+      <div class="title">SENSE</div>
+      <div class="count">3 LABS</div>
+      <div class="list">🧭 Compass<br>📊 Logger CSV<br>🩺 Robot Checkup</div>
+    </div>
+
+    <div class="feat-card core">
+      <span class="badge">★ CORE ★</span>
+      <div class="icon">⚡</div>
+      <div class="title">CORE</div>
+      <div class="count">8 LABS + ✨</div>
+      <div class="list">🕹 Joystick (30 modes)<br>📏 Distance (11 modes)<br>🪞 Living Twin · 🛩 Cockpit</div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM SUPER-STRIP -->
+  <div class="bottom">
+    <div class="url-pane">
+      <div class="label">▸ JOUE DEPUIS TON NAVIGATEUR</div>
+      <div class="url"><span class="accent">→</span> maqueen-<span class="accent">lab</span>.app</div>
+      <div class="sub">aucune installation · aucun compte · 100% web</div>
+    </div>
+
+    <!-- Faux QR — decorative pattern matching the URL above. Replace
+         with a real generated QR before final print. -->
+    <div class="qr" id="qr"></div>
+
+    <div class="stats">
+      <div class="stat-pill free"><span class="num">100%</span> GRATUIT</div>
+      <div class="stat-pill age"><span class="num">8+</span> ANS</div>
+      <div class="stat-pill noinstall">▸ ZÉRO INSTALL</div>
+    </div>
+  </div>
+
+  <div class="brand-stamp">▣ MAQUEEN.LAB · WORKSHOP-DIY · 34 LABS · v1.3</div>
+
+</div>
+
+<script>
+  // Build a deterministic faux-QR pattern (decorative — replace with a real
+  // generated QR for the URL before final print). Mirrors the visual
+  // density of a real QR so the poster reads as "scan this" at a glance.
+  (function buildFauxQR(){
+    const qr = document.getElementById('qr');
+    if (!qr) return;
+    // Seeded "random" so the pattern is stable across reloads.
+    let s = 0x4d61; // "Ma" in hex (Maqueen)
+    function rnd(){ s = (s * 1103515245 + 12345) & 0x7fffffff; return s & 1; }
+    const N = 11;
+    const cells = [];
+    for (let i = 0; i < N*N; i++) cells.push(rnd());
+    // Force the 3 finder corners (top-left, top-right, bottom-left) to be
+    // solid 3x3 squares with a 1-cell ring — same as a real QR code.
+    function setFinder(cx, cy){
+      for (let y = -1; y <= 3; y++){
+        for (let x = -1; x <= 3; x++){
+          const ix = cx + x, iy = cy + y;
+          if (ix < 0 || ix >= N || iy < 0 || iy >= N) continue;
+          const onRing = (x === -1 || x === 3 || y === -1 || y === 3);
+          const onOuter = (x === 0 || x === 2 || y === 0 || y === 2) && (x >= 0 && x <= 2 && y >= 0 && y <= 2);
+          const onInner = (x === 1 && y === 1);
+          cells[iy*N + ix] = (onRing) ? 0 : (onOuter ? 1 : (onInner ? 1 : 0));
+          // Hand-tune: make the 3x3 inner block solid
+          if (x >= 0 && x <= 2 && y >= 0 && y <= 2) cells[iy*N + ix] = 1;
+          if (x === 1 && y === 1) cells[iy*N + ix] = 1;
+        }
+      }
+    }
+    setFinder(0, 0);
+    setFinder(8, 0);
+    setFinder(0, 8);
+    qr.innerHTML = '';
+    for (const v of cells){
+      const d = document.createElement('div');
+      d.className = 'cell' + (v ? '' : ' off');
+      qr.appendChild(d);
+    }
+  })();
+</script>
+
+</body>
+</html>
