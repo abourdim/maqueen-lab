@@ -8170,7 +8170,7 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
   right: 20px;
   bottom: 20px;
   z-index: 9000;
-  width: 110px;
+  width: 140px;
   /* hub is anchored bottom-right by default; makeDraggable() may switch to
      absolute top/left if the user drags it elsewhere. */
 }
@@ -8178,8 +8178,8 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
   position: relative;
   display: grid;
   place-items: center;
-  width: 110px;
-  height: 80px;
+  width: 140px;
+  height: 100px;
   /* No background, no border — the anatomy SVG floats freely.
      'Tap me' affordance comes from the gentle bob animation +
      a soft drop-shadow under the SVG so it doesn't melt into the page. */
@@ -8198,12 +8198,21 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
 #mqMascot svg    {
   display: block;
   pointer-events: none;
-  /* Subtle drop-shadow gives the robot a sense of depth without a frame */
-  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45));
+  width: 100%;
+  height: 100%;
+  /* Brighten the blue + add depth: drop-shadow for grounding +
+     subtle bright glow around the robot to make it pop on dark themes. */
+  filter:
+    drop-shadow(0 5px 12px rgba(0,0,0,0.5))
+    drop-shadow(0 0 12px rgba(96,165,250,0.55))
+    brightness(1.15);
 }
 #mqMascotHub.mq-mascot-online #mqMascot svg {
-  /* When connected: a green glow around the floating robot */
-  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45)) drop-shadow(0 0 14px rgba(34,197,94,0.7));
+  /* When connected: a stronger green glow around the floating robot */
+  filter:
+    drop-shadow(0 5px 12px rgba(0,0,0,0.5))
+    drop-shadow(0 0 18px rgba(34,197,94,0.85))
+    brightness(1.2);
 }
 @keyframes mqMascotBob {
   0%, 100% { transform: translateY(0) rotate(-1.5deg); }
@@ -8224,8 +8233,8 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
 /* Fan container — column above the mascot, hidden by default */
 #mqMascotFan {
   position: absolute;
-  bottom: 92px;     /* lift above the 80-px mascot pill + 12-px gap */
-  right: 18px;      /* center on the wider hub */
+  bottom: 112px;    /* lift above the 100-px mascot pill + 12-px gap */
+  right: 38px;      /* center on the 140-px wide hub */
   display: flex;
   flex-direction: column;
   gap: 12px;
