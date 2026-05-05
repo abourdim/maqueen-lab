@@ -36,6 +36,7 @@
   --card2: var(--bg-soft);
   --card-bg: var(--bg-card);
   --card-bg-: var(--bg-soft);
+  --card-bg-2: var(--bg-soft);
   --card-border: var(--border);
   --card-shadow: var(--shadow);
   --line: var(--border);
