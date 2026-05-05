@@ -62,33 +62,51 @@
       + '  </button>'
       + '</div>'
       + '<button id="mqMascot" type="button" title="Robot controls — tap to open" aria-label="Toggle robot controls">'
-      + '  <svg viewBox="0 0 80 80" width="56" height="56" aria-hidden="true">'
+      // ── Maqueen anatomy SVG — same blue top-down robot the rail uses,
+      //    cloned here with FAB-prefixed IDs so we don\'t collide with
+      //    the live #mqAnatomy in the rail (which other JS targets to
+      //    flash line sensors, spin wheels, etc.). State sync below
+      //    swaps the body fill / line-sensor fills based on BLE.
+      + '  <svg id="mqMascotAnat" viewBox="0 0 220 140" width="76" height="48" aria-hidden="true">'
       + '    <defs>'
-      + '      <linearGradient id="mqMascotHeadGrad" x1="0%" y1="0%" x2="0%" y2="100%">'
+      + '      <linearGradient id="mqMascotBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">'
       + '        <stop offset="0%"  stop-color="#3b82f6"/>'
       + '        <stop offset="100%" stop-color="#1e3a8a"/>'
       + '      </linearGradient>'
       + '    </defs>'
-      + '    <!-- antenna -->'
-      + '    <line x1="40" y1="14" x2="40" y2="5" stroke="#000" stroke-width="2.5"/>'
-      + '    <circle id="mqMascotAntenna" cx="40" cy="4" r="3.5" fill="#ef4444"/>'
-      + '    <!-- head — blue gradient matches the rail/header anatomy SVG -->'
-      + '    <rect x="6" y="14" width="68" height="48" rx="9" fill="url(#mqMascotHeadGrad)" stroke="#0f1e35" stroke-width="2.5"/>'
-      + '    <!-- googly eyes -->'
-      + '    <circle cx="28" cy="34" r="11" fill="#fff" stroke="#000" stroke-width="2"/>'
-      + '    <circle id="mqMascotPupilL" cx="28" cy="34" r="5" fill="#1e40af"/>'
-      + '    <circle cx="31" cy="31" r="1.6" fill="#fff"/>'
-      + '    <circle cx="52" cy="34" r="11" fill="#fff" stroke="#000" stroke-width="2"/>'
-      + '    <circle id="mqMascotPupilR" cx="52" cy="34" r="5" fill="#1e40af"/>'
-      + '    <circle cx="55" cy="31" r="1.6" fill="#fff"/>'
-      + '    <!-- blush -->'
-      + '    <ellipse cx="18" cy="50" rx="5" ry="3" fill="#f472b6" opacity="0.65"/>'
-      + '    <ellipse cx="62" cy="50" rx="5" ry="3" fill="#f472b6" opacity="0.65"/>'
-      + '    <!-- wheels under -->'
-      + '    <circle cx="22" cy="68" r="6" fill="#0a0a0a" stroke="#000" stroke-width="1.5"/>'
-      + '    <circle cx="22" cy="68" r="2.5" fill="#fbbf24"/>'
-      + '    <circle cx="58" cy="68" r="6" fill="#0a0a0a" stroke="#000" stroke-width="1.5"/>'
-      + '    <circle cx="58" cy="68" r="2.5" fill="#fbbf24"/>'
+      + '    <!-- Wheels (left + right side) -->'
+      + '    <rect x="6" y="38" width="20" height="60" rx="4" fill="#1e293b" stroke="#fb923c" stroke-width="1.2"/>'
+      + '    <rect x="194" y="38" width="20" height="60" rx="4" fill="#1e293b" stroke="#fb923c" stroke-width="1.2"/>'
+      + '    <line id="mqMascotSpokeL" x1="16" y1="50" x2="16" y2="86" stroke="#fb923c" stroke-width="1.6" stroke-linecap="round" style="transform-origin:16px 68px;opacity:0.8;"/>'
+      + '    <line id="mqMascotSpokeR" x1="204" y1="50" x2="204" y2="86" stroke="#fb923c" stroke-width="1.6" stroke-linecap="round" style="transform-origin:204px 68px;opacity:0.8;"/>'
+      + '    <!-- Body — blue gradient -->'
+      + '    <rect id="mqMascotBody" x="32" y="22" width="156" height="92" rx="14" fill="url(#mqMascotBodyGrad)" stroke="#0f1e35" stroke-width="1"/>'
+      + '    <!-- Line sensors at front -->'
+      + '    <circle id="mqMascotLineL" cx="80"  cy="108" r="5" fill="#0a1628" stroke="#4ade80" stroke-width="1.2"/>'
+      + '    <circle id="mqMascotLineR" cx="140" cy="108" r="5" fill="#0a1628" stroke="#4ade80" stroke-width="1.2"/>'
+      + '    <!-- Ultrasonic -->'
+      + '    <rect x="98" y="100" width="24" height="14" rx="2" fill="#1e293b" stroke="#4ade80" stroke-width="1"/>'
+      + '    <circle cx="105" cy="107" r="3.5" fill="#0a1628" stroke="#4ade80" stroke-width="0.8"/>'
+      + '    <circle cx="115" cy="107" r="3.5" fill="#0a1628" stroke="#4ade80" stroke-width="0.8"/>'
+      + '    <!-- micro:bit slot in middle -->'
+      + '    <rect x="80" y="48" width="60" height="40" rx="4" fill="#0a1628" stroke="#94a3b8" stroke-width="0.8"/>'
+      + '    <text x="110" y="72" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="7" text-anchor="middle">micro:bit</text>'
+      + '    <!-- Onboard simple LEDs -->'
+      + '    <circle id="mqMascotLedL" cx="58"  cy="56" r="4" fill="#0a1628" stroke="#ef4444" stroke-width="1.2"/>'
+      + '    <circle id="mqMascotLedR" cx="162" cy="56" r="4" fill="#0a1628" stroke="#ef4444" stroke-width="1.2"/>'
+      + '    <!-- 4 NeoPixels -->'
+      + '    <circle id="mqMascotNeo0" cx="60"  cy="92" r="3" fill="#ef4444"/>'
+      + '    <circle id="mqMascotNeo1" cx="80"  cy="92" r="3" fill="#22c55e"/>'
+      + '    <circle id="mqMascotNeo2" cx="140" cy="92" r="3" fill="#3b82f6"/>'
+      + '    <circle id="mqMascotNeo3" cx="160" cy="92" r="3" fill="#38bdf8"/>'
+      + '    <!-- Servo headers -->'
+      + '    <rect x="34"  y="38" width="6" height="10" rx="1" fill="#1e293b" stroke="#00d4ff" stroke-width="0.8"/>'
+      + '    <rect x="180" y="38" width="6" height="10" rx="1" fill="#1e293b" stroke="#4ade80" stroke-width="0.8"/>'
+      + '    <!-- IR receiver -->'
+      + '    <rect x="50" y="28" width="14" height="8" rx="1" fill="#1e293b" stroke="#c084fc" stroke-width="0.8"/>'
+      + '    <!-- Buzzer (acts as the connect-status indicator: pulses green on connect) -->'
+      + '    <circle cx="160" cy="32" r="6" fill="#1e293b" stroke="#fbbf24" stroke-width="0.8"/>'
+      + '    <circle id="mqMascotStatusDot" cx="160" cy="32" r="2.5" fill="#fbbf24"/>'
       + '  </svg>'
       + '  <span id="mqMascotChevron" class="mq-mascot-chevron">▴</span>'
       + '</button>';
@@ -147,28 +165,30 @@
       else if (cb) cb.click();
     });
 
-    // ── Smart contextual: BLE state → mascot face + connect button label ──
+    // ── Smart contextual: BLE state → mascot status dot + connect button label ──
     function syncBleState() {
       const connected = window.bleScheduler && window.bleScheduler.isConnected && window.bleScheduler.isConnected();
       const connectBtn = document.getElementById('mqFanConnect');
-      const pl = document.getElementById('mqMascotPupilL');
-      const pr = document.getElementById('mqMascotPupilR');
-      const ant = document.getElementById('mqMascotAntenna');
+      // Status dot lives where the buzzer is in the anatomy SVG; reusing
+      // it as a 'is the robot online' indicator (red=idle, green=paired).
+      const dot = document.getElementById('mqMascotStatusDot');
+      const ledL = document.getElementById('mqMascotLedL');
+      const ledR = document.getElementById('mqMascotLedR');
       if (connected) {
         connectBtn.querySelector('.mq-fab-icon').textContent = '🔌';
         connectBtn.querySelector('.mq-fab-label').textContent = 'DISCONNECT';
         connectBtn.classList.add('mq-fan-connected');
-        if (pl)  pl.setAttribute('fill', '#22c55e');
-        if (pr)  pr.setAttribute('fill', '#22c55e');
-        if (ant) ant.setAttribute('fill', '#22c55e');
+        if (dot)  dot.setAttribute('fill', '#22c55e');
+        if (ledL) ledL.setAttribute('fill', '#fbbf24');
+        if (ledR) ledR.setAttribute('fill', '#fbbf24');
         hub.classList.add('mq-mascot-online');
       } else {
         connectBtn.querySelector('.mq-fab-icon').textContent = '🔗';
         connectBtn.querySelector('.mq-fab-label').textContent = 'CONNECT';
         connectBtn.classList.remove('mq-fan-connected');
-        if (pl)  pl.setAttribute('fill', '#1e40af');
-        if (pr)  pr.setAttribute('fill', '#1e40af');
-        if (ant) ant.setAttribute('fill', '#ef4444');
+        if (dot)  dot.setAttribute('fill', '#fbbf24');
+        if (ledL) ledL.setAttribute('fill', '#0a1628');
+        if (ledR) ledR.setAttribute('fill', '#0a1628');
         hub.classList.remove('mq-mascot-online');
       }
     }
