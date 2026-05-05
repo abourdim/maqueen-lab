@@ -8157,7 +8157,14 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
    Single Maqueen-mascot floating button, bottom-right.
    Tap → 3 children fan out vertically with spring-bounce easing.
    Mascot face reflects BLE state (eyes green = connected).
+   Head color matches the rail/header anatomy SVG (blue gradient).
    ════════════════════════════════════════════════════════════════════ */
+/* Hide the header-lifted Maqueen anatomy — the FAB mascot is now THE
+   only Maqueen face on the page. The original SVG (#mqAnatomy) lives
+   in the rail (where it animates per-card state); rail-cleanup.js
+   wraps it in .mq-header-robot to lift into the header. We just hide
+   that lifted wrapper. The original rail anatomy keeps working. */
+.mq-header-robot { display: none !important; }
 #mqMascotHub {
   position: fixed;
   right: 20px;
@@ -8174,7 +8181,10 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
   width: 88px;
   height: 88px;
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, #fef3c7, #fbbf24 55%, #a16207);
+  /* Light disc behind the blue robot head — preserves a 'tap me' affordance
+     via the bright outer ring while letting the blue head pop. The amber
+     ring tone signals 'interactive' without competing with the blue robot. */
+  background: radial-gradient(circle at 30% 30%, #ffffff, #fef3c7 50%, #fbbf24);
   border: 4px solid #fff;
   box-shadow: 0 8px 28px rgba(251,191,36,0.55), 0 0 0 4px rgba(0,0,0,0.3);
   cursor: pointer;
@@ -8188,7 +8198,8 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
 #mqMascot:active { transform: scale(0.94); }
 #mqMascot svg    { display: block; pointer-events: none; }
 #mqMascotHub.mq-mascot-online #mqMascot {
-  background: radial-gradient(circle at 30% 30%, #bbf7d0, #22c55e 55%, #15803d);
+  /* When connected: green halo around the (still blue) robot head */
+  background: radial-gradient(circle at 30% 30%, #ffffff, #bbf7d0 50%, #22c55e);
   box-shadow: 0 8px 28px rgba(34,197,94,0.55), 0 0 0 4px rgba(0,0,0,0.3),
               0 0 0 10px rgba(34,197,94,0.20);
 }
