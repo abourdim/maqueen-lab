@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🪞 Atelier Maqueen Lab · Le Jumeau Vivant — Flyer FR</title>
+
+<!-- QR code generator (works offline, ships in repo) -->
+<script src="../js/qrcode.min.js" defer></script>
+
+<style>
+  /* ─── A4 print frame ─────────────────────────────────────────── */
+  @page { size: A4 portrait; margin: 0; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:#0a1628;
+    font-family: 'Comic Sans MS', 'Bangers', 'Marker Felt', system-ui, sans-serif;
+    color:#0a1018;
+  }
+  body{
+    display:grid;
+    place-items:center;
+    min-height:100vh;
+    padding:14px;
+  }
+  .page{
+    /* A4 = 210 × 297 mm at 96dpi ≈ 794 × 1123 px */
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    background: linear-gradient(180deg, #fef3c7 0%, #fed7aa 50%, #fbbf24 100%);
+    box-shadow: 0 16px 60px rgba(0,0,0,0.45);
+    overflow: hidden;
+    border: 8px solid #1e40af;
+    page-break-after: always;
+  }
+  /* Twinkle starfield behind everything */
+  .stars{position:absolute;inset:0;pointer-events:none;opacity:0.18;
+    background-image:
+      radial-gradient(2px 2px at 12% 8%,#1e40af 50%,transparent 50%),
+      radial-gradient(2px 2px at 78% 14%,#1e40af 50%,transparent 50%),
+      radial-gradient(2px 2px at 38% 24%,#1e40af 50%,transparent 50%),
+      radial-gradient(2px 2px at 92% 42%,#1e40af 50%,transparent 50%),
+      radial-gradient(2px 2px at 18% 62%,#1e40af 50%,transparent 50%),
+      radial-gradient(2px 2px at 88% 88%,#1e40af 50%,transparent 50%);}
+
+  /* ─── Header band ───────────────────────────────────────────── */
+  .header{
+    position:relative;z-index:2;
+    background: linear-gradient(90deg, #1e40af 0%, #3b82f6 50%, #1e40af 100%);
+    color:#fef9e7;
+    padding: 14mm 12mm 12mm;
+    text-align:center;
+    border-bottom: 4px solid #fbbf24;
+  }
+  .header .badge{
+    display:inline-block;
+    background:#fbbf24;color:#1e40af;
+    padding:4px 16px;border-radius:999px;
+    font-weight:900;font-size:13px;
+    letter-spacing:0.15em;
+    border:2px solid #fef9e7;
+    box-shadow:0 4px 0 rgba(0,0,0,0.3);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .header h1{
+    font-family: 'Bangers', 'Comic Sans MS', sans-serif;
+    font-size: 56px;
+    line-height: 0.95;
+    letter-spacing: 0.04em;
+    text-shadow: 4px 4px 0 #1e40af, 7px 7px 0 rgba(0,0,0,0.35);
+    color: #fef3c7;
+    margin: 4px 0 6px;
+  }
+  .header h2{
+    font-family: 'Bangers', 'Comic Sans MS', sans-serif;
+    font-size: 32px;
+    color: #fbbf24;
+    text-shadow: 2px 2px 0 #1e40af;
+    letter-spacing: 0.06em;
+  }
+  .header .tag{
+    margin-top:8px;
+    font-size:14px;
+    color:#fef9e7;
+    opacity:0.92;
+  }
+
+  /* ─── Hero (the twin SVG) ─────────────────────────────────── */
+  .hero{
+    position:relative;z-index:2;
+    display:grid;
+    place-items:center;
+    padding: 12mm 16mm 8mm;
+  }
+  .hero-card{
+    position:relative;
+    background: rgba(255,255,255,0.65);
+    border: 4px dashed #1e40af;
+    border-radius: 24px;
+    padding: 18px 26px 14px;
+    box-shadow: 8px 8px 0 rgba(30,64,175,0.25);
+  }
+  .hero-card img{
+    display:block;
+    width: 110mm;
+    max-width: 100%;
+    height: auto;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3));
+  }
+  /* Comic-bursts floating around the hero */
+  .burst{
+    position:absolute;
+    font-family:'Bangers','Comic Sans MS',sans-serif;
+    font-weight:900;
+    color:#fef9e7;
+    text-shadow:3px 3px 0 #1e40af, 5px 5px 0 rgba(0,0,0,0.4);
+    transform: rotate(-12deg);
+    z-index:3;
+  }
+  .burst.b1{top:6mm;left:6mm;font-size:36px;color:#dc2626;text-shadow:3px 3px 0 #fef9e7;transform:rotate(-18deg);}
+  .burst.b2{top:6mm;right:6mm;font-size:32px;color:#22c55e;text-shadow:3px 3px 0 #fef9e7;transform:rotate(14deg);}
+  .burst.b3{bottom:8mm;left:14mm;font-size:28px;color:#7c3aed;text-shadow:3px 3px 0 #fef9e7;transform:rotate(-8deg);}
+  .burst.b4{bottom:6mm;right:8mm;font-size:34px;color:#0284c7;text-shadow:3px 3px 0 #fef9e7;transform:rotate(11deg);}
+
+  /* ─── Pitch (kid-friendly French) ─────────────────────────── */
+  .pitch{
+    position:relative;z-index:2;
+    padding: 4mm 16mm 6mm;
+    text-align:center;
+  }
+  .pitch p{
+    font-family: 'Comic Sans MS', system-ui;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #1e293b;
+    background: rgba(255,255,255,0.72);
+    border: 2px solid #1e40af;
+    border-radius: 14px;
+    padding: 10px 18px;
+    display: inline-block;
+    box-shadow: 4px 4px 0 rgba(30,64,175,0.18);
+  }
+  .pitch .punchline{
+    margin-top:8px;
+    font-family:'Bangers','Comic Sans MS',sans-serif;
+    font-size:22px;
+    color:#1e40af;
+    letter-spacing:0.05em;
+  }
+
+  /* ─── Activities tiles ───────────────────────────────────── */
+  .activities{
+    position:relative;z-index:2;
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 4mm 14mm 6mm;
+  }
+  .act{
+    background:#fef9e7;
+    border:3px solid #1e40af;
+    border-radius: 14px;
+    padding: 10px 6px;
+    text-align:center;
+    box-shadow: 3px 3px 0 rgba(30,64,175,0.3);
+  }
+  .act .ico{font-size:28px;line-height:1;display:block;margin-bottom:4px;}
+  .act .ttl{font-weight:900;font-size:13px;color:#1e40af;}
+  .act .desc{font-size:10px;color:#475569;margin-top:2px;line-height:1.3;}
+
+  /* ─── Event details ──────────────────────────────────────── */
+  .event{
+    position:relative;z-index:2;
+    background: #1e40af;
+    color: #fef9e7;
+    padding: 10mm 14mm;
+    margin-top: auto;
+    border-top: 4px dashed #fbbf24;
+  }
+  .event-grid{
+    display:grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: center;
+  }
+  .event-info{
+    font-family:'Comic Sans MS',system-ui;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .event-info .row{margin-bottom:4px;}
+  .event-info .ico{display:inline-block;width:20px;font-size:16px;}
+  .event-info b{color:#fbbf24;font-weight:900;}
+  .qr-block{
+    text-align:center;
+    background:#fef9e7;
+    padding:10px 10px 6px;
+    border-radius: 8px;
+    border: 3px solid #fbbf24;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+  }
+  .qr-block .qr-lbl{
+    font-size: 9px;
+    color:#1e40af;
+    font-weight:900;
+    letter-spacing:0.05em;
+    margin-top:4px;
+  }
+  #qrcode{display:flex;justify-content:center;}
+  #qrcode svg{width:90px;height:90px;}
+
+  /* ─── Footer brand strip ─────────────────────────────────── */
+  .brand{
+    position:relative;z-index:2;
+    background: #fbbf24;
+    border-top: 3px solid #1e40af;
+    padding: 5mm 12mm;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'Bangers','Comic Sans MS',sans-serif;
+    color: #1e40af;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+  }
+  .brand .left{font-weight:900;}
+  .brand .right{font-size:11px;font-family:'Comic Sans MS';opacity:0.85;}
+
+  /* ─── Print styles ───────────────────────────────────────── */
+  @media print {
+    body{background:#fff;padding:0;}
+    .page{box-shadow:none;border-width:6px;width:210mm;height:297mm;}
+    .header h1{text-shadow:2px 2px 0 #1e40af;}  /* lighter shadow for ink */
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="stars"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <span class="badge">🛠 Workshop-DIY · Atelier robotique</span>
+    <h1>LE JUMEAU VIVANT</h1>
+    <h2>Pilote ton robot Maqueen!</h2>
+    <div class="tag">Code · Bouge · Crée — un robot dans tes mains</div>
+  </div>
+
+  <!-- Hero illustration -->
+  <div class="hero">
+    <div class="hero-card">
+      <span class="burst b1">VROUM!</span>
+      <span class="burst b2">BIIIP!</span>
+      <span class="burst b3">CLIC!</span>
+      <span class="burst b4">POW!</span>
+      <img src="../assets/svg/robot/twin/twin-01.svg" alt="Maqueen — le Jumeau Vivant">
+    </div>
+  </div>
+
+  <!-- Pitch -->
+  <div class="pitch">
+    <p>
+      Un vrai robot. Un dessin animé sur ton écran.
+      <strong>Touche le dessin, le robot bouge!</strong> Appuie sur un vrai bouton,
+      le dessin clignote. Pile, magie!
+    </p>
+    <div class="punchline">— Le robot et son jumeau, en direct! —</div>
+  </div>
+
+  <!-- 4 activity tiles -->
+  <div class="activities">
+    <div class="act">
+      <span class="ico">🎤</span>
+      <div class="ttl">Visite guidée</div>
+      <div class="desc">Le robot raconte ses propres pièces</div>
+    </div>
+    <div class="act">
+      <span class="ico">🎯</span>
+      <div class="ttl">6 missions</div>
+      <div class="desc">Défis qui finissent en confettis</div>
+    </div>
+    <div class="act">
+      <span class="ico">🌐</span>
+      <div class="ttl">3 langues</div>
+      <div class="desc">FR · EN · العربية</div>
+    </div>
+    <div class="act">
+      <span class="ico">🧪</span>
+      <div class="ttl">10 labos</div>
+      <div class="desc">Joystick, son, lumière, vision…</div>
+    </div>
+  </div>
+
+  <!-- Event info + QR -->
+  <div class="event">
+    <div class="event-grid">
+      <div class="event-info">
+        <div class="row"><span class="ico">📅</span> <b>Date :</b> Dimanche 1 Décembre 2024</div>
+        <div class="row"><span class="ico">⏰</span> <b>Horaire :</b> 14h00 — 16h00</div>
+        <div class="row"><span class="ico">📍</span> <b>Lieu :</b> Salle du Parc du Souvenir, Stade Pierre Duport, 77500 Chelles</div>
+        <div class="row"><span class="ico">📧</span> <b>Inscription :</b> contact@workshop-diy.org</div>
+        <div class="row"><span class="ico">👶</span> <b>Âge :</b> 8 ans et plus · <span style="color:#fbbf24;font-weight:900;">GRATUIT</span></div>
+      </div>
+      <div class="qr-block">
+        <div id="qrcode"></div>
+        <div class="qr-lbl">SCANNE-MOI →<br>app live</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer brand -->
+  <div class="brand">
+    <span class="left">▣ MAQUEEN LAB</span>
+    <span class="right">workshop-diy.org · GitHub: abourdim/maqueen-lab · v0.2.3</span>
+  </div>
+
+</div>
+
+<script>
+// Generate QR code → live app on GitHub Pages
+window.addEventListener('DOMContentLoaded', () => {
+  if (typeof qrcode !== 'function') return;
+  const url = 'https://abourdim.github.io/maqueen-lab/labs/maqueen-twin.html';
+  const qr = qrcode(0, 'M');
+  qr.addData(url);
+  qr.make();
+  document.getElementById('qrcode').innerHTML = qr.createSvgTag({ scalable: true });
+});
+</script>
+
+</body>
+</html>
