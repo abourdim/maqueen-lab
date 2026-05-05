@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Worm Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<!-- ble-shim provides the standalone runtime for ble.js. We additionally
+     run our own broadcast loop because LIVE mode here fans out KILL_WORM /
+     WORM_INFECT verbs to every connected micro:bit (host-bridged radio). -->
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  :root {
+    --panel:  #0f1620;
+    --panel2: #0a1018;
+    --border: #1f2a3a;
+    --text:   #e6edf3;
+    --muted:  #94a3b8;
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+    --healthy: var(--neon);
+    --infect:  #fb923c; /* orange */
+    --immune:  #94a3b8; /* gray */
+  }
+
+  body { margin: 0; min-height: 100vh; background: var(--bg, #0a1018); color: var(--text); font-family: var(--font-body, system-ui, sans-serif); }
+  .lab-wrap { max-width: 1200px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  .lab-hero { text-align: center; padding: 18px 12px 12px; }
+  .lab-hero h1 { font-family: var(--font-display, inherit); color: var(--cyan); font-size: clamp(1.7rem, 4.5vw, 2.4rem); margin: 0 0 6px; }
+  .lab-hero p { color: var(--muted); margin: 0 auto 12px; max-width: 760px; line-height: 1.5; }
+
+  /* MODE CHIPS */
+  .mode-row { display: flex; justify-content: center; gap: 8px; margin: 8px 0 14px; flex-wrap: wrap; }
+  .mode-chip {
+    padding: 6px 14px; border-radius: 999px; border: 2px solid var(--border);
+    background: var(--panel2); color: var(--muted); cursor: pointer;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; font-family: inherit;
+    text-transform: uppercase;
+  }
+  .mode-chip:hover { color: var(--text); border-color: var(--cyan); }
+  .mode-chip.active { background: var(--cyan); color: #0a1018; border-color: var(--cyan); }
+  .mode-chip.live.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+  /* CONTROL PANEL */
+  .ctrl-panel {
+    background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 14px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  @media (max-width: 800px) { .ctrl-panel { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .ctrl-panel { grid-template-columns: 1fr; } }
+  .ctrl-cell label {
+    display: block; font-family: var(--font-tech, monospace); font-size: 0.72rem;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;
+  }
+  .ctrl-cell .val { color: var(--amber); font-weight: 700; }
+  .ctrl-cell input[type=range] {
+    width: 100%; accent-color: var(--cyan);
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .btn {
+    padding: 9px 14px; border-radius: 9px; border: 2px solid var(--border);
+    background: var(--panel2); color: var(--text); cursor: pointer;
+    font-weight: 700; font-family: inherit; font-size: 0.85rem;
+    transition: all 0.12s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.danger { border-color: var(--red); color: var(--red); }
+  .btn.danger:hover { background: var(--red); color: #fff; }
+  .btn.warn { border-color: var(--amber); color: var(--amber); }
+  .btn.warn:hover { background: var(--amber); color: #0a1018; }
+  .btn.go { border-color: var(--neon); color: var(--neon); }
+  .btn.go:hover { background: var(--neon); color: #0a1018; }
+  .btn.flat { border-color: var(--cyan); color: var(--cyan); }
+  .btn.flat:hover { background: var(--cyan); color: #0a1018; }
+  .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+
+  /* MAIN GRID */
+  .main-grid { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .stage { background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; }
+  .stage h2 { margin: 0 0 8px; color: var(--cyan); font-size: 1.1rem; font-family: var(--font-display, inherit); }
+  .canvas-wrap { position: relative; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  #netCanvas { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; }
+  .canvas-wrap.vaccinate #netCanvas { cursor: crosshair; }
+
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin-top: 8px; font-family: var(--font-tech, monospace); }
+  .legend .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; margin-right: 4px; box-shadow: 0 0 6px currentColor; }
+  .legend .h { color: var(--healthy); }
+  .legend .i { color: var(--infect); }
+  .legend .m { color: var(--immune); }
+
+  /* SIDE PANEL */
+  .side { display: flex; flex-direction: column; gap: 12px; }
+  .panel { background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+  .panel h3 { margin: 0 0 8px; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); font-family: var(--font-tech, monospace); }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-cell { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .stat-cell .lbl { font-family: var(--font-tech, monospace); font-size: 0.66rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat-cell .num { font-family: 'JetBrains Mono', monospace; font-size: 1.05rem; color: var(--cyan); font-weight: 700; }
+  .stat-cell.warn .num { color: var(--amber); }
+  .stat-cell.bad .num { color: var(--red); }
+  .stat-cell.good .num { color: var(--neon); }
+
+  #miniCanvas { display: block; width: 100%; height: 90px; background: var(--panel2); border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; }
+
+  /* ACHIEVEMENTS */
+  .achv-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .achv {
+    padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--border);
+    background: var(--panel2); color: var(--muted); font-size: 0.72rem;
+    font-family: var(--font-tech, monospace); font-weight: 700; letter-spacing: 0.04em;
+  }
+  .achv.unlocked { border-color: var(--neon); color: var(--neon); box-shadow: 0 0 8px color-mix(in srgb, var(--neon) 35%, transparent); }
+  .achv.unlocked.amber { border-color: var(--amber); color: var(--amber); box-shadow: 0 0 8px color-mix(in srgb, var(--amber) 35%, transparent); }
+
+  /* DEMO BANNER */
+  .sim-banner {
+    margin: 0 0 12px; padding: 10px 14px; border-radius: 10px;
+    background: color-mix(in srgb, var(--amber) 10%, transparent);
+    border: 1px dashed var(--amber); color: var(--amber);
+    font-size: 0.85rem; text-align: center;
+  }
+  .sim-banner.live { background: color-mix(in srgb, var(--red) 12%, transparent); border-color: var(--red); color: var(--red); }
+
+  @media (max-width: 520px) { html, body { overflow-x: hidden; } }
+</style>
+</head>
+<body>
+
+<div class="wd-band wd-band-top"></div>
+<header class="wd-header">
+  <div class="title-block">
+    <div class="logo-mark">▣</div>
+    <div>
+      <h1 class="brand">Maqueen Lab // Worm Lab</h1>
+      <div class="subtitle">Multi-bot worm propagation viz · spread, contain, learn how outbreaks travel a radio mesh</div>
+    </div>
+  </div>
+  <div class="wd-header-right">
+    <a class="wd-select" href="../index.html" style="text-decoration:none;">🤖 Robot App</a>
+    <a class="wd-select" href="index.html" style="text-decoration:none;">🧪 Labs</a>
+    <a class="wd-select" href="../workshops/hub.html" style="text-decoration:none;">🏠 Hub</a>
+  </div>
+</header>
+
+<div class="lab-wrap">
+
+<section class="lab-hero">
+  <h1>🪱 Worm Lab</h1>
+  <p>Drop patient zero into a mesh of robots. Watch the worm hop along radio edges.
+     Then race the clock to deploy <code>KILL_WORM</code> before the swarm goes red.
+     Visualises how a contagious packet propagates through a wireless network.</p>
+</section>
+
+<div class="mode-row">
+  <button class="mode-chip active" data-mode="sim">SIMULATION</button>
+  <button class="mode-chip live" data-mode="live">LIVE (BLE)</button>
+  <button class="mode-chip" data-mode="vaccinate" id="modeVaccinate">💉 VACCINATE</button>
+</div>
+
+<div class="sim-banner" id="simBanner">
+  <strong>SIMULATION MODE.</strong> Pure browser visualization — no real bots involved. Toggle <em>LIVE</em> to broadcast verbs over BLE.
+</div>
+
+<!-- CONTROL PANEL -->
+<div class="ctrl-panel">
+  <div class="ctrl-cell">
+    <label>Bot count <span class="val" id="vBots">6</span></label>
+    <input type="range" id="rgBots" min="3" max="12" value="6">
+  </div>
+  <div class="ctrl-cell">
+    <label>Range (px) <span class="val" id="vRange">170</span></label>
+    <input type="range" id="rgRange" min="50" max="300" value="170">
+  </div>
+  <div class="ctrl-cell">
+    <label>Spread rate (ms/hop) <span class="val" id="vRate">600</span></label>
+    <input type="range" id="rgRate" min="100" max="2000" value="600" step="50">
+  </div>
+</div>
+
+<div class="btn-row">
+  <button class="btn warn" id="btnZero">💥 Patient zero</button>
+  <button class="btn flat" id="btnVacc">💉 Vaccinate (click bot)</button>
+  <button class="btn danger" id="btnKill">🛡 Deploy stop-the-worm</button>
+  <button class="btn go" id="btnReset">↺ Reset</button>
+</div>
+
+<div class="main-grid" style="margin-top: 14px;">
+
+  <!-- LEFT: NETWORK GRAPH -->
+  <div class="stage">
+    <h2>🕸 Network Mesh</h2>
+    <div class="canvas-wrap" id="netWrap">
+      <canvas id="netCanvas" width="700" height="500"></canvas>
+    </div>
+    <div class="legend">
+      <span><span class="swatch h" style="background: var(--healthy);"></span>healthy</span>
+      <span><span class="swatch i" style="background: var(--infect);"></span>infected</span>
+      <span><span class="swatch m" style="background: var(--immune);"></span>immune</span>
+      <span style="margin-left: auto; color: var(--muted);">drag bots · or use vaccinate mode to click-immunise</span>
+    </div>
+  </div>
+
+  <!-- RIGHT: STATS -->
+  <div class="side">
+    <div class="panel">
+      <h3>📈 Outbreak Stats</h3>
+      <div class="stat-grid">
+        <div class="stat-cell" id="cellInfect"><div class="lbl">Infected</div><div class="num" id="numInfect">0 / 6</div></div>
+        <div class="stat-cell" id="cellPct"><div class="lbl">% Spread</div><div class="num" id="numPct">0%</div></div>
+        <div class="stat-cell warn"><div class="lbl">T → 50%</div><div class="num" id="numT50">--</div></div>
+        <div class="stat-cell bad"><div class="lbl">T → 100%</div><div class="num" id="numT100">--</div></div>
+        <div class="stat-cell good" style="grid-column: span 2;"><div class="lbl">Best containment time</div><div class="num" id="numBest">--</div></div>
+      </div>
+      <canvas id="miniCanvas" width="320" height="90"></canvas>
+    </div>
+
+    <div class="panel">
+      <h3>🏆 Achievements</h3>
+      <div class="achv-row" id="achvRow">
+        <span class="achv" data-key="zero">Patient Zero</span>
+        <span class="achv" data-key="pandemic">Pandemic</span>
+        <span class="achv" data-key="vaccinator">Vaccinator</span>
+        <span class="achv" data-key="contain">Containment Specialist</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>📡 LIVE Bridge</h3>
+      <div style="font-size: 0.78rem; color: var(--muted); line-height: 1.5;">
+        Status: <span id="liveStatus" style="color: var(--amber);">offline</span><br>
+        Verbs sent over UART (host-bridged radio): <code>WORM_INFECT</code>, <code>KILL_WORM</code>,
+        <code>WORM_STATE?</code>. Each bot replies with <code>WORM:H|I|M</code>.
+      </div>
+      <div class="btn-row" style="margin-top: 8px;">
+        <button class="btn flat" id="btnConnect">🔗 Connect bridge</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /.lab-wrap -->
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<script>
+'use strict';
+// =========================================================================
+// WORM LAB — propagation visualizer + containment game
+// =========================================================================
+
+// ---------- LOGGER bridge ----------
+function log(line, level) {
+  if (window.LabLogger && LabLogger.line) LabLogger.line(line, level || 'info');
+  else if (level === 'error') console.error('[worm]', line);
+  else console.log('[worm]', line);
+}
+// Re-route any noise from ble.js into the lab logger
+window.RobiBle = {
+  onLog:    (l, lv) => log('[ble.js] ' + l, lv),
+  onStatus: (on) => { liveBridge.connected = !!on; renderLiveStatus(); },
+  onRxLine: (l) => parseRx(l),
+  onToast:  (m, lv) => log('[toast] ' + m, lv),
+};
+
+// ---------- STATE ----------
+const STATE_HEALTHY = 0, STATE_INFECTED = 1, STATE_IMMUNE = 2;
+const cfg = { count: 6, range: 170, rate: 600 };
+let mode = 'sim';        // 'sim' | 'live'
+let vaccinateMode = false;
+let bots = [];
+let edges = [];          // [{a, b}] indices, recomputed each frame
+let pulses = [];         // active transmission pulses {a, b, t0, dur}
+let history = [];        // {t, infected} for mini graph
+let runStart = 0;        // perf.now of patient-zero moment
+let t50 = null, t100 = null;
+let achievements = { zero:false, pandemic:false, vaccinator:false, contain:false };
+let bestMs = null;
+let containmentDeployedAt = null;
+
+// LIVE BLE bridge
+const liveBridge = {
+  connected: false,
+  // map botIndex → 'H'|'I'|'M' last reported state
+  remote: {},
+};
+
+// ---------- PERSISTENCE ----------
+const LS_KEY = 'worm-lab.bests';
+function loadPersist() {
+  try {
+    const o = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+    bestMs = (typeof o.bestMs === 'number') ? o.bestMs : null;
+    achievements = Object.assign(achievements, o.achievements || {});
+  } catch (_) {}
+}
+function savePersist() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({ bestMs, achievements }));
+  } catch (_) {}
+}
+
+// ---------- CANVAS ----------
+const cvs = document.getElementById('netCanvas');
+const ctx = cvs.getContext('2d');
+const CW = 700, CH = 500;
+const miniCvs = document.getElementById('miniCanvas');
+const mctx   = miniCvs.getContext('2d');
+
+// ---------- BOT FACTORY ----------
+function makeBot(i, x, y) {
+  return {
+    i, x, y,
+    state: STATE_HEALTHY,
+    infectedAt: null,
+    pulse: 0, // 0..1, glow when freshly infected
+  };
+}
+
+function spawnBots(n) {
+  bots = [];
+  // Place around an irregular ring with jitter so the graph is interesting
+  const cx = CW/2, cy = CH/2;
+  const R  = Math.min(CW, CH) * 0.32;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + (Math.random()*0.4 - 0.2);
+    const r = R * (0.7 + Math.random() * 0.55);
+    const x = cx + Math.cos(a) * r + (Math.random()*40 - 20);
+    const y = cy + Math.sin(a) * r + (Math.random()*40 - 20);
+    bots.push(makeBot(i, clamp(x, 30, CW-30), clamp(y, 30, CH-30)));
+  }
+  edges = [];
+  pulses = [];
+  history = [];
+  runStart = 0; t50 = null; t100 = null;
+  containmentDeployedAt = null;
+  recomputeEdges();
+  updateStats();
+  renderAchv();
+}
+
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ---------- EDGES (recomputed when bots move or range changes) ----------
+function recomputeEdges() {
+  edges = [];
+  for (let i = 0; i < bots.length; i++) {
+    for (let j = i+1; j < bots.length; j++) {
+      const dx = bots[i].x - bots[j].x, dy = bots[i].y - bots[j].y;
+      const d = Math.hypot(dx, dy);
+      if (d <= cfg.range) edges.push({ a: i, b: j, d });
+    }
+  }
+}
+
+// ---------- INFECTION TICK ----------
+// Algorithm: every TICK_MS, each infected bot rolls ONCE per neighbour.
+// Probability of a successful hop in one tick = 1.0 (deterministic spread).
+// The visible delay between hops is cfg.rate (ms). Edge pulses last that long.
+let lastTick = 0;
+const TICK_MS = () => cfg.rate; // single knob
+
+function tickInfection(now) {
+  if (now - lastTick < TICK_MS()) return;
+  lastTick = now;
+  if (!bots.some(b => b.state === STATE_INFECTED)) return;
+
+  const newlyInfected = [];
+  for (const e of edges) {
+    const A = bots[e.a], B = bots[e.b];
+    if (A.state === STATE_INFECTED && B.state === STATE_HEALTHY) {
+      newlyInfected.push({ src: A.i, dst: B.i });
+    } else if (B.state === STATE_INFECTED && A.state === STATE_HEALTHY) {
+      newlyInfected.push({ src: B.i, dst: A.i });
+    }
+  }
+  // dedupe targets (one source wins; doesn't matter visually)
+  const seen = new Set();
+  for (const inf of newlyInfected) {
+    if (seen.has(inf.dst)) continue;
+    seen.add(inf.dst);
+    bots[inf.dst].state = STATE_INFECTED;
+    bots[inf.dst].infectedAt = now;
+    bots[inf.dst].pulse = 1;
+    pulses.push({ a: inf.src, b: inf.dst, t0: now, dur: cfg.rate });
+    if (mode === 'live') sendLiveTo(inf.dst, 'WORM_INFECT');
+  }
+  if (newlyInfected.length > 0) updateStats();
+}
+
+// ---------- ACTIONS ----------
+function actPatientZero() {
+  if (!bots.length) return;
+  const candidates = bots.filter(b => b.state === STATE_HEALTHY);
+  if (!candidates.length) { log('all bots already infected/immune', 'warn'); return; }
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  pick.state = STATE_INFECTED;
+  pick.infectedAt = performance.now();
+  pick.pulse = 1;
+  runStart = performance.now();
+  t50 = null; t100 = null;
+  containmentDeployedAt = null;
+  history = [{ t: 0, infected: 1 }];
+  unlock('zero');
+  log('💥 Patient zero: bot ' + pick.i, 'warn');
+  if (mode === 'live') sendLiveTo(pick.i, 'WORM_INFECT');
+  updateStats();
+}
+
+function actDeployKill() {
+  const infectedBots = bots.filter(b => b.state === STATE_INFECTED);
+  if (!infectedBots.length) { log('nothing to contain', 'info'); return; }
+  containmentDeployedAt = performance.now();
+  log('🛡 Deploying KILL_WORM to ' + infectedBots.length + ' bots', 'warn');
+  if (mode === 'live') broadcastLive('KILL_WORM');
+  // Countdown clear: each infected bot becomes immune over a short stagger.
+  const STAGGER = Math.max(120, cfg.rate / 4);
+  infectedBots.forEach((b, i) => {
+    setTimeout(() => {
+      if (b.state === STATE_INFECTED) {
+        b.state = STATE_IMMUNE;
+        b.pulse = 0.6;
+        updateStats();
+        if (!bots.some(x => x.state === STATE_INFECTED)) {
+          // containment complete
+          const ms = performance.now() - runStart;
+          if (bestMs == null || ms < bestMs) {
+            bestMs = ms;
+            unlock('contain');
+            log('🏆 New best containment time: ' + fmtMs(ms), 'info');
+          } else {
+            log('Containment complete in ' + fmtMs(ms), 'info');
+          }
+          savePersist();
+          updateStats();
+        }
+      }
+    }, i * STAGGER);
+  });
+}
+
+function actVaccinate(idx) {
+  const b = bots[idx]; if (!b) return;
+  if (b.state === STATE_HEALTHY) {
+    b.state = STATE_IMMUNE;
+    b.pulse = 0.4;
+    unlock('vaccinator');
+    log('💉 vaccinated bot ' + idx);
+  } else if (b.state === STATE_IMMUNE) {
+    b.state = STATE_HEALTHY;
+    log('↺ bot ' + idx + ' returned to healthy');
+  } else {
+    log('cannot vaccinate an infected bot — deploy KILL_WORM first', 'warn');
+  }
+  updateStats();
+}
+
+function actReset() {
+  bots.forEach(b => { b.state = STATE_HEALTHY; b.infectedAt = null; b.pulse = 0; });
+  pulses = [];
+  history = [];
+  runStart = 0; t50 = null; t100 = null;
+  containmentDeployedAt = null;
+  if (mode === 'live') broadcastLive('KILL_WORM');
+  log('reset → all healthy');
+  updateStats();
+}
+
+// ---------- ACHIEVEMENTS ----------
+function unlock(key) {
+  if (achievements[key]) return;
+  achievements[key] = true;
+  log('🏅 achievement unlocked: ' + key, 'info');
+  savePersist();
+  renderAchv();
+}
+function renderAchv() {
+  document.querySelectorAll('#achvRow .achv').forEach(el => {
+    const k = el.dataset.key;
+    el.classList.toggle('unlocked', !!achievements[k]);
+    if (k === 'pandemic' || k === 'zero') el.classList.toggle('amber', !!achievements[k]);
+  });
+}
+
+// ---------- STATS ----------
+function updateStats() {
+  const n = bots.length || 1;
+  const inf = bots.filter(b => b.state === STATE_INFECTED).length;
+  const totalEverInfected = bots.filter(b => b.state === STATE_INFECTED || (b.infectedAt != null)).length;
+  const pct = (inf / n) * 100;
+  document.getElementById('numInfect').textContent = inf + ' / ' + n;
+  document.getElementById('numPct').textContent = pct.toFixed(0) + '%';
+
+  // record history
+  if (runStart) {
+    const t = performance.now() - runStart;
+    history.push({ t, infected: inf });
+    if (history.length > 600) history.shift();
+    // Time-to-50 / 100 milestones (count ANY who were infected, alive or recovered)
+    const evered = bots.filter(b => b.infectedAt != null).length;
+    if (t50 == null && evered >= n * 0.5) {
+      t50 = t;
+      document.getElementById('numT50').textContent = fmtMs(t50);
+    }
+    if (t100 == null && evered >= n) {
+      t100 = t;
+      document.getElementById('numT100').textContent = fmtMs(t100);
+      unlock('pandemic');
+    }
+  } else {
+    document.getElementById('numT50').textContent = '--';
+    document.getElementById('numT100').textContent = '--';
+  }
+  document.getElementById('numBest').textContent = bestMs != null ? fmtMs(bestMs) : '--';
+}
+
+function fmtMs(ms) {
+  if (ms < 1000) return Math.round(ms) + ' ms';
+  return (ms / 1000).toFixed(1) + ' s';
+}
+
+// ---------- RENDER: NETWORK GRAPH ----------
+function colorFor(state) {
+  if (state === STATE_INFECTED) return '#fb923c';
+  if (state === STATE_IMMUNE)   return '#94a3b8';
+  return '#a3e635';
+}
+
+function renderGraph(now) {
+  ctx.clearRect(0, 0, CW, CH);
+
+  // background grid
+  ctx.strokeStyle = 'rgba(34, 211, 238, 0.06)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= CW; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); }
+  for (let y = 0; y <= CH; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke(); }
+
+  // edges
+  for (const e of edges) {
+    const A = bots[e.a], B = bots[e.b];
+    const danger = (A.state === STATE_INFECTED || B.state === STATE_INFECTED) &&
+                   (A.state !== STATE_IMMUNE && B.state !== STATE_IMMUNE);
+    ctx.strokeStyle = danger ? 'rgba(251, 146, 60, 0.45)' : 'rgba(148, 163, 184, 0.18)';
+    ctx.lineWidth = danger ? 2 : 1;
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+  }
+
+  // pulses (glowing dot travelling along edge)
+  pulses = pulses.filter(p => {
+    const A = bots[p.a], B = bots[p.b];
+    if (!A || !B) return false;
+    const t = (now - p.t0) / p.dur;
+    if (t >= 1) return false;
+    const x = A.x + (B.x - A.x) * t;
+    const y = A.y + (B.y - A.y) * t;
+    ctx.save();
+    ctx.shadowColor = '#fb923c';
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = '#fb923c';
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    return true;
+  });
+
+  // bots
+  for (const b of bots) {
+    const c = colorFor(b.state);
+    // halo when freshly affected
+    if (b.pulse > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.35 * b.pulse;
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(b.x, b.y, 26 + 12 * (1 - b.pulse), 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+      b.pulse -= 0.04;
+      if (b.pulse < 0) b.pulse = 0;
+    }
+    // body
+    ctx.save();
+    ctx.shadowColor = c;
+    ctx.shadowBlur = b.state === STATE_INFECTED ? 14 : 6;
+    ctx.fillStyle = c;
+    ctx.strokeStyle = '#0a1018';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(b.x, b.y, 18, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    // label
+    ctx.fillStyle = '#0a1018';
+    ctx.font = 'bold 12px var(--font-display, monospace)';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(b.i), b.x, b.y);
+  }
+}
+
+// ---------- RENDER: MINI GRAPH ----------
+function renderMini() {
+  const W = miniCvs.width, H = miniCvs.height;
+  mctx.clearRect(0, 0, W, H);
+  mctx.strokeStyle = 'rgba(148, 163, 184, 0.15)';
+  mctx.beginPath(); mctx.moveTo(0, H/2); mctx.lineTo(W, H/2); mctx.stroke();
+  if (history.length < 2) return;
+  const tMax = history[history.length - 1].t || 1;
+  const n = bots.length || 1;
+  mctx.strokeStyle = '#fb923c';
+  mctx.lineWidth = 2;
+  mctx.beginPath();
+  history.forEach((p, i) => {
+    const x = (p.t / tMax) * W;
+    const y = H - (p.infected / n) * H;
+    if (i === 0) mctx.moveTo(x, y); else mctx.lineTo(x, y);
+  });
+  mctx.stroke();
+  // 50% line
+  mctx.strokeStyle = 'rgba(251, 191, 36, 0.4)';
+  mctx.setLineDash([3, 3]);
+  mctx.beginPath(); mctx.moveTo(0, H/2); mctx.lineTo(W, H/2); mctx.stroke();
+  mctx.setLineDash([]);
+}
+
+// ---------- ANIMATION LOOP ----------
+function loop() {
+  const now = performance.now();
+  tickInfection(now);
+  recomputeEdges(); // bots can be dragged
+  renderGraph(now);
+  renderMini();
+  requestAnimationFrame(loop);
+}
+
+// ---------- DRAG + VACCINATE CLICK ----------
+function ptFromEvent(ev) {
+  const r = cvs.getBoundingClientRect();
+  const sx = cvs.width / r.width, sy = cvs.height / r.height;
+  return { x: (ev.clientX - r.left) * sx, y: (ev.clientY - r.top) * sy };
+}
+let dragBot = null;
+let dragMoved = false;
+cvs.addEventListener('pointerdown', (ev) => {
+  const p = ptFromEvent(ev);
+  let hit = null;
+  for (const b of bots) {
+    const dx = p.x - b.x, dy = p.y - b.y;
+    if (dx*dx + dy*dy < 22*22) { hit = b; break; }
+  }
+  if (!hit) return;
+  if (vaccinateMode) {
+    actVaccinate(hit.i);
+    return;
+  }
+  dragBot = hit;
+  dragMoved = false;
+  cvs.setPointerCapture(ev.pointerId);
+});
+cvs.addEventListener('pointermove', (ev) => {
+  if (!dragBot) return;
+  const p = ptFromEvent(ev);
+  dragBot.x = clamp(p.x, 24, CW - 24);
+  dragBot.y = clamp(p.y, 24, CH - 24);
+  dragMoved = true;
+});
+cvs.addEventListener('pointerup', () => { dragBot = null; });
+cvs.addEventListener('pointercancel', () => { dragBot = null; });
+
+// ---------- CONTROL WIRING ----------
+const rgBots = document.getElementById('rgBots');
+const rgRange = document.getElementById('rgRange');
+const rgRate = document.getElementById('rgRate');
+rgBots.addEventListener('input', () => {
+  cfg.count = +rgBots.value;
+  document.getElementById('vBots').textContent = cfg.count;
+  spawnBots(cfg.count);
+});
+rgRange.addEventListener('input', () => {
+  cfg.range = +rgRange.value;
+  document.getElementById('vRange').textContent = cfg.range;
+});
+rgRate.addEventListener('input', () => {
+  cfg.rate = +rgRate.value;
+  document.getElementById('vRate').textContent = cfg.rate;
+});
+
+document.getElementById('btnZero').addEventListener('click', actPatientZero);
+document.getElementById('btnKill').addEventListener('click', actDeployKill);
+document.getElementById('btnReset').addEventListener('click', actReset);
+document.getElementById('btnVacc').addEventListener('click', () => {
+  vaccinateMode = !vaccinateMode;
+  document.getElementById('netWrap').classList.toggle('vaccinate', vaccinateMode);
+  document.getElementById('modeVaccinate').classList.toggle('active', vaccinateMode);
+  log(vaccinateMode ? 'vaccinate mode: click any healthy bot to immunise' : 'vaccinate mode off');
+});
+
+// MODE CHIPS
+document.querySelectorAll('.mode-chip[data-mode="sim"], .mode-chip[data-mode="live"]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const m = chip.dataset.mode;
+    mode = m;
+    document.querySelectorAll('.mode-chip[data-mode="sim"], .mode-chip[data-mode="live"]').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    const banner = document.getElementById('simBanner');
+    if (m === 'live') {
+      banner.classList.add('live');
+      banner.innerHTML = '<strong>LIVE MODE.</strong> Verbs (<code>WORM_INFECT</code> / <code>KILL_WORM</code>) broadcast over BLE. Connect bridge to drive real bots.';
+    } else {
+      banner.classList.remove('live');
+      banner.innerHTML = '<strong>SIMULATION MODE.</strong> Pure browser visualization — no real bots involved. Toggle <em>LIVE</em> to broadcast verbs over BLE.';
+    }
+    log('mode → ' + m);
+  });
+});
+
+// LIVE BLE bridge (single host bot bridges to radio mesh)
+document.getElementById('btnConnect').addEventListener('click', async () => {
+  // Defer to ble.js's global connectBLE if it exposes one; otherwise log a stub.
+  try {
+    if (typeof connectBLE === 'function') {
+      log('🔗 requesting bridge bot…');
+      await connectBLE();
+    } else {
+      log('No connectBLE() found in ble.js — LIVE bridge stubbed.', 'warn');
+    }
+  } catch (err) {
+    log('connect failed: ' + (err && err.message || err), 'error');
+  }
+  renderLiveStatus();
+});
+function renderLiveStatus() {
+  const el = document.getElementById('liveStatus');
+  if (!el) return;
+  if (liveBridge.connected) {
+    el.textContent = 'online';
+    el.style.color = 'var(--neon)';
+  } else {
+    el.textContent = 'offline';
+    el.style.color = 'var(--amber)';
+  }
+}
+
+// ---------- LIVE VERB STUBS ----------
+// Sends a UART line via ble.js's writeChar (set by ble-shim/ble.js).
+// Each bot listens on radio for INFECT/KILL and broadcasts state back; the
+// host-bridged micro:bit forwards radio rx into UART notifications, which
+// land here via window.RobiBle.onRxLine → parseRx().
+const enc = new TextEncoder();
+async function sendLiveLine(line) {
+  if (!writeChar) return;
+  try {
+    const data = enc.encode(line + '\n');
+    if (writeChar.writeValueWithoutResponse) {
+      await writeChar.writeValueWithoutResponse(data);
+    } else {
+      await writeChar.writeValue(data);
+    }
+  } catch (err) {
+    log('tx error: ' + (err && err.message || err), 'error');
+  }
+}
+function sendLiveTo(idx, verb) {
+  // Verb form: "WORM:<verb>:<botIdx>"
+  sendLiveLine('WORM:' + verb + ':' + idx);
+}
+function broadcastLive(verb) {
+  sendLiveLine('WORM:' + verb + ':ALL');
+}
+// Parse an incoming UART line. Expected shape: "WORM:STATE:<idx>:<H|I|M>".
+function parseRx(line) {
+  if (!line || typeof line !== 'string') return;
+  const m = line.match(/^WORM:STATE:(\d+):([HIM])$/);
+  if (!m) return;
+  const idx = +m[1], code = m[2];
+  liveBridge.remote[idx] = code;
+  // Mirror remote state into the visualisation (only for the corresponding bot).
+  const b = bots[idx]; if (!b) return;
+  if (code === 'I' && b.state !== STATE_INFECTED) {
+    b.state = STATE_INFECTED;
+    b.infectedAt = performance.now();
+    b.pulse = 1;
+  } else if (code === 'M') {
+    b.state = STATE_IMMUNE;
+  } else if (code === 'H') {
+    b.state = STATE_HEALTHY;
+  }
+  updateStats();
+}
+
+// ---------- BOOT ----------
+document.addEventListener('DOMContentLoaded', () => {
+  loadPersist();
+  document.getElementById('vBots').textContent = cfg.count;
+  document.getElementById('vRange').textContent = cfg.range;
+  document.getElementById('vRate').textContent = cfg.rate;
+  spawnBots(cfg.count);
+  renderAchv();
+  renderLiveStatus();
+  requestAnimationFrame(loop);
+  log('Worm Lab ready. Default mode: SIMULATION. Hit 💥 Patient zero to begin.');
+});
+</script>
+</body>
+</html>

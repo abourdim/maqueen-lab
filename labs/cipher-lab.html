@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Cipher Lab · Maqueen Lab</title>
+<meta name="description" content="Two bots talk in encrypted radio. Caesar, ROT13, XOR, Vigenère, Atbash. Crypto kindergarten." />
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<!-- BOT-A drives via ble-shim.js + ble.js (single-device shim).
+     BOT-B uses an independent BluetoothDevice owned by this page. -->
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  /* ───── palette: cyan / amber / neon / red / white ───── */
+  :root{
+    --panel:#0f1620; --panel2:#0a1018; --border:#1f2a3a;
+    --text:#e6edf3; --muted:#94a3b8;
+    --cyan:#22d3ee; --amber:#fbbf24; --neon:#a3e635; --red:#ef4444; --white:#fff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(1200px 700px at 30% -10%,var(--bg-card,#0e2436) 0%,var(--bg,#0a1018) 60%) fixed;color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;min-height:100%}
+  a{color:var(--cyan)}
+  code,pre,.mono{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+
+  /* ───── header ───── */
+  .wd-header{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;background:var(--bg-card,#0a1722);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;flex-wrap:wrap}
+  .wd-header .title-block{display:flex;align-items:center;gap:.6rem}
+  .wd-header .logo-mark{font-size:1.6rem;color:var(--cyan)}
+  .wd-header h1.brand{font-size:1.05rem;margin:0;color:var(--cyan)}
+  .wd-header .subtitle{font-size:.75rem;color:var(--muted)}
+  .wd-header .spacer{flex:1}
+  .wd-header-right{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+  .wd-select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.4rem .7rem;font-size:.82rem;cursor:pointer}
+  .wd-select:hover{border-color:var(--cyan)}
+
+  /* ───── layout ───── */
+  .lab-wrap{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
+  .lab-hero{text-align:center;padding:8px 8px 12px}
+  .lab-hero h1{color:var(--cyan);font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 4px}
+  .lab-hero p{color:var(--muted);max-width:760px;margin:0 auto;line-height:1.5;font-size:.95rem}
+
+  /* ───── two-bot connection bar ───── */
+  .duo-bar{display:grid;grid-template-columns:1fr 88px 1fr;gap:10px;align-items:stretch;margin:14px 0 18px}
+  @media (max-width:760px){.duo-bar{grid-template-columns:1fr}.duo-bar .duo-link{display:none}}
+  .conn-card{background:var(--panel);border:2px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .conn-card.bot-a{border-left:4px solid var(--cyan)}
+  .conn-card.bot-b{border-left:4px solid var(--amber)}
+  .conn-card.connected{border-color:var(--neon)}
+  .conn-card .role{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .conn-card.bot-a .role{color:var(--cyan)}
+  .conn-card.bot-b .role{color:var(--amber)}
+  .conn-card .status{font-family:'JetBrains Mono',monospace;font-size:.82rem}
+  .conn-card .status .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--muted);margin-right:8px;box-shadow:0 0 8px transparent}
+  .conn-card.connected .status .dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+  .conn-card .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .conn-card button{padding:8px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;font-size:.85rem;font-family:inherit}
+  .conn-card.bot-a button{background:var(--cyan);color:#001923}
+  .conn-card.bot-b button{background:var(--amber);color:#1a1100}
+  .conn-card button.disconnect{background:var(--red);color:#fff}
+  .conn-card button:hover{filter:brightness(1.1)}
+  .conn-card .name{font-size:.78rem;color:var(--muted);font-family:'JetBrains Mono',monospace;word-break:break-all}
+  .duo-link{display:flex;align-items:center;justify-content:center;color:var(--neon);font-size:1.6rem;font-family:'JetBrains Mono',monospace}
+  .duo-link .arrow{opacity:.4;transition:opacity .2s}
+  .duo-link.active .arrow{opacity:1;animation:flow 1.6s ease-in-out infinite}
+  @keyframes flow{0%,100%{transform:translateX(-6px);opacity:.4}50%{transform:translateX(6px);opacity:1}}
+
+  /* ───── demo banner ───── */
+  .demo-banner{background:color-mix(in srgb,var(--amber) 14%,var(--panel));border:2px solid var(--amber);border-radius:10px;padding:10px 14px;margin-bottom:12px;color:var(--amber);font-size:.88rem}
+  .demo-banner.hidden{display:none}
+  .demo-banner b{color:var(--white)}
+
+  /* ───── cipher selector ───── */
+  .cipher-bar{background:var(--panel);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+  .cipher-bar h3{margin:0 0 10px;font-size:.78rem;letter-spacing:.08em;color:var(--cyan);text-transform:uppercase;border-bottom:1px dashed var(--border);padding-bottom:6px}
+  .cipher-radios{display:flex;flex-wrap:wrap;gap:6px}
+  .cipher-radio{background:var(--panel2);border:2px solid var(--border);border-radius:10px;padding:8px 14px;cursor:pointer;font-family:inherit;color:var(--text);font-size:.85rem;font-weight:700;transition:all .12s}
+  .cipher-radio:hover{border-color:var(--cyan);color:var(--cyan)}
+  .cipher-radio.active{border-color:var(--neon);background:color-mix(in srgb,var(--neon) 14%,var(--panel2));color:var(--neon);box-shadow:inset 0 0 0 1px var(--neon)}
+  .cipher-params{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
+  .param-block{display:flex;flex-direction:column;gap:4px;min-width:180px}
+  .param-block.hidden{display:none}
+  .param-block label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .param-block input[type=range]{accent-color:var(--cyan);width:100%}
+  .param-block input[type=text]{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:.9rem}
+  .param-block .vals{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--muted)}
+  .param-block .vals b{color:var(--amber)}
+
+  /* ───── main grid ───── */
+  .main-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:980px){.main-grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px}
+  .panel h3{margin:0 0 6px;font-size:.78rem;letter-spacing:.08em;color:var(--cyan);text-transform:uppercase;border-bottom:1px dashed var(--border);padding-bottom:6px}
+  .panel.bot-a h3{color:var(--cyan)}
+  .panel.bot-b h3{color:var(--amber)}
+
+  textarea, .out-box{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:.9rem;min-height:60px;resize:vertical;width:100%}
+  .out-box{white-space:pre-wrap;word-break:break-word;min-height:48px}
+  .out-box.hex{color:var(--neon);font-size:.8rem}
+  .out-box.cipher{color:var(--amber)}
+  .out-box.plain{color:var(--neon);font-weight:700}
+  .out-label{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+
+  .send-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .send-btn{padding:10px 18px;border-radius:10px;background:var(--cyan);color:#001923;border:none;font-weight:800;cursor:pointer;font-family:inherit;font-size:.9rem}
+  .send-btn:hover{filter:brightness(1.1)}
+  .send-btn:disabled{opacity:.5;cursor:not-allowed}
+  .clear-btn{padding:8px 12px;border-radius:10px;background:transparent;color:var(--muted);border:1px solid var(--border);cursor:pointer;font-family:inherit;font-size:.8rem}
+  .clear-btn:hover{border-color:var(--red);color:var(--red)}
+
+  /* ───── round-trip log ───── */
+  .roundtrip{background:var(--panel);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:14px}
+  .roundtrip h3{margin:0 0 10px;font-size:.78rem;letter-spacing:.08em;color:var(--cyan);text-transform:uppercase;border-bottom:1px dashed var(--border);padding-bottom:6px}
+  .rt-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.78rem}
+  .rt-table th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border);padding:6px 8px;text-transform:uppercase;font-size:.66rem;letter-spacing:.06em}
+  .rt-table td{padding:6px 8px;border-bottom:1px dashed var(--border);vertical-align:top;word-break:break-word}
+  .rt-table tr:last-child td{border-bottom:none}
+  .rt-table .col-time{color:var(--muted);width:88px}
+  .rt-table .col-cipher{color:var(--neon);width:90px}
+  .rt-table .col-plain{color:var(--cyan)}
+  .rt-table .col-cipher-text{color:var(--amber)}
+  .rt-table .col-rx{color:var(--muted);width:88px}
+  .rt-empty{color:var(--muted);font-style:italic;text-align:center;padding:14px;font-family:inherit;font-size:.85rem}
+
+  /* ───── cipher-break challenge ───── */
+  .challenge{background:var(--panel);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px;margin-top:14px}
+  .challenge h3{margin:0 0 10px;font-size:.78rem;letter-spacing:.08em;color:var(--amber);text-transform:uppercase;border-bottom:1px dashed var(--border);padding-bottom:6px}
+  .ch-grid{display:grid;grid-template-columns:240px 1fr;gap:14px}
+  @media (max-width:880px){.ch-grid{grid-template-columns:1fr}}
+  .ch-list{display:flex;flex-direction:column;gap:6px}
+  .ch-pill{background:var(--panel2);border:2px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;font-family:inherit;color:var(--text);transition:all .12s}
+  .ch-pill:hover{border-color:var(--amber);transform:translateX(2px)}
+  .ch-pill.active{border-color:var(--neon);background:color-mix(in srgb,var(--neon) 14%,var(--panel2));box-shadow:inset 3px 0 0 var(--neon)}
+  .ch-pill.solved{border-color:var(--neon);background:color-mix(in srgb,var(--neon) 10%,var(--panel2))}
+  .ch-pill.solved::after{content:" ✓";color:var(--neon);font-weight:800}
+  .ch-pill .ct{font-weight:700;font-size:.88rem}
+  .ch-pill .cs{font-size:.7rem;color:var(--muted);margin-top:2px}
+  .ch-stage{display:flex;flex-direction:column;gap:8px}
+  .ch-meta{display:flex;gap:14px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--muted)}
+  .ch-meta b{color:var(--amber)}
+  .ch-encoded{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px;font-family:'JetBrains Mono',monospace;color:var(--amber);font-size:.95rem;letter-spacing:.04em;word-break:break-word}
+  .ch-input{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:.9rem}
+  .ch-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .ch-btn{padding:8px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;font-family:inherit;font-size:.82rem}
+  .ch-btn.try{background:var(--neon);color:#0a1900}
+  .ch-btn.give{background:transparent;border:1px solid var(--red);color:var(--red)}
+  .ch-btn.next{background:transparent;border:1px solid var(--cyan);color:var(--cyan)}
+  .ch-btn:disabled{opacity:.4;cursor:not-allowed}
+  .ch-feedback{font-family:'JetBrains Mono',monospace;font-size:.85rem;min-height:20px}
+  .ch-feedback.ok{color:var(--neon)}
+  .ch-feedback.bad{color:var(--red)}
+  .ch-feedback.hint{color:var(--muted)}
+
+  /* ───── frequency chart ───── */
+  .freq-wrap{margin-top:8px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px}
+  .freq-wrap .freq-title{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;display:flex;justify-content:space-between}
+  .freq-wrap .freq-title span.legend{color:var(--cyan)}
+  .freq-wrap .freq-title span.legend b{color:var(--amber)}
+  .freq-bars{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;align-items:end;height:80px}
+  .freq-col{display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:end;position:relative}
+  .freq-col .bar-en{width:100%;background:var(--cyan);opacity:.4;border-radius:2px 2px 0 0;min-height:1px}
+  .freq-col .bar-ct{width:100%;background:var(--amber);border-radius:2px 2px 0 0;min-height:1px;position:absolute;bottom:14px;opacity:.85}
+  .freq-col .lbl{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);height:12px;line-height:12px}
+
+  /* ───── score panel ───── */
+  .score-panel{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:10px;display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-family:'JetBrains Mono',monospace;font-size:.82rem}
+  .score-panel .k{color:var(--muted);text-transform:uppercase;font-size:.66rem;letter-spacing:.06em}
+  .score-panel .v{color:var(--neon);font-weight:800;font-size:1rem;margin-left:4px}
+  .score-panel .v.amber{color:var(--amber)}
+  .score-panel button.reset{margin-left:auto;background:transparent;border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:8px;cursor:pointer;font-family:inherit;font-size:.72rem}
+  .score-panel button.reset:hover{border-color:var(--red);color:var(--red)}
+
+  .wd-footer{padding:14px;text-align:center;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border);margin-top:30px}
+  .wd-footer a{color:var(--cyan)}
+  .sep{margin:0 6px}
+
+  /* theme bridge */
+  :root{
+    --panel:var(--bg-card,#0f1620);
+    --panel2:var(--bg-soft,#0a1018);
+    --border:var(--border,#1f2a3a);
+    --text:var(--text,#e6edf3);
+    --muted:var(--steel,#94a3b8);
+  }
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <div class="title-block">
+    <div class="logo-mark">▣</div>
+    <div>
+      <h1 class="brand">🔐 Cipher Lab</h1>
+      <div class="subtitle">Two bots talk in encrypted radio · crypto kindergarten</div>
+    </div>
+  </div>
+  <span class="spacer"></span>
+  <div class="wd-header-right">
+    <a class="wd-select" href="../index.html" style="text-decoration:none">🤖 Robot App</a>
+    <a class="wd-select" href="index.html" style="text-decoration:none">🧪 Labs</a>
+    <a class="wd-select" href="../workshops/hub.html" style="text-decoration:none">🏠 Hub</a>
+  </div>
+</header>
+
+<div class="lab-wrap">
+
+<section class="lab-hero">
+  <h1>🔐 Cipher Lab</h1>
+  <p>Two bots talk in encrypted radio. Caesar → ROT13 → XOR → Vigenère → Atbash. Encode on bot A, decode on bot B, then break the cipher yourself. Crypto kindergarten.</p>
+</section>
+
+<div class="demo-banner hidden" id="demoBanner">
+  <b>DEMO MODE:</b> Fewer than two bots paired. Encryption still runs and the round-trip log shows what would be sent over radio. Pair both bots to actually transmit.
+</div>
+
+<!-- ── two-bot connection bar ── -->
+<div class="duo-bar">
+  <div class="conn-card bot-a" id="botACard">
+    <span class="role">▣ Bot-A · sender · cyan</span>
+    <span class="status" id="botAStatus"><span class="dot"></span>NOT CONNECTED</span>
+    <div class="row">
+      <button id="connectBtn">▶ Connect Bot-A</button>
+    </div>
+    <span class="name" id="botAName"></span>
+  </div>
+  <div class="duo-link" id="duoLink"><span class="arrow">⇄</span></div>
+  <div class="conn-card bot-b" id="botBCard">
+    <span class="role">▣ Bot-B · receiver · amber</span>
+    <span class="status" id="botBStatus"><span class="dot"></span>NOT CONNECTED</span>
+    <div class="row">
+      <button id="botBConnectBtn">▶ Connect Bot-B</button>
+    </div>
+    <span class="name" id="botBName"></span>
+  </div>
+</div>
+
+<!-- ── cipher selector ── -->
+<div class="cipher-bar">
+  <h3>Cipher</h3>
+  <div class="cipher-radios" id="cipherRadios">
+    <button class="cipher-radio active" data-cipher="caesar" type="button">CAESAR</button>
+    <button class="cipher-radio" data-cipher="rot13" type="button">ROT13</button>
+    <button class="cipher-radio" data-cipher="xor" type="button">XOR</button>
+    <button class="cipher-radio" data-cipher="vigenere" type="button">VIGENÈRE</button>
+    <button class="cipher-radio" data-cipher="atbash" type="button">ATBASH</button>
+  </div>
+  <div class="cipher-params">
+    <div class="param-block" id="param-caesar">
+      <label>Caesar shift</label>
+      <input type="range" id="caesarShift" min="1" max="25" value="3" />
+      <div class="vals"><span>1</span><b id="caesarShiftVal">3</b><span>25</span></div>
+    </div>
+    <div class="param-block hidden" id="param-xor">
+      <label>XOR key (string)</label>
+      <input type="text" id="xorKey" value="bot" maxlength="32" autocomplete="off" />
+    </div>
+    <div class="param-block hidden" id="param-vigenere">
+      <label>Vigenère key (letters)</label>
+      <input type="text" id="vigKey" value="lemon" maxlength="32" autocomplete="off" />
+    </div>
+  </div>
+</div>
+
+<!-- ── main grid: sender / receiver ── -->
+<div class="main-grid">
+
+  <section class="panel bot-a">
+    <h3>Bot-A · sender</h3>
+    <label class="out-label" for="plainInput">Plain text</label>
+    <textarea id="plainInput" placeholder="Type a message…">attack at dawn</textarea>
+
+    <div class="out-label">Cipher text</div>
+    <div class="out-box cipher mono" id="cipherPreview">—</div>
+
+    <div class="out-label">Bytes that go on the wire (hex)</div>
+    <div class="out-box hex mono" id="hexPreview">—</div>
+
+    <div class="send-row">
+      <button class="send-btn" id="sendBtn">▶ Send encrypted</button>
+      <button class="clear-btn" id="clearLogBtn">Clear log</button>
+    </div>
+  </section>
+
+  <section class="panel bot-b">
+    <h3>Bot-B · receiver</h3>
+    <div class="out-label">Last received cipher text</div>
+    <div class="out-box cipher mono" id="rxCipher">—</div>
+
+    <div class="out-label">Decoded with selected cipher</div>
+    <div class="out-box plain mono" id="rxPlain">—</div>
+
+    <div class="out-label">Wire bytes (hex)</div>
+    <div class="out-box hex mono" id="rxHex">—</div>
+  </section>
+
+</div>
+
+<!-- ── round-trip log ── -->
+<div class="roundtrip">
+  <h3>Round-trip log</h3>
+  <table class="rt-table" id="rtTable">
+    <thead>
+      <tr>
+        <th class="col-time">TX</th>
+        <th class="col-cipher">Cipher</th>
+        <th class="col-plain">Plain</th>
+        <th class="col-cipher-text">Cipher text</th>
+        <th class="col-rx">RX</th>
+      </tr>
+    </thead>
+    <tbody id="rtBody">
+      <tr><td colspan="5"><div class="rt-empty">No traffic yet. Encode something on Bot-A.</div></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ── cipher-break challenge ── -->
+<div class="challenge">
+  <h3>🔓 Cipher-break challenges</h3>
+  <div class="ch-grid">
+    <div class="ch-list" id="chList"></div>
+    <div class="ch-stage">
+      <div class="ch-meta" id="chMeta">Pick a challenge to start.</div>
+      <div class="out-label">Encrypted message</div>
+      <div class="ch-encoded mono" id="chEncoded">—</div>
+      <div class="out-label">Your guess (plain text)</div>
+      <input class="ch-input mono" id="chGuess" type="text" placeholder="type your decoded guess…" autocomplete="off" />
+      <div class="ch-actions">
+        <button class="ch-btn try" id="chTryBtn">Check</button>
+        <button class="ch-btn give" id="chGiveBtn" disabled>Give up · reveal</button>
+        <button class="ch-btn next" id="chNextBtn">Next →</button>
+      </div>
+      <div class="ch-feedback hint" id="chFeedback">Hint: each challenge tells you which cipher was used. Some need a key — try short common words.</div>
+
+      <div class="freq-wrap">
+        <div class="freq-title">
+          <span>Letter frequency</span>
+          <span class="legend">cyan · English &nbsp;·&nbsp; <b>amber</b> · ciphertext</span>
+        </div>
+        <div class="freq-bars" id="freqBars"></div>
+      </div>
+
+      <div class="score-panel">
+        <span><span class="k">SOLVED</span><span class="v" id="scSolved">0</span><span class="k">/ <span id="scTotal">5</span></span></span>
+        <span><span class="k">BEST TIME</span><span class="v amber" id="scBest">—</span></span>
+        <span><span class="k">LAST</span><span class="v" id="scLast">—</span></span>
+        <button class="reset" id="scReset">Reset scores</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<footer class="wd-footer">
+  <span>powered by <a href="https://workshop-diy.org" target="_blank" rel="noopener">workshop-diy.org</a></span>
+  <span class="sep">·</span>
+  <span>Maqueen Lab · Cipher Lab</span>
+</footer>
+
+<script>
+/* ============================================================
+ * CIPHER LAB
+ * - Bot-A (sender): managed by ble-shim.js + ble.js (single-device shim).
+ * - Bot-B (receiver): independent BluetoothDevice handle owned by this
+ *   page (browsers allow multiple BluetoothDevice instances per origin).
+ * - When fewer than two bots are paired, we run fully simulated: cipher
+ *   text is "sent" into the round-trip log and Bot-B's decode panel is
+ *   updated locally. Same UI, no transport needed.
+ * - Cipher-break challenges run entirely client-side; scores persist in
+ *   localStorage["cipher-lab.scores"].
+ * ============================================================ */
+(function () {
+  'use strict';
+
+  // ── DOM refs ──────────────────────────────────────────────
+  const botACard       = document.getElementById('botACard');
+  const botAStatus     = document.getElementById('botAStatus');
+  const botAName       = document.getElementById('botAName');
+  const connectBtnEl   = document.getElementById('connectBtn');
+
+  const botBCard       = document.getElementById('botBCard');
+  const botBStatus     = document.getElementById('botBStatus');
+  const botBName       = document.getElementById('botBName');
+  const botBBtn        = document.getElementById('botBConnectBtn');
+
+  const demoBanner     = document.getElementById('demoBanner');
+  const duoLink        = document.getElementById('duoLink');
+
+  const plainInput     = document.getElementById('plainInput');
+  const cipherPreview  = document.getElementById('cipherPreview');
+  const hexPreview     = document.getElementById('hexPreview');
+  const sendBtn        = document.getElementById('sendBtn');
+  const clearLogBtn    = document.getElementById('clearLogBtn');
+
+  const rxCipher       = document.getElementById('rxCipher');
+  const rxPlain        = document.getElementById('rxPlain');
+  const rxHex          = document.getElementById('rxHex');
+
+  const rtBody         = document.getElementById('rtBody');
+
+  const cipherRadios   = document.getElementById('cipherRadios');
+  const caesarShift    = document.getElementById('caesarShift');
+  const caesarShiftVal = document.getElementById('caesarShiftVal');
+  const xorKeyEl       = document.getElementById('xorKey');
+  const vigKeyEl       = document.getElementById('vigKey');
+
+  // Challenge refs
+  const chList         = document.getElementById('chList');
+  const chMeta         = document.getElementById('chMeta');
+  const chEncoded      = document.getElementById('chEncoded');
+  const chGuess        = document.getElementById('chGuess');
+  const chTryBtn       = document.getElementById('chTryBtn');
+  const chGiveBtn      = document.getElementById('chGiveBtn');
+  const chNextBtn      = document.getElementById('chNextBtn');
+  const chFeedback     = document.getElementById('chFeedback');
+  const freqBars       = document.getElementById('freqBars');
+  const scSolved       = document.getElementById('scSolved');
+  const scTotal        = document.getElementById('scTotal');
+  const scBest         = document.getElementById('scBest');
+  const scLast         = document.getElementById('scLast');
+  const scReset        = document.getElementById('scReset');
+
+  // ── state ────────────────────────────────────────────────
+  let activeCipher = 'caesar';
+  let traffic = [];                  // round-trip rows
+
+  // Independent Bot-B BLE state — must NOT collide with shim globals.
+  const botB = {
+    device: null,
+    server: null,
+    writeChar: null,
+    notifyChar: null,
+    connected: false,
+    rxBuf: '',
+  };
+
+  // ── logging ──────────────────────────────────────────────
+  function log(line, kind) {
+    if (window.LabLogger && typeof window.LabLogger.addLogLine === 'function') {
+      window.LabLogger.addLogLine(line, kind || 'info');
+    } else {
+      console.log('[cipher]', line);
+    }
+  }
+
+  // ── ciphers ──────────────────────────────────────────────
+  // All ciphers preserve non-letters (spaces, punctuation, digits).
+  // Hex preview is computed from UTF-8 bytes of the cipher string.
+
+  function caesarShiftChar(ch, shift) {
+    const code = ch.charCodeAt(0);
+    if (code >= 65 && code <= 90)   return String.fromCharCode(((code - 65 + shift + 26) % 26) + 65);
+    if (code >= 97 && code <= 122)  return String.fromCharCode(((code - 97 + shift + 26) % 26) + 97);
+    return ch;
+  }
+  function caesar(text, shift)  { return text.split('').map(c => caesarShiftChar(c, shift)).join(''); }
+  function rot13(text)          { return caesar(text, 13); }
+  function atbash(text) {
+    return text.split('').map(c => {
+      const code = c.charCodeAt(0);
+      if (code >= 65 && code <= 90)  return String.fromCharCode(90 - (code - 65));
+      if (code >= 97 && code <= 122) return String.fromCharCode(122 - (code - 97));
+      return c;
+    }).join('');
+  }
+  function vigenere(text, key, decrypt) {
+    const k = (key || '').toLowerCase().replace(/[^a-z]/g, '');
+    if (!k) return text;
+    let ki = 0, out = '';
+    for (const c of text) {
+      const code = c.charCodeAt(0);
+      const isUp = code >= 65 && code <= 90;
+      const isLo = code >= 97 && code <= 122;
+      if (isUp || isLo) {
+        const base = isUp ? 65 : 97;
+        const shift = k.charCodeAt(ki % k.length) - 97;
+        const raw   = code - base;
+        const adj   = decrypt ? (raw - shift + 26) % 26 : (raw + shift) % 26;
+        out += String.fromCharCode(base + adj);
+        ki++;
+      } else { out += c; }
+    }
+    return out;
+  }
+  function xorCipher(text, key) {
+    const k = key || '';
+    if (!k) return text;
+    let out = '';
+    for (let i = 0; i < text.length; i++) {
+      out += String.fromCharCode(text.charCodeAt(i) ^ k.charCodeAt(i % k.length));
+    }
+    return out;
+  }
+
+  // Encode/decode dispatcher. XOR is symmetric. ROT13 is symmetric. Atbash
+  // is symmetric. Caesar/Vigenère need the inverse direction on decrypt.
+  function encrypt(text, cipher, params) {
+    switch (cipher) {
+      case 'caesar':   return caesar(text, params.shift);
+      case 'rot13':    return rot13(text);
+      case 'atbash':   return atbash(text);
+      case 'vigenere': return vigenere(text, params.key, false);
+      case 'xor':      return xorCipher(text, params.key);
+    }
+    return text;
+  }
+  function decrypt(text, cipher, params) {
+    switch (cipher) {
+      case 'caesar':   return caesar(text, -params.shift);
+      case 'rot13':    return rot13(text);
+      case 'atbash':   return atbash(text);
+      case 'vigenere': return vigenere(text, params.key, true);
+      case 'xor':      return xorCipher(text, params.key);
+    }
+    return text;
+  }
+
+  function currentParams() {
+    return {
+      shift: parseInt(caesarShift.value, 10) || 0,
+      key:   activeCipher === 'xor' ? xorKeyEl.value : vigKeyEl.value,
+    };
+  }
+  function paramsFor(cipher) {
+    return {
+      shift: parseInt(caesarShift.value, 10) || 0,
+      key:   cipher === 'xor' ? xorKeyEl.value : vigKeyEl.value,
+    };
+  }
+
+  function toHex(s) {
+    if (!s) return '';
+    const enc = new TextEncoder();
+    const bytes = enc.encode(s);
+    const out = [];
+    for (let i = 0; i < bytes.length; i++) {
+      out.push(bytes[i].toString(16).padStart(2, '0'));
+    }
+    return out.join(' ');
+  }
+
+  // ── workbench live update ───────────────────────────────
+  function refreshWorkbench() {
+    const plain = plainInput.value;
+    const params = currentParams();
+    const enc = encrypt(plain, activeCipher, params);
+    cipherPreview.textContent = enc || '—';
+    hexPreview.textContent    = toHex(enc) || '—';
+  }
+
+  plainInput.addEventListener('input', refreshWorkbench);
+  caesarShift.addEventListener('input', () => {
+    caesarShiftVal.textContent = caesarShift.value;
+    refreshWorkbench();
+  });
+  xorKeyEl.addEventListener('input', refreshWorkbench);
+  vigKeyEl.addEventListener('input', refreshWorkbench);
+
+  // Cipher selector
+  cipherRadios.querySelectorAll('.cipher-radio').forEach(btn => {
+    btn.addEventListener('click', () => {
+      cipherRadios.querySelectorAll('.cipher-radio').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      activeCipher = btn.getAttribute('data-cipher');
+      // Show/hide param blocks
+      document.getElementById('param-caesar').classList.toggle('hidden', activeCipher !== 'caesar');
+      document.getElementById('param-xor').classList.toggle('hidden',    activeCipher !== 'xor');
+      document.getElementById('param-vigenere').classList.toggle('hidden', activeCipher !== 'vigenere');
+      log('cipher → ' + activeCipher);
+      refreshWorkbench();
+    });
+  });
+
+  // ── send button: encode → ship → decode on Bot-B side ───
+  sendBtn.addEventListener('click', async () => {
+    const plain = plainInput.value;
+    if (!plain) return;
+    const cipher = activeCipher;
+    const params = currentParams();
+    const enc = encrypt(plain, cipher, params);
+    const txTime = new Date();
+
+    // Try to send on the wire if Bot-A is connected. We send the cipher
+    // text framed by a sentinel so a real receiver firmware could parse it.
+    // (For Maqueen firmware that just echoes UART, the bytes still travel.)
+    const wirePayload = '#CIPH:' + enc;
+    const txOk = sendToBotA(wirePayload);
+    if (txOk) log('Bot-A → ' + wirePayload, 'tx');
+    else      log('Bot-A (sim) → ' + wirePayload, 'info');
+
+    // Bot-B side: in real two-bot setup, Bot-B's firmware would relay over
+    // micro:bit radio. Since firmware isn't guaranteed to do that, we
+    // simulate the receive locally here so the UI is meaningful even when
+    // both bots are paired but neither relays radio. If you have actual
+    // radio relay firmware, the on-wire RX listener below will overwrite
+    // these fields with the real cipher text.
+    const dec = decrypt(enc, cipher, params);
+    const rxTime = new Date();
+
+    rxCipher.textContent = enc;
+    rxPlain.textContent  = dec;
+    rxHex.textContent    = toHex(enc);
+
+    addTraffic({
+      tx: txTime, rx: rxTime, cipher: cipher.toUpperCase(),
+      plain: plain, cipherText: enc,
+    });
+
+    // Best-effort: also push the cipher text to Bot-B's UART if connected,
+    // so Bot-B's screen / firmware can react to it in the room.
+    if (botB.connected) {
+      sendToBotB(wirePayload);
+    }
+  });
+
+  clearLogBtn.addEventListener('click', () => {
+    traffic = [];
+    renderTraffic();
+  });
+
+  function addTraffic(row) {
+    traffic.unshift(row);
+    if (traffic.length > 50) traffic.length = 50;
+    renderTraffic();
+  }
+  function fmtTime(d) {
+    const pad = n => String(n).padStart(2, '0');
+    return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+  function renderTraffic() {
+    if (!traffic.length) {
+      rtBody.innerHTML = '<tr><td colspan="5"><div class="rt-empty">No traffic yet. Encode something on Bot-A.</div></td></tr>';
+      return;
+    }
+    const rows = traffic.map(r => (
+      '<tr>' +
+        '<td class="col-time mono">'  + fmtTime(r.tx) + '</td>' +
+        '<td class="col-cipher mono">'+ r.cipher      + '</td>' +
+        '<td class="col-plain mono">' + escapeHtml(r.plain)      + '</td>' +
+        '<td class="col-cipher-text mono">' + escapeHtml(r.cipherText) + '</td>' +
+        '<td class="col-rx mono">'    + fmtTime(r.rx) + '</td>' +
+      '</tr>'
+    )).join('');
+    rtBody.innerHTML = rows;
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ── Bot-A send via shim ─────────────────────────────────
+  function sendToBotA(line) {
+    if (typeof isConnected !== 'undefined' && isConnected && typeof sendLine === 'function') {
+      try { sendLine(line); return true; } catch (e) { return false; }
+    }
+    return false;
+  }
+
+  // ── Bot-A status hooks ──────────────────────────────────
+  if (window.RobiBle) {
+    window.RobiBle.onStatus = function (state, name) {
+      botACard.classList.toggle('connected', !!state);
+      if (state) {
+        botAStatus.innerHTML = '<span class="dot"></span>CONNECTED';
+        botAName.textContent = name || '';
+        connectBtnEl.textContent = '⏏ Disconnect Bot-A';
+        connectBtnEl.classList.add('disconnect');
+      } else {
+        botAStatus.innerHTML = '<span class="dot"></span>NOT CONNECTED';
+        botAName.textContent = '';
+        connectBtnEl.textContent = '▶ Connect Bot-A';
+        connectBtnEl.classList.remove('disconnect');
+      }
+      refreshDemoBanner();
+      updateLink();
+    };
+    window.RobiBle.onLog = function (line, level) { log('Bot-A · ' + line, level); };
+    window.RobiBle.onRxLine = function (line) {
+      log('Bot-A ← ' + line, 'rx');
+    };
+  }
+
+  // ── Bot-B send (independent device) ─────────────────────
+  async function sendToBotB(line) {
+    if (!botB.connected || !botB.writeChar) return false;
+    try {
+      const data = new TextEncoder().encode(line + '\n');
+      await botB.writeChar.writeValue(data);
+      log('Bot-B → ' + line, 'tx');
+      return true;
+    } catch (err) {
+      log('Bot-B TX error: ' + err, 'error');
+      return false;
+    }
+  }
+
+  // ── Bot-B connect / disconnect ──────────────────────────
+  botBBtn.addEventListener('click', async () => {
+    if (botB.connected) {
+      try {
+        if (botB.notifyChar) { try { await botB.notifyChar.stopNotifications(); } catch {} }
+        if (botB.device && botB.device.gatt && botB.device.gatt.connected) {
+          botB.device.gatt.disconnect();
+        }
+      } catch (e) { /* swallow */ }
+      setBotBConnected(false);
+      return;
+    }
+    if (!navigator.bluetooth) {
+      log('Web Bluetooth not available in this browser.', 'error');
+      return;
+    }
+    try {
+      botBBtn.disabled = true;
+      log('Bot-B · requesting device…');
+      botB.device = await navigator.bluetooth.requestDevice({
+        filters: [
+          { namePrefix: 'BBC micro:bit' },
+          { namePrefix: 'BBC Micro:Bit' },
+          { namePrefix: 'uBit' },
+          { namePrefix: 'Ubit' },
+          { namePrefix: 'micro:bit' },
+          { namePrefix: 'Micro:Bit' },
+          { services: [UART_SERVICE_UUID] },
+        ],
+        optionalServices: [UART_SERVICE_UUID],
+      });
+      botB.device.addEventListener('gattserverdisconnected', () => {
+        log('Bot-B disconnected unexpectedly', 'error');
+        setBotBConnected(false);
+      });
+      log('Bot-B · connecting…');
+      botB.server = await botB.device.gatt.connect();
+      const svc   = await botB.server.getPrimaryService(UART_SERVICE_UUID);
+      const chars = await svc.getCharacteristics();
+      let writeC = null, notifyC = null;
+      for (const ch of chars) {
+        const id = ch.uuid.toLowerCase();
+        if (id.includes('6e400002')) writeC = ch;
+        else if (id.includes('6e400003')) notifyC = ch;
+      }
+      if (!writeC) {
+        for (const ch of chars) {
+          if (!writeC && (ch.properties.write || ch.properties.writeWithoutResponse)) writeC = ch;
+          if (!notifyC && (ch.properties.notify || ch.properties.indicate)) notifyC = ch;
+        }
+      }
+      if (!writeC) throw new Error('No UART write characteristic');
+      botB.writeChar  = writeC;
+      botB.notifyChar = notifyC;
+      if (notifyC) {
+        await notifyC.startNotifications();
+        notifyC.addEventListener('characteristicvaluechanged', (ev) => {
+          const dv = ev.target.value;
+          let chunk = '';
+          for (let i = 0; i < dv.byteLength; i++) chunk += String.fromCharCode(dv.getUint8(i));
+          botB.rxBuf += chunk;
+          let nl;
+          while ((nl = botB.rxBuf.indexOf('\n')) !== -1) {
+            const line = botB.rxBuf.slice(0, nl).replace(/\r$/, '');
+            botB.rxBuf = botB.rxBuf.slice(nl + 1);
+            if (line) handleBotBRx(line);
+          }
+        });
+      }
+      setBotBConnected(true, botB.device.name);
+      log('Bot-B · connected.', 'success');
+    } catch (err) {
+      log('Bot-B connect failed: ' + err, 'error');
+      setBotBConnected(false);
+    } finally {
+      botBBtn.disabled = false;
+    }
+  });
+
+  // Real radio receive from Bot-B firmware: if we get a "#CIPH:..." line,
+  // overwrite the receiver panel with what actually arrived over the air.
+  function handleBotBRx(line) {
+    log('Bot-B ← ' + line, 'rx');
+    const m = /^#CIPH:(.*)$/.exec(line);
+    if (m) {
+      const enc = m[1];
+      const params = currentParams();
+      const dec = decrypt(enc, activeCipher, params);
+      rxCipher.textContent = enc;
+      rxPlain.textContent  = dec;
+      rxHex.textContent    = toHex(enc);
+      addTraffic({
+        tx: new Date(), rx: new Date(),
+        cipher: activeCipher.toUpperCase() + ' (radio)',
+        plain: dec, cipherText: enc,
+      });
+    }
+  }
+
+  function setBotBConnected(state, name) {
+    botB.connected = !!state;
+    botBCard.classList.toggle('connected', !!state);
+    if (state) {
+      botBStatus.innerHTML = '<span class="dot"></span>CONNECTED';
+      botBName.textContent = name || '';
+      botBBtn.textContent  = '⏏ Disconnect Bot-B';
+      botBBtn.classList.add('disconnect');
+    } else {
+      botBStatus.innerHTML = '<span class="dot"></span>NOT CONNECTED';
+      botBName.textContent = '';
+      botBBtn.textContent  = '▶ Connect Bot-B';
+      botBBtn.classList.remove('disconnect');
+      botB.writeChar = null;
+      botB.notifyChar = null;
+      botB.rxBuf = '';
+    }
+    refreshDemoBanner();
+    updateLink();
+  }
+
+  function isBotAConnected() { return typeof isConnected !== 'undefined' && isConnected; }
+  function refreshDemoBanner() {
+    const both = isBotAConnected() && botB.connected;
+    demoBanner.classList.toggle('hidden', both);
+  }
+  function updateLink() {
+    duoLink.classList.toggle('active', isBotAConnected() && botB.connected);
+  }
+  setInterval(refreshDemoBanner, 800);
+
+  // ============================================================
+  // CIPHER-BREAK CHALLENGES
+  // ============================================================
+  // 5 challenges of increasing difficulty. Each ships with cipher + key,
+  // we encrypt at load time so the source HTML doesn't leak the answer.
+  // ============================================================
+  const CHALLENGES = [
+    {
+      id: 'c1', diff: '★ easy',
+      cipher: 'caesar', params: { shift: 3 },
+      plain: 'hello world',
+      hint: 'Caesar shift unknown. Try 1-25, look for real words.',
+    },
+    {
+      id: 'c2', diff: '★ easy',
+      cipher: 'rot13', params: {},
+      plain: 'meet me at noon',
+      hint: 'A famous symmetric Caesar variant.',
+    },
+    {
+      id: 'c3', diff: '★★ medium',
+      cipher: 'atbash', params: {},
+      plain: 'the quick brown fox',
+      hint: 'Letters mirror around the alphabet midpoint.',
+    },
+    {
+      id: 'c4', diff: '★★★ tricky',
+      cipher: 'caesar', params: { shift: 17 },
+      plain: 'frequency analysis works',
+      hint: 'Compare letter bars to English. The peak should be E.',
+    },
+    {
+      id: 'c5', diff: '★★★★ hard',
+      cipher: 'vigenere', params: { key: 'cat' },
+      plain: 'attack at dawn from the east',
+      hint: 'Vigenère with a short word key (3-4 letters, common animal).',
+    },
+  ];
+
+  const SCORE_KEY = 'cipher-lab.scores';
+
+  function loadScores() {
+    try {
+      const raw = localStorage.getItem(SCORE_KEY);
+      if (!raw) return defaultScores();
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return defaultScores();
+      return Object.assign(defaultScores(), parsed);
+    } catch (e) { return defaultScores(); }
+  }
+  function defaultScores() {
+    return { solved: {}, bestTimeMs: null, lastTimeMs: null, totalSolved: 0 };
+  }
+  function saveScores(s) {
+    try { localStorage.setItem(SCORE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  let scores = loadScores();
+
+  // Compute encrypted text for each challenge once.
+  CHALLENGES.forEach(c => {
+    c.encoded = encrypt(c.plain, c.cipher, c.params);
+  });
+
+  let currentCh   = null;
+  let chStartTime = 0;
+  let chGiveTimer = null;
+
+  function renderChallengeList() {
+    chList.innerHTML = '';
+    CHALLENGES.forEach((c, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'ch-pill' + (currentCh && currentCh.id === c.id ? ' active' : '') + (scores.solved[c.id] ? ' solved' : '');
+      btn.type = 'button';
+      btn.innerHTML = '<div class="ct">#' + (i + 1) + ' · ' + c.cipher.toUpperCase() + '</div>' +
+                      '<div class="cs">' + c.diff + '</div>';
+      btn.addEventListener('click', () => selectChallenge(c.id));
+      chList.appendChild(btn);
+    });
+    scTotal.textContent = String(CHALLENGES.length);
+  }
+
+  function selectChallenge(id) {
+    const c = CHALLENGES.find(x => x.id === id);
+    if (!c) return;
+    currentCh = c;
+    chStartTime = performance.now();
+    if (chGiveTimer) clearTimeout(chGiveTimer);
+    chGiveBtn.disabled = true;
+    // Allow "give up" after 8 seconds so kids try first.
+    chGiveTimer = setTimeout(() => { chGiveBtn.disabled = false; }, 8000);
+
+    chMeta.innerHTML = '<span>Cipher: <b>' + c.cipher.toUpperCase() + '</b></span>' +
+                       '<span>Difficulty: <b>' + c.diff + '</b></span>' +
+                       (scores.solved[c.id] ? '<span style="color:var(--neon)">✓ already solved</span>' : '');
+    chEncoded.textContent = c.encoded;
+    chGuess.value = '';
+    chFeedback.className = 'ch-feedback hint';
+    chFeedback.textContent = c.hint;
+    renderFreqChart(c.encoded);
+    renderChallengeList();
+  }
+
+  function normalize(s) {
+    return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+  chTryBtn.addEventListener('click', () => {
+    if (!currentCh) return;
+    const guess = normalize(chGuess.value);
+    const target = normalize(currentCh.plain);
+    if (!guess) {
+      chFeedback.className = 'ch-feedback bad';
+      chFeedback.textContent = 'Type a guess first.';
+      return;
+    }
+    if (guess === target) {
+      const dt = performance.now() - chStartTime;
+      chFeedback.className = 'ch-feedback ok';
+      chFeedback.textContent = '✓ correct! ' + (dt / 1000).toFixed(1) + 's';
+      if (!scores.solved[currentCh.id]) {
+        scores.solved[currentCh.id] = { timeMs: dt, ts: Date.now() };
+        scores.totalSolved = Object.keys(scores.solved).length;
+      } else if (scores.solved[currentCh.id].timeMs > dt) {
+        scores.solved[currentCh.id].timeMs = dt;
+      }
+      scores.lastTimeMs = dt;
+      if (scores.bestTimeMs == null || dt < scores.bestTimeMs) scores.bestTimeMs = dt;
+      saveScores(scores);
+      renderScores();
+      renderChallengeList();
+    } else {
+      chFeedback.className = 'ch-feedback bad';
+      chFeedback.textContent = '✗ not quite. Compare letter frequencies, then tweak the key/shift.';
+    }
+  });
+  chGiveBtn.addEventListener('click', () => {
+    if (!currentCh) return;
+    chFeedback.className = 'ch-feedback hint';
+    let extra = '';
+    if (currentCh.cipher === 'caesar')   extra = ' (shift = ' + currentCh.params.shift + ')';
+    if (currentCh.cipher === 'vigenere') extra = ' (key = "' + currentCh.params.key + '")';
+    chFeedback.textContent = 'Answer: "' + currentCh.plain + '"' + extra + ' — try the next one without giving up!';
+    chGuess.value = currentCh.plain;
+  });
+  chNextBtn.addEventListener('click', () => {
+    if (!currentCh) { selectChallenge(CHALLENGES[0].id); return; }
+    const idx  = CHALLENGES.findIndex(x => x.id === currentCh.id);
+    const next = CHALLENGES[(idx + 1) % CHALLENGES.length];
+    selectChallenge(next.id);
+  });
+  scReset.addEventListener('click', () => {
+    scores = defaultScores();
+    saveScores(scores);
+    renderScores();
+    renderChallengeList();
+    if (currentCh) selectChallenge(currentCh.id);
+  });
+
+  function fmtMs(ms) {
+    if (ms == null) return '—';
+    return (ms / 1000).toFixed(1) + 's';
+  }
+  function renderScores() {
+    scSolved.textContent = String(scores.totalSolved || 0);
+    scBest.textContent   = fmtMs(scores.bestTimeMs);
+    scLast.textContent   = fmtMs(scores.lastTimeMs);
+  }
+
+  // ── frequency analysis chart ────────────────────────────
+  // English letter frequencies in % (Norvig / Cornell corpus rounded).
+  const ENGLISH_FREQ = {
+    a:8.17, b:1.49, c:2.78, d:4.25, e:12.70, f:2.23, g:2.02, h:6.09,
+    i:6.97, j:0.15, k:0.77, l:4.03, m:2.41,  n:6.75, o:7.51, p:1.93,
+    q:0.10, r:5.99, s:6.33, t:9.06, u:2.76,  v:0.98, w:2.36, x:0.15,
+    y:1.97, z:0.07
+  };
+
+  function renderFreqChart(text) {
+    const counts = {};
+    let total = 0;
+    for (const c of String(text || '').toLowerCase()) {
+      if (c >= 'a' && c <= 'z') {
+        counts[c] = (counts[c] || 0) + 1;
+        total++;
+      }
+    }
+    const max = 13; // pin scale to ~English peak (E ≈ 12.7%)
+    const letters = 'abcdefghijklmnopqrstuvwxyz'.split('');
+    freqBars.innerHTML = letters.map(L => {
+      const en = ENGLISH_FREQ[L] || 0;
+      const ct = total ? (counts[L] || 0) / total * 100 : 0;
+      const enH = Math.min(100, en / max * 100);
+      const ctH = Math.min(100, ct / max * 100);
+      return '<div class="freq-col">' +
+               '<div class="bar-en"  style="height:' + enH.toFixed(1) + '%"></div>' +
+               '<div class="bar-ct" style="height:' + ctH.toFixed(1) + '%"></div>' +
+               '<div class="lbl">' + L + '</div>' +
+             '</div>';
+    }).join('');
+  }
+
+  // ── boot ────────────────────────────────────────────────
+  function init() {
+    refreshWorkbench();
+    renderTraffic();
+    renderChallengeList();
+    renderScores();
+    selectChallenge(CHALLENGES[0].id);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.LabLogger && typeof window.LabLogger.mount === 'function') {
+      window.LabLogger.mount(document.getElementById('labLogger'), { surface: 'Cipher Lab' });
+    }
+    init();
+  });
+  // If DOM already parsed (script at bottom of body), init immediately too.
+  if (document.readyState !== 'loading') init();
+
+})();
+</script>
+
+</body>
+</html>

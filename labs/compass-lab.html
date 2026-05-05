@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Compass Lab · Maqueen Lab</title>
+<meta name="description" content="Drive due north. Magnetic treasure hunt. Built-in micro:bit compass + closed-loop heading lock." />
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  :root{
+    --panel:#0f1620; --panel2:#0a1018; --border:#1f2a3a;
+    --text:#e6edf3; --muted:#94a3b8;
+    --cyan:#22d3ee; --amber:#fbbf24; --neon:#a3e635; --red:#ef4444; --white:#ffffff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(1200px 700px at 30% -10%,var(--bg-card,#0e2436) 0%,var(--bg,#06101a) 60%) fixed;color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;min-height:100%}
+  a{color:var(--cyan)}
+
+  /* ── header ── */
+  .wd-header{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;background:var(--bg-card,#0a1722);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;flex-wrap:wrap}
+  .wd-header .brand{display:flex;align-items:center;gap:.5rem;font-weight:700}
+  .wd-header .brand img{width:34px;height:34px}
+  .wd-header .spacer{flex:1}
+  .wd-header select,.wd-header .pill,.wd-header .btn{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.4rem .7rem;font-size:.85rem;cursor:pointer}
+  .wd-header .btn:hover{border-color:var(--cyan)}
+  .conn-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .65rem;border-radius:999px;background:#1a0d0d;border:1px solid var(--red);font-size:.78rem}
+  .conn-pill.on{background:#0d1a10;border-color:var(--neon);color:var(--neon)}
+  .conn-dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .conn-pill.on .conn-dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+  .demo-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.25rem .55rem;border-radius:999px;background:rgba(251,191,36,.12);border:1px solid var(--amber);color:var(--amber);font-size:.72rem;font-weight:700;letter-spacing:.08em}
+  .demo-chip.hidden{display:none}
+
+  /* ── 3-pane layout ── */
+  .lab{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;padding:1rem;max-width:1600px;margin:0 auto}
+  @media (max-width:1100px){.lab{grid-template-columns:1fr}}
+  .pane{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;display:flex;flex-direction:column;gap:.7rem;min-height:520px}
+  .pane h2{margin:0 0 .2rem 0;font-size:1.05rem;color:var(--cyan);letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+  .pane h2 .ico{font-size:1.3rem}
+  .pane .sub{font-size:.78rem;color:var(--muted);margin-top:-.4rem}
+
+  /* ── compass dial ── */
+  .dial-wrap{position:relative;width:100%;display:flex;justify-content:center;align-items:center}
+  svg.dial{display:block;max-width:100%;height:auto;background:radial-gradient(circle at 50% 45%, #0a1722 0%, #050b12 80%);border-radius:50%;border:1px solid var(--border)}
+  .heading-num{font-family:ui-monospace,Menlo,monospace;font-size:3rem;font-weight:900;text-align:center;color:var(--neon);text-shadow:0 0 22px rgba(163,230,53,.45);line-height:1;margin:.4rem 0}
+  .heading-card{font-family:ui-monospace,monospace;text-align:center;color:var(--amber);font-size:.95rem;letter-spacing:.2em;font-weight:700}
+
+  /* ── strength bar ── */
+  .strength-row{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--muted)}
+  .meter{flex:1;height:14px;background:#000a14;border:1px solid var(--border);border-radius:7px;overflow:hidden;position:relative}
+  .meter > span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--neon),var(--amber),var(--red));transition:width .2s;width:0%}
+  .meter .val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:.72rem;color:#fff;text-shadow:0 0 4px #000;font-weight:700}
+
+  /* ── buttons ── */
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .btn-big{display:block;width:100%;padding:.7rem;background:var(--cyan);color:#001923;border:none;border-radius:10px;font-weight:800;font-size:.95rem;cursor:pointer;letter-spacing:.04em}
+  .btn-big:hover{filter:brightness(1.1)}
+  .btn-big.warn{background:var(--amber);color:#1a1100}
+  .btn-big.danger{background:var(--red);color:#fff}
+  .btn-big.neon{background:var(--neon);color:#0a1a04}
+  .btn-big[disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+  .btn-pill{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.45rem .7rem;font-size:.8rem;cursor:pointer}
+  .btn-pill.on{background:var(--neon);color:#0a1a04;border-color:var(--neon);font-weight:700}
+
+  /* ── rows / sliders ── */
+  .row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.2rem 0}
+  .row label{font-size:.82rem;color:var(--muted);min-width:90px}
+  .row input[type=range]{flex:1;accent-color:var(--cyan)}
+  .row .val{font-family:ui-monospace,monospace;color:var(--amber);min-width:50px;text-align:right;font-size:.85rem}
+
+  /* ── stats grid ── */
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.4rem}
+  .stat{background:#000a14;border:1px solid var(--border);border-radius:10px;padding:.45rem .55rem;text-align:center}
+  .stat .k{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .stat .v{font-family:ui-monospace,monospace;font-size:1.1rem;color:var(--cyan);font-weight:700}
+
+  /* ── error bar (drive-due-north) ── */
+  .err-bar-wrap{position:relative;height:24px;border:1px solid var(--border);border-radius:6px;background:#000a14;overflow:hidden}
+  .err-bar-wrap .center-line{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--neon);opacity:.5}
+  .err-bar-wrap .err-fill{position:absolute;top:0;bottom:0;left:50%;width:0;background:linear-gradient(90deg,transparent,var(--amber));transition:width .15s,left .15s}
+  .err-bar-wrap.locked .err-fill{background:linear-gradient(90deg,transparent,var(--neon))}
+  .err-bar-wrap.bad .err-fill{background:linear-gradient(90deg,transparent,var(--red))}
+  .err-bar-wrap .err-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-size:.78rem;color:#fff;text-shadow:0 0 3px #000}
+
+  /* ── treasure hunt ── */
+  .hunt-num{font-family:ui-monospace,monospace;font-size:4rem;font-weight:900;text-align:center;color:var(--cyan);text-shadow:0 0 22px rgba(34,211,238,.45);line-height:1}
+  .hunt-num.warm{color:var(--amber);text-shadow:0 0 22px rgba(251,191,36,.55)}
+  .hunt-num.hot{color:var(--red);text-shadow:0 0 22px rgba(239,68,68,.65)}
+  .hunt-status{text-align:center;font-size:1rem;color:var(--muted);letter-spacing:.06em}
+  .hunt-status.warm{color:var(--amber)}
+  .hunt-status.hot{color:var(--red);font-weight:700}
+  .best-list{font-family:ui-monospace,monospace;font-size:.78rem;color:var(--neon);background:#000a14;border:1px solid var(--border);border-radius:8px;padding:.5rem .6rem;max-height:120px;overflow-y:auto}
+  .best-list .empty{color:var(--muted)}
+
+  /* ── calibration overlay ── */
+  .calib-toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);border:2px solid var(--amber);border-radius:14px;padding:1.4rem 2rem;text-align:center;z-index:200;box-shadow:0 12px 40px rgba(0,0,0,.6);display:none}
+  .calib-toast.show{display:block}
+  .calib-toast .fig8{font-size:3rem;animation:fig8spin 1.6s linear infinite}
+  @keyframes fig8spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+  .calib-toast .msg{font-size:1rem;color:var(--amber);font-weight:700;margin-top:.3rem}
+  .calib-toast .hint{font-size:.78rem;color:var(--muted);margin-top:.4rem}
+  .calib-toast button{margin-top:.7rem;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:.4rem .8rem;cursor:pointer}
+
+  /* ── locked indicator ── */
+  .lock-state{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;color:var(--muted)}
+  .lock-state .led{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+  .lock-state.engaged .led{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+  .lock-state.engaged{color:var(--neon);font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <div class="brand">
+    <img src="../assets/logo.svg" alt="" onerror="this.style.display='none'"/>
+    <span>🧭 Compass Lab</span>
+  </div>
+  <span class="demo-chip" id="demoChip">DEMO MODE</span>
+  <div class="spacer"></div>
+  <select id="themeSelect" aria-label="Theme">
+    <option value="carbon">▣ Carbon</option>
+    <option value="forest">▣ Forest</option>
+    <option value="steel">▣ Steel</option>
+    <option value="paper">☼ Paper</option>
+    <option value="pearl">☼ Pearl</option>
+  </select>
+  <a class="btn" href="../index.html">🤖 Robot App</a>
+  <a class="btn" href="index.html">🧪 Labs</a>
+  <button class="btn" id="connectBtn">🔌 Connect</button>
+  <span class="conn-pill" id="connPill"><span class="conn-dot"></span><span id="connTxt">Disconnected</span></span>
+</header>
+
+<main class="lab">
+
+  <!-- ═══════════════ LEFT — LIVE COMPASS ═══════════════ -->
+  <section class="pane" id="paneCompass">
+    <h2><span class="ico">🧭</span> Live Compass</h2>
+    <div class="sub">Built-in micro:bit magnetometer · heading + magnetic strength</div>
+
+    <div class="dial-wrap">
+      <svg class="dial" viewBox="-150 -150 300 300" width="300" height="300" aria-label="Compass dial">
+        <defs>
+          <linearGradient id="needleGrad" x1="0" y1="-120" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%"   stop-color="#ef4444"/>
+            <stop offset="50%"  stop-color="#ef4444"/>
+            <stop offset="50%"  stop-color="#e6edf3"/>
+            <stop offset="100%" stop-color="#94a3b8"/>
+          </linearGradient>
+        </defs>
+        <!-- rotating dial group: rotate so North stays up relative to robot -->
+        <g id="dialRing">
+          <!-- outer ring -->
+          <circle r="135" fill="none" stroke="#1f2a3a" stroke-width="2"/>
+          <circle r="120" fill="none" stroke="#1f2a3a" stroke-width="1"/>
+          <!-- 36 ticks every 10° -->
+          <g id="ticks"></g>
+          <!-- N E S W markers -->
+          <text x="0"   y="-105" text-anchor="middle" fill="#ef4444" font-size="22" font-weight="900" font-family="ui-monospace,monospace">N</text>
+          <text x="105" y="7"    text-anchor="middle" fill="#94a3b8" font-size="18" font-weight="700" font-family="ui-monospace,monospace">E</text>
+          <text x="0"   y="118"  text-anchor="middle" fill="#94a3b8" font-size="18" font-weight="700" font-family="ui-monospace,monospace">S</text>
+          <text x="-105" y="7"   text-anchor="middle" fill="#94a3b8" font-size="18" font-weight="700" font-family="ui-monospace,monospace">W</text>
+        </g>
+        <!-- needle (always points up = current heading direction relative to N) -->
+        <g id="needle">
+          <polygon points="0,-110 -10,0 0,12 10,0" fill="url(#needleGrad)" stroke="#0a1018" stroke-width="1"/>
+          <circle r="6" fill="#e6edf3" stroke="#0a1018" stroke-width="1"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="heading-num" id="headingNum">---°</div>
+    <div class="heading-card" id="headingCard">--</div>
+
+    <div class="strength-row">
+      <span>Magnetic strength</span>
+      <div class="meter"><span id="magBar"></span><span class="val" id="magVal">-- µT</span></div>
+    </div>
+
+    <div class="row">
+      <button class="btn-big warn" id="calibBtn">🔁 Calibrate compass</button>
+    </div>
+    <div class="sub">Tip: rotate the bot in a figure-8 motion when calibrating.</div>
+  </section>
+
+  <!-- ═══════════════ CENTER — DRIVE DUE NORTH ═══════════════ -->
+  <section class="pane" id="paneDrive">
+    <h2><span class="ico">🎯</span> Drive-Due-North</h2>
+    <div class="sub">Pick a target heading. Engage. The bot auto-corrects to stay locked.</div>
+
+    <div class="dial-wrap">
+      <svg class="dial" viewBox="-150 -150 300 300" width="260" height="260" aria-label="Target heading dial" id="targetDial">
+        <circle r="135" fill="none" stroke="#1f2a3a" stroke-width="2"/>
+        <text x="0"    y="-105" text-anchor="middle" fill="#ef4444" font-size="20" font-weight="900" font-family="ui-monospace,monospace">N</text>
+        <text x="105"  y="7"    text-anchor="middle" fill="#94a3b8" font-size="16" font-family="ui-monospace,monospace">E</text>
+        <text x="0"    y="118"  text-anchor="middle" fill="#94a3b8" font-size="16" font-family="ui-monospace,monospace">S</text>
+        <text x="-105" y="7"    text-anchor="middle" fill="#94a3b8" font-size="16" font-family="ui-monospace,monospace">W</text>
+        <!-- current bot heading (faint) -->
+        <g id="targetBotNeedle" opacity=".5">
+          <line x1="0" y1="0" x2="0" y2="-95" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4 4"/>
+        </g>
+        <!-- target needle (draggable) -->
+        <g id="targetNeedle" style="cursor:grab">
+          <polygon points="0,-115 -8,0 0,8 8,0" fill="#fbbf24" stroke="#1a1100" stroke-width="1"/>
+          <circle r="5" fill="#fbbf24"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="row">
+      <label>Target heading</label>
+      <input type="range" id="targetSlider" min="0" max="359" value="0" />
+      <span class="val" id="targetVal">000°</span>
+    </div>
+
+    <div class="row">
+      <label>Tolerance</label>
+      <button class="btn-pill" data-tol="5">±5°</button>
+      <button class="btn-pill on" data-tol="10">±10°</button>
+      <button class="btn-pill" data-tol="20">±20°</button>
+    </div>
+
+    <div class="row">
+      <label>Speed</label>
+      <input type="range" id="speedSlider" min="40" max="200" value="120" />
+      <span class="val" id="speedVal">120</span>
+    </div>
+
+    <div class="err-bar-wrap" id="errBarWrap">
+      <div class="center-line"></div>
+      <div class="err-fill" id="errFill"></div>
+      <div class="err-txt" id="errTxt">err: --°</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-big neon" id="engageBtn">▶ Engage lock</button>
+      <button class="btn-big danger" id="disengageBtn" disabled>⏹ Stop</button>
+    </div>
+    <div class="lock-state" id="lockState"><span class="led"></span><span id="lockTxt">idle</span></div>
+  </section>
+
+  <!-- ═══════════════ RIGHT — TREASURE HUNT ═══════════════ -->
+  <section class="pane" id="paneHunt">
+    <h2><span class="ico">💎</span> Magnetic Treasure Hunt</h2>
+    <div class="sub">Higher µT = closer to metal. Hot/cold game. Best score saved.</div>
+
+    <div class="hunt-num" id="huntNum">--</div>
+    <div class="hunt-status" id="huntStatus">Press Find Metal to start</div>
+
+    <div class="strength-row">
+      <span>Live µT</span>
+      <div class="meter"><span id="huntBar"></span><span class="val" id="huntBarVal">-- µT</span></div>
+    </div>
+
+    <div class="row">
+      <label>Round time</label>
+      <input type="range" id="roundSlider" min="15" max="120" step="15" value="60" />
+      <span class="val" id="roundVal">60s</span>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-big" id="huntBtn">🔍 Find Metal</button>
+      <button class="btn-big warn" id="treasureBtn" disabled>💎 Got it!</button>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat"><div class="k">Time</div><div class="v" id="huntTime">--</div></div>
+      <div class="stat"><div class="k">Found</div><div class="v" id="huntFound">0</div></div>
+      <div class="stat"><div class="k">TPM</div><div class="v" id="huntTpm">0.0</div></div>
+    </div>
+
+    <div>
+      <div style="font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:.3rem 0 .2rem">Best scores</div>
+      <div class="best-list" id="bestList"><span class="empty">No bests yet — go hunt!</span></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- calibration toast -->
+<div class="calib-toast" id="calibToast">
+  <div class="fig8">∞</div>
+  <div class="msg">Rotate the bot in a figure-8</div>
+  <div class="hint">Tilt + rotate on every axis. micro:bit will flash when done.</div>
+  <button id="calibClose">Close</button>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════
+   COMPASS LAB — single-file, ble-shim driven
+   BLE verbs assumed (firmware contract):
+     RX (from bot): "HEAD: <deg>" or "COMPASS: <deg>" → 0..359
+                    "MAG: <µT>"  → microtesla magnitude
+     TX (to bot):   "CALIB"      → start magnetometer calibration
+                    "M:L,R"      → motor command, -255..255 each
+                    "STOP"
+   ════════════════════════════════════════════════════════════ */
+
+/* ─── ticks (10° marks) ─── */
+(function buildTicks(){
+  const g = document.getElementById('ticks');
+  if (!g) return;
+  for (let a = 0; a < 360; a += 10) {
+    const isMajor = (a % 30 === 0);
+    const r1 = isMajor ? 122 : 128;
+    const r2 = 134;
+    const rad = (a - 90) * Math.PI / 180;
+    const x1 = Math.cos(rad) * r1, y1 = Math.sin(rad) * r1;
+    const x2 = Math.cos(rad) * r2, y2 = Math.sin(rad) * r2;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1.toFixed(1));
+    line.setAttribute('y1', y1.toFixed(1));
+    line.setAttribute('x2', x2.toFixed(1));
+    line.setAttribute('y2', y2.toFixed(1));
+    line.setAttribute('stroke', isMajor ? '#94a3b8' : '#3b4a5e');
+    line.setAttribute('stroke-width', isMajor ? '1.6' : '1');
+    g.appendChild(line);
+  }
+})();
+
+/* ─── theme picker ─── */
+(function(){
+  const sel = document.getElementById('themeSelect');
+  const apply = (t) => {
+    const ok = ['carbon','forest','steel','paper','pearl'];
+    if (!ok.includes(t)) t = 'carbon';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('robi.theme', t); } catch(e){}
+    sel.value = t;
+  };
+  let saved = 'carbon';
+  try { saved = localStorage.getItem('robi.theme') || 'carbon'; } catch(e){}
+  apply(saved);
+  sel.addEventListener('change', () => apply(sel.value));
+})();
+
+/* ─── BLE bridge ─── */
+const STATE = {
+  connected: false,
+  heading: null,        // 0..359 (last known, real or demo)
+  magUT: null,          // microtesla
+  demo: true,           // becomes false on first real RX
+};
+
+window.RobiBle = window.RobiBle || {};
+const _priorRx = window.RobiBle.onRxLine;
+window.RobiBle.onStatus = (state, name) => {
+  STATE.connected = !!state;
+  const pill = document.getElementById('connPill');
+  const txt  = document.getElementById('connTxt');
+  pill.classList.toggle('on', !!state);
+  txt.textContent = state ? ('Connected' + (name ? ' · ' + name : '')) : 'Disconnected';
+  if (state) {
+    document.getElementById('demoChip').classList.add('hidden');
+    STATE.demo = false;
+    // poll for compass + mag
+    sendVerb('POLL HEAD');
+    sendVerb('POLL MAG');
+  } else {
+    document.getElementById('demoChip').classList.remove('hidden');
+    STATE.demo = true;
+  }
+};
+window.RobiBle.onRxLine = (line) => {
+  if (_priorRx) try { _priorRx(line); } catch(e){}
+  if (typeof line !== 'string') return;
+  // HEAD: 47   /   COMPASS: 47
+  let m = line.match(/^(?:HEAD|COMPASS)\s*[:=]\s*(-?[\d.]+)/i);
+  if (m) {
+    const h = ((parseFloat(m[1]) % 360) + 360) % 360;
+    STATE.heading = h;
+    STATE.demo = false;
+    document.getElementById('demoChip').classList.add('hidden');
+  }
+  m = line.match(/^MAG\s*[:=]\s*(-?[\d.]+)/i);
+  if (m) {
+    STATE.magUT = parseFloat(m[1]);
+    STATE.demo = false;
+  }
+};
+
+function sendVerb(verb) {
+  if (typeof isConnected !== 'undefined' && isConnected && typeof sendLine === 'function') {
+    try { sendLine(verb); } catch(e){}
+    if (window.LabLogger && LabLogger.log) LabLogger.log('→ ' + verb, 'info');
+  }
+  // demo mode: silently swallow
+}
+
+/* connect button passthrough — ble.js binds it via shim's getElementById */
+document.getElementById('connectBtn').addEventListener('click', () => {
+  if (typeof connect === 'function') {
+    try { connect(); } catch(e){}
+  }
+});
+
+/* ─── DEMO source (random walk for heading, oscillation for mag) ─── */
+let demoHeading = Math.random() * 360;
+let demoT = 0;
+setInterval(() => {
+  demoT += 0.05;
+  if (STATE.demo) {
+    // gentle random walk
+    demoHeading += (Math.random() - 0.5) * 4;
+    demoHeading = ((demoHeading % 360) + 360) % 360;
+    STATE.heading = demoHeading;
+    // mag oscillates 30..120 µT with small noise; spikes if hunting "near treasure"
+    let base = 50 + 30 * Math.sin(demoT * 0.4);
+    if (HUNT.demoTreasureNear) base = 180 + 40 * Math.sin(demoT * 1.2);
+    STATE.magUT = Math.max(0, base + (Math.random() - 0.5) * 8);
+  }
+}, 100);
+
+/* ─── LEFT pane: live compass render ─── */
+const headingNum  = document.getElementById('headingNum');
+const headingCard = document.getElementById('headingCard');
+const dialRing    = document.getElementById('dialRing');
+const needle      = document.getElementById('needle');
+const magBar      = document.getElementById('magBar');
+const magVal      = document.getElementById('magVal');
+
+function cardinal(h){
+  const cards = ['N','NE','E','SE','S','SW','W','NW'];
+  return cards[Math.round(h / 45) % 8];
+}
+function renderCompass(){
+  const h = STATE.heading;
+  if (h == null || isNaN(h)) {
+    headingNum.textContent = '---°';
+    headingCard.textContent = '--';
+  } else {
+    const hi = Math.round(h);
+    headingNum.textContent = String(hi).padStart(3,'0') + '°';
+    headingCard.textContent = cardinal(h);
+    // rotate dial so North stays up: dial spins by -heading,
+    // needle stays fixed pointing up (so it always shows current heading vs N).
+    dialRing.setAttribute('transform', 'rotate(' + (-h).toFixed(1) + ')');
+    needle.setAttribute('transform', 'rotate(0)');
+  }
+  // mag bar — 0..200 µT range
+  const m = STATE.magUT;
+  if (m == null || isNaN(m)) {
+    magBar.style.width = '0%';
+    magVal.textContent = '-- µT';
+  } else {
+    const pct = Math.max(0, Math.min(100, (m / 200) * 100));
+    magBar.style.width = pct + '%';
+    magVal.textContent = m.toFixed(0) + ' µT';
+  }
+}
+setInterval(renderCompass, 80);
+
+/* calibration */
+const calibToast = document.getElementById('calibToast');
+document.getElementById('calibBtn').addEventListener('click', () => {
+  sendVerb('CALIB');
+  calibToast.classList.add('show');
+});
+document.getElementById('calibClose').addEventListener('click', () => {
+  calibToast.classList.remove('show');
+});
+
+/* ════════════════════════════════════════════════════════════
+   CENTER pane: drive-due-north (closed-loop heading lock)
+   ════════════════════════════════════════════════════════════ */
+const targetSlider = document.getElementById('targetSlider');
+const targetVal    = document.getElementById('targetVal');
+const targetNeedle = document.getElementById('targetNeedle');
+const targetBotNeedle = document.getElementById('targetBotNeedle');
+const speedSlider  = document.getElementById('speedSlider');
+const speedVal     = document.getElementById('speedVal');
+const errBarWrap   = document.getElementById('errBarWrap');
+const errFill      = document.getElementById('errFill');
+const errTxt       = document.getElementById('errTxt');
+const engageBtn    = document.getElementById('engageBtn');
+const disengageBtn = document.getElementById('disengageBtn');
+const lockState    = document.getElementById('lockState');
+const lockTxt      = document.getElementById('lockTxt');
+
+const DRIVE = {
+  target: 0,
+  tolerance: 10,
+  engaged: false,
+  speed: 120,
+  loopTimer: null,
+  lastSentL: 0, lastSentR: 0,
+};
+
+function setTarget(deg){
+  deg = ((Math.round(deg) % 360) + 360) % 360;
+  DRIVE.target = deg;
+  targetSlider.value = deg;
+  targetVal.textContent = String(deg).padStart(3,'0') + '°';
+  // rotate needle: target dial — needle points at target heading
+  targetNeedle.setAttribute('transform', 'rotate(' + deg + ')');
+}
+targetSlider.addEventListener('input', () => setTarget(parseInt(targetSlider.value, 10)));
+speedSlider.addEventListener('input', () => {
+  DRIVE.speed = parseInt(speedSlider.value, 10);
+  speedVal.textContent = DRIVE.speed;
+});
+
+/* drag the target needle */
+(function dragTargetNeedle(){
+  const svg = document.getElementById('targetDial');
+  let dragging = false;
+  function ptToDeg(evt){
+    const r = svg.getBoundingClientRect();
+    const cx = r.left + r.width/2, cy = r.top + r.height/2;
+    let x, y;
+    if (evt.touches && evt.touches[0]) { x = evt.touches[0].clientX; y = evt.touches[0].clientY; }
+    else { x = evt.clientX; y = evt.clientY; }
+    const dx = x - cx, dy = y - cy;
+    let deg = Math.atan2(dy, dx) * 180 / Math.PI + 90; // 0 = up
+    if (deg < 0) deg += 360;
+    return deg;
+  }
+  function start(e){ dragging = true; targetNeedle.style.cursor = 'grabbing'; e.preventDefault(); }
+  function move(e){
+    if (!dragging) return;
+    setTarget(ptToDeg(e));
+    e.preventDefault();
+  }
+  function end(){ dragging = false; targetNeedle.style.cursor = 'grab'; }
+  targetNeedle.addEventListener('mousedown', start);
+  targetNeedle.addEventListener('touchstart', start, {passive:false});
+  document.addEventListener('mousemove', move);
+  document.addEventListener('touchmove', move, {passive:false});
+  document.addEventListener('mouseup', end);
+  document.addEventListener('touchend', end);
+})();
+
+/* tolerance pills */
+document.querySelectorAll('[data-tol]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('[data-tol]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    DRIVE.tolerance = parseInt(b.dataset.tol, 10);
+  });
+});
+
+/* signed shortest delta from current → target (-180..180) */
+function shortestDelta(cur, tgt){
+  let d = (tgt - cur + 540) % 360 - 180;
+  return d;
+}
+
+/* render error bar + run control loop when engaged */
+function driveTick(){
+  const h = STATE.heading;
+  // animate the faint "current heading" needle in target dial
+  if (h != null) targetBotNeedle.setAttribute('transform', 'rotate(' + h + ')');
+
+  if (h == null) {
+    errTxt.textContent = 'err: --°';
+    errFill.style.width = '0';
+    return;
+  }
+  const err = shortestDelta(h, DRIVE.target);
+  const absErr = Math.abs(err);
+  // bar: center is 0; width up to 50% per side mapped to ±90°
+  const half = Math.min(50, (absErr / 90) * 50);
+  const left = err < 0 ? (50 - half) : 50;
+  errFill.style.left = left + '%';
+  errFill.style.width = half + '%';
+  errTxt.textContent = 'err: ' + (err >= 0 ? '+' : '') + err.toFixed(0) + '°';
+  errBarWrap.classList.toggle('locked', absErr <= DRIVE.tolerance);
+  errBarWrap.classList.toggle('bad', absErr > 45);
+
+  if (DRIVE.engaged) {
+    // Closed-loop: forward speed + differential proportional to error.
+    // err > 0 → need to turn right (cw) → right wheel slower
+    const fwd = DRIVE.speed;
+    const k = 2.2; // proportional gain
+    let diff = Math.max(-fwd, Math.min(fwd, err * k));
+    // small dead-zone inside tolerance — go straight
+    if (absErr <= DRIVE.tolerance) diff = 0;
+    let L = Math.round(fwd + diff/2);
+    let R = Math.round(fwd - diff/2);
+    L = Math.max(-255, Math.min(255, L));
+    R = Math.max(-255, Math.min(255, R));
+    // Throttle — only resend if changed by >5
+    if (Math.abs(L - DRIVE.lastSentL) > 5 || Math.abs(R - DRIVE.lastSentR) > 5) {
+      sendVerb('M:' + L + ',' + R);
+      DRIVE.lastSentL = L; DRIVE.lastSentR = R;
+    }
+  }
+}
+setInterval(driveTick, 100);
+
+engageBtn.addEventListener('click', () => {
+  DRIVE.engaged = true;
+  engageBtn.disabled = true;
+  disengageBtn.disabled = false;
+  lockState.classList.add('engaged');
+  lockTxt.textContent = 'engaged · seeking ' + String(DRIVE.target).padStart(3,'0') + '°';
+});
+disengageBtn.addEventListener('click', () => {
+  DRIVE.engaged = false;
+  engageBtn.disabled = false;
+  disengageBtn.disabled = true;
+  lockState.classList.remove('engaged');
+  lockTxt.textContent = 'idle';
+  sendVerb('STOP');
+  DRIVE.lastSentL = DRIVE.lastSentR = 0;
+});
+
+setTarget(0);
+DRIVE.speed = parseInt(speedSlider.value, 10);
+speedVal.textContent = DRIVE.speed;
+
+/* ════════════════════════════════════════════════════════════
+   RIGHT pane: magnetic treasure hunt
+   ════════════════════════════════════════════════════════════ */
+const huntNum    = document.getElementById('huntNum');
+const huntStatus = document.getElementById('huntStatus');
+const huntBar    = document.getElementById('huntBar');
+const huntBarVal = document.getElementById('huntBarVal');
+const huntBtn    = document.getElementById('huntBtn');
+const treasureBtn = document.getElementById('treasureBtn');
+const huntTime   = document.getElementById('huntTime');
+const huntFound  = document.getElementById('huntFound');
+const huntTpm    = document.getElementById('huntTpm');
+const roundSlider = document.getElementById('roundSlider');
+const roundVal    = document.getElementById('roundVal');
+const bestList    = document.getElementById('bestList');
+
+const HUNT = {
+  active: false,
+  startedAt: 0,
+  durationMs: 60000,
+  found: 0,
+  timer: null,
+  // demo: cycle "near treasure" so the µT swings up and down
+  demoTreasureNear: false,
+  demoCycle: null,
+};
+
+const BEST_KEY = 'compass-lab.bests';
+
+function loadBests(){
+  try {
+    const raw = localStorage.getItem(BEST_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch(e){ return []; }
+}
+function saveBest(entry){
+  // entry: { ts, found, durationS, tpm }
+  let arr = loadBests();
+  arr.push(entry);
+  arr.sort((a,b) => b.tpm - a.tpm);
+  arr = arr.slice(0, 5);
+  try { localStorage.setItem(BEST_KEY, JSON.stringify(arr)); } catch(e){}
+  renderBests();
+}
+function renderBests(){
+  const arr = loadBests();
+  if (!arr.length) {
+    bestList.innerHTML = '<span class="empty">No bests yet — go hunt!</span>';
+    return;
+  }
+  bestList.innerHTML = arr.map((b,i) => {
+    const d = new Date(b.ts);
+    const date = d.toLocaleDateString() + ' ' + d.toLocaleTimeString().slice(0,5);
+    return '#' + (i+1) + ' &nbsp;' + b.tpm.toFixed(1) + ' tpm · ' +
+           b.found + ' found · ' + b.durationS + 's &nbsp;<span style="color:var(--muted)">' + date + '</span>';
+  }).join('<br>');
+}
+renderBests();
+
+roundSlider.addEventListener('input', () => {
+  const v = parseInt(roundSlider.value, 10);
+  HUNT.durationMs = v * 1000;
+  roundVal.textContent = v + 's';
+});
+
+function huntTick(){
+  const m = STATE.magUT;
+  // baseline ~50 µT (Earth field). Anything notably above = "metal nearby"
+  const baseline = 50;
+  const delta = (m == null) ? 0 : (m - baseline);
+  let cls = '', word = 'cold...';
+  if (delta > 100)      { cls = 'hot';  word = '🔥 HOT! Got something!'; }
+  else if (delta > 50)  { cls = 'warm'; word = '🌡 Warm — closer!'; }
+  else if (delta > 20)  { cls = 'warm'; word = 'Hint... wander a bit'; }
+  else                  { cls = '';     word = 'cold...'; }
+
+  huntNum.className = 'hunt-num ' + cls;
+  huntStatus.className = 'hunt-status ' + cls;
+  huntNum.textContent = (m == null) ? '--' : m.toFixed(0);
+
+  if (HUNT.active) huntStatus.textContent = word;
+
+  const pct = (m == null) ? 0 : Math.max(0, Math.min(100, (m / 250) * 100));
+  huntBar.style.width = pct + '%';
+  huntBarVal.textContent = (m == null) ? '-- µT' : m.toFixed(0) + ' µT';
+
+  // round timer
+  if (HUNT.active) {
+    const left = Math.max(0, HUNT.durationMs - (Date.now() - HUNT.startedAt));
+    huntTime.textContent = (left / 1000).toFixed(1) + 's';
+    if (left <= 0) endHunt();
+  }
+}
+setInterval(huntTick, 120);
+
+function startHunt(){
+  HUNT.active = true;
+  HUNT.startedAt = Date.now();
+  HUNT.found = 0;
+  huntFound.textContent = '0';
+  huntTpm.textContent = '0.0';
+  huntBtn.textContent = '⏹ Cancel';
+  treasureBtn.disabled = false;
+  huntStatus.textContent = 'Hunt on — find metal!';
+  // demo cycle: every 6s, toggle "near"
+  if (HUNT.demoCycle) clearInterval(HUNT.demoCycle);
+  HUNT.demoCycle = setInterval(() => { HUNT.demoTreasureNear = !HUNT.demoTreasureNear; }, 6000);
+}
+function endHunt(){
+  if (!HUNT.active) return;
+  HUNT.active = false;
+  const elapsedS = (Date.now() - HUNT.startedAt) / 1000;
+  const tpm = elapsedS > 0 ? (HUNT.found / elapsedS) * 60 : 0;
+  huntTpm.textContent = tpm.toFixed(1);
+  huntBtn.textContent = '🔍 Find Metal';
+  treasureBtn.disabled = true;
+  huntStatus.textContent = 'Round done — ' + HUNT.found + ' treasures · ' + tpm.toFixed(1) + ' tpm';
+  if (HUNT.demoCycle) { clearInterval(HUNT.demoCycle); HUNT.demoCycle = null; }
+  HUNT.demoTreasureNear = false;
+  if (HUNT.found > 0) {
+    saveBest({
+      ts: Date.now(),
+      found: HUNT.found,
+      durationS: Math.round(HUNT.durationMs / 1000),
+      tpm: tpm,
+    });
+  }
+}
+huntBtn.addEventListener('click', () => {
+  if (HUNT.active) endHunt();
+  else startHunt();
+});
+treasureBtn.addEventListener('click', () => {
+  if (!HUNT.active) return;
+  HUNT.found++;
+  huntFound.textContent = String(HUNT.found);
+  // brief "found!" pulse + reset demo magnet
+  HUNT.demoTreasureNear = false;
+  huntStatus.textContent = '💎 +1 treasure! Move on...';
+});
+
+/* ─── kill switch: spacebar = stop everything ─── */
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && !['INPUT','TEXTAREA'].includes((e.target.tagName||''))) {
+    sendVerb('STOP');
+    if (DRIVE.engaged) disengageBtn.click();
+    e.preventDefault();
+  }
+});
+
+</script>
+</body>
+</html>

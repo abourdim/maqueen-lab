@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Fuzz Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<!-- Reuse the main app's BLE module via the lab shim. -->
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  /* ── palette: cyan / amber / neon / red / white only ── */
+  :root {
+    --panel:  #0f1620;
+    --panel2: #0a1018;
+    --border: #1f2a3a;
+    --text:   #e6edf3;
+    --muted:  #94a3b8;
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+  }
+  :root {
+    --panel:  var(--bg-card, #0f1620);
+    --panel2: var(--bg-soft, #0a1018);
+    --border: var(--border, #1f2a3a);
+    --text:   var(--text, #e6edf3);
+    --muted:  var(--steel, #94a3b8);
+  }
+
+  body { margin: 0; min-height: 100vh; background: var(--bg, #0a1018); color: var(--text); font-family: var(--font-body, system-ui, sans-serif); }
+  .lab-wrap { max-width: 1280px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  .lab-hero { text-align: center; padding: 18px 12px 12px; }
+  .lab-hero h1 { font-family: var(--font-display, inherit); color: var(--red); font-size: clamp(1.7rem, 4.5vw, 2.4rem); margin: 0 0 6px; }
+  .lab-hero p { color: var(--muted); margin: 0 auto 12px; max-width: 760px; line-height: 1.5; }
+
+  .conn-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px 18px; background: var(--panel); border: 2px solid var(--border); border-radius: 14px; }
+  .conn-bar.connected { border-color: var(--neon); }
+  .conn-bar.demo { border-color: var(--amber); }
+  .conn-bar .status { font-family: var(--font-tech, monospace); font-size: 0.85rem; letter-spacing: 0.08em; }
+  .conn-bar .status .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); margin-right: 8px; box-shadow: 0 0 8px transparent; }
+  .conn-bar.connected .status .dot { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+  .conn-bar.demo .status .dot { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .conn-bar button { padding: 8px 18px; border-radius: 10px; border: none; background: var(--neon); color: #0a1018; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.9rem; }
+  .conn-bar button:hover { filter: brightness(1.08); }
+  .conn-bar button.disconnect { background: var(--red); color: white; }
+  .demo-chip { background: var(--amber); color: #0a1018; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; letter-spacing: 0.06em; display: none; }
+  .conn-bar.demo .demo-chip { display: inline-block; }
+
+  /* Layout */
+  .fuzz-grid { display: grid; grid-template-columns: 320px 1fr 320px; gap: 16px; margin-top: 12px; align-items: start; }
+  @media (max-width: 1100px) { .fuzz-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; }
+  .panel h2 { margin: 0 0 10px; color: var(--cyan); font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; font-family: var(--font-tech, monospace); }
+  .panel.right h2 { color: var(--amber); }
+  .panel.center h2 { color: var(--neon); }
+
+  /* Config */
+  .field { margin-bottom: 12px; }
+  .field label { display: block; color: var(--muted); font-size: 0.78rem; margin-bottom: 4px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .strat-list { display: flex; flex-direction: column; gap: 4px; }
+  .strat-list label { display: flex; gap: 8px; align-items: center; color: var(--text); font-size: 0.85rem; padding: 6px 8px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; text-transform: none; letter-spacing: 0; margin: 0; }
+  .strat-list label:hover { border-color: var(--cyan); }
+  .strat-list input[type=radio]:checked + span { color: var(--cyan); font-weight: 700; }
+  .strat-list .desc { display: block; font-size: 0.7rem; color: var(--muted); margin-left: 22px; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  input[type=number], input[type=range] { width: 100%; box-sizing: border-box; }
+  input[type=number] { padding: 6px 8px; background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; }
+  input[type=range] { accent-color: var(--cyan); }
+  .range-row { display: flex; gap: 8px; align-items: center; }
+  .range-row .vbox { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--cyan); min-width: 56px; text-align: right; }
+
+  .btn { padding: 10px 14px; border-radius: 10px; border: none; cursor: pointer; font-weight: 700; font-family: inherit; font-size: 0.88rem; }
+  .btn.run     { background: var(--neon);  color: #0a1018; }
+  .btn.stop    { background: var(--amber); color: #0a1018; }
+  .btn.estop   { background: var(--red);   color: white; font-size: 0.95rem; letter-spacing: 0.04em; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .btn-row .btn { flex: 1; min-width: 90px; }
+
+  .estop-bar { margin-top: 10px; padding: 10px; background: color-mix(in srgb, var(--red) 18%, transparent); border: 2px solid var(--red); border-radius: 10px; text-align: center; }
+  .estop-bar .btn.estop { width: 100%; }
+
+  /* Center feed */
+  .feed-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); }
+  .feed-meta .tile { background: var(--panel2); border: 1px solid var(--border); padding: 4px 10px; border-radius: 6px; }
+  .feed-meta .tile b { color: var(--text); margin-left: 4px; }
+
+  .feed { background: #000; border: 1px solid var(--border); border-radius: 10px; max-height: 480px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; padding: 6px; }
+  .feed .row { display: grid; grid-template-columns: 50px 1fr 90px 70px; gap: 8px; align-items: center; padding: 4px 8px; border-bottom: 1px solid #11161f; cursor: pointer; }
+  .feed .row:hover { background: #0a0e16; }
+  .feed .row .n  { color: var(--muted); }
+  .feed .row .pl { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed .row .ms { color: var(--muted); text-align: right; }
+  .feed .row .chip { padding: 2px 6px; border-radius: 4px; text-align: center; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.04em; }
+  .chip-ok      { background: color-mix(in srgb, var(--neon) 25%, #000); color: var(--neon); border: 1px solid var(--neon); }
+  .chip-timeout { background: color-mix(in srgb, var(--amber) 25%, #000); color: var(--amber); border: 1px solid var(--amber); }
+  .chip-error   { background: color-mix(in srgb, var(--red) 25%, #000); color: var(--red); border: 1px solid var(--red); }
+  .chip-crash   { background: var(--red); color: white; border: 1px solid var(--red); }
+  .chip-stall   { background: color-mix(in srgb, var(--amber) 50%, #000); color: var(--amber); border: 1px solid var(--amber); }
+
+  .details { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text); display: none; }
+  .details.show { display: block; }
+  .details .lbl { color: var(--muted); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 2px; }
+  .details pre { margin: 0 0 8px; padding: 8px; background: #000; border: 1px solid var(--border); border-radius: 6px; color: var(--neon); white-space: pre-wrap; word-break: break-all; }
+  .details pre.rx  { color: var(--cyan); }
+  .details pre.asc { color: var(--amber); }
+
+  /* Right leaderboard */
+  .lb-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+  .lb-card .lb-label { color: var(--muted); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .lb-card .lb-val { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text); word-break: break-all; margin-top: 2px; }
+  .lb-card .lb-val.amber { color: var(--amber); }
+  .lb-card .lb-val.red   { color: var(--red); }
+  .lb-card .lb-val.cyan  { color: var(--cyan); }
+
+  .runs-list { max-height: 260px; overflow-y: auto; margin-top: 6px; padding: 4px; background: #000; border: 1px solid var(--border); border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+  .runs-list .ritem { padding: 4px 6px; border-bottom: 1px solid #11161f; color: var(--muted); }
+  .runs-list .ritem b { color: var(--text); }
+
+  .progress { height: 8px; background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .progress > div { height: 100%; background: var(--cyan); width: 0%; transition: width 0.15s; }
+
+</style>
+</head>
+<body>
+
+<div class="wd-band wd-band-top"></div>
+<header class="wd-header">
+  <div class="title-block">
+    <div class="logo-mark">▣</div>
+    <div>
+      <h1 class="brand">🐛 Fuzz Lab</h1>
+      <div class="subtitle">Send malformed bytes · find what crashes · auto-stop on real damage · leaderboard for smallest crashing payload</div>
+    </div>
+  </div>
+  <span class="spacer"></span>
+  <div class="wd-header-right">
+    <select id="themeSelect" class="wd-select" aria-label="Theme">
+      <option value="carbon">▣ Carbon</option>
+      <option value="forest">▣ Forest</option>
+      <option value="steel">▣ Steel</option>
+      <option value="paper">☼ Paper</option>
+      <option value="pearl">☼ Pearl</option>
+    </select>
+    <a class="wd-select" href="../index.html" style="text-decoration:none; border-bottom:none;">🤖 Robot App</a>
+    <a class="wd-select" href="index.html" style="text-decoration:none; border-bottom:none;">🧪 Labs</a>
+  </div>
+</header>
+
+<div class="lab-wrap">
+
+<section class="lab-hero">
+  <h1>🐛 Fuzz Lab</h1>
+  <p>Send malformed bytes; see what breaks. Auto-stops on real damage. Leaderboard for the smallest crashing payload.</p>
+</section>
+
+<div class="conn-bar" id="connBar">
+  <span class="status" id="connStatus"><span class="dot"></span><span id="connText">NOT CONNECTED · DEMO MODE</span></span>
+  <button id="connectBtn">🔌 Connect</button>
+  <button id="disconnectBtn" class="disconnect" style="display:none;">Disconnect</button>
+  <span class="demo-chip">DEMO</span>
+</div>
+
+<div class="fuzz-grid">
+
+  <!-- LEFT: RUN CONFIG -->
+  <aside class="panel left" aria-label="Run config">
+    <h2>▶ Run Config</h2>
+
+    <div class="field">
+      <label>Strategy</label>
+      <div class="strat-list" id="stratList">
+        <label><input type="radio" name="strat" value="random" checked><span>Random bytes</span><span class="desc">Pure random hex 0x00-0xFF</span></label>
+        <label><input type="radio" name="strat" value="mutate"><span>Mutate known verb</span><span class="desc">Bit-flip M:/SRV:/LED:/RGB:/BUZZ:</span></label>
+        <label><input type="radio" name="strat" value="boundary"><span>Boundary values</span><span class="desc">0, -1, MAX_INT, NaN, INF…</span></label>
+        <label><input type="radio" name="strat" value="long"><span>Long strings</span><span class="desc">Repeated chars to N bytes</span></label>
+        <label><input type="radio" name="strat" value="format"><span>Format-string</span><span class="desc">%s %x %n %p attacks</span></label>
+        <label><input type="radio" name="strat" value="overflow"><span>Buffer overflow</span><span class="desc">'A'×len, growing pattern</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Payload length: <span id="lenVal">1–32</span> bytes</label>
+      <div class="range-row">
+        <input type="range" id="lenMin" min="1" max="256" value="1">
+        <input type="range" id="lenMax" min="1" max="256" value="32">
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label>Iterations</label>
+        <input type="number" id="iters" min="1" max="10000" value="100">
+      </div>
+      <div class="field">
+        <label>Delay (ms)</label>
+        <input type="number" id="delay" min="0" max="2000" value="25">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Safety</label>
+      <div class="row-2">
+        <div>
+          <label style="font-size:0.66rem;">Max consec. errors</label>
+          <input type="number" id="safeErr" min="1" max="500" value="10">
+        </div>
+        <div>
+          <label style="font-size:0.66rem;">No-response (ms)</label>
+          <input type="number" id="safeTimeout" min="100" max="10000" value="1500">
+        </div>
+      </div>
+      <label style="margin-top:6px; display:flex; gap:6px; align-items:center; font-size:0.78rem; color:var(--text); text-transform:none; letter-spacing:0;">
+        <input type="checkbox" id="safeStall" checked>
+        Auto-stop on motor stall
+      </label>
+    </div>
+
+    <div class="btn-row">
+      <button id="btnRun"  class="btn run">▶ Run fuzz</button>
+      <button id="btnStop" class="btn stop" disabled>■ Stop</button>
+    </div>
+
+    <div class="estop-bar">
+      <button id="btnEstop" class="btn estop">🛑 EMERGENCY STOP</button>
+    </div>
+
+    <div class="progress"><div id="progBar"></div></div>
+  </aside>
+
+  <!-- CENTER: LIVE FEED -->
+  <section class="panel center" aria-label="Live feed">
+    <h2>● Live Feed</h2>
+    <div class="feed-meta">
+      <span class="tile">sent <b id="metaSent">0</b></span>
+      <span class="tile">ok <b id="metaOk">0</b></span>
+      <span class="tile">timeout <b id="metaTo">0</b></span>
+      <span class="tile">error <b id="metaErr">0</b></span>
+      <span class="tile">crash <b id="metaCrash">0</b></span>
+      <span class="tile">stall <b id="metaStall">0</b></span>
+    </div>
+    <div class="feed" id="feed" role="log" aria-live="polite"></div>
+    <div class="details" id="details"></div>
+  </section>
+
+  <!-- RIGHT: LEADERBOARD -->
+  <aside class="panel right" aria-label="Leaderboard">
+    <h2>🏆 Leaderboard</h2>
+
+    <div class="lb-card">
+      <div class="lb-label">Smallest crashing payload</div>
+      <div class="lb-val red" id="lbSmallest">—</div>
+    </div>
+    <div class="lb-card">
+      <div class="lb-label">Most-reproducible crash (count)</div>
+      <div class="lb-val amber" id="lbReproducible">—</div>
+    </div>
+    <div class="lb-card">
+      <div class="lb-label">Fastest crash time</div>
+      <div class="lb-val cyan" id="lbFastest">—</div>
+    </div>
+
+    <div class="btn-row">
+      <button id="btnSaveRun" class="btn run">💾 Save run</button>
+      <button id="btnClearLb" class="btn stop">🗑 Clear</button>
+    </div>
+
+    <div class="lb-label" style="margin-top:10px; color:var(--muted); font-size:0.7rem; letter-spacing:0.06em; text-transform:uppercase;">Saved runs</div>
+    <div class="runs-list" id="runsList"></div>
+  </aside>
+
+</div>
+
+<div id="labLogger" style="margin-top:18px;"></div>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // State
+  // ============================================================
+  const STORAGE_KEY = 'fuzz-lab.runs';
+  const state = {
+    running: false,
+    aborted: false,
+    isConnected: false,           // real BLE connection
+    sentBytes: '',                // last verb sent
+    rxBuffer: [],                 // recent RX lines
+    iterations: [],               // current run rows
+    consecErr: 0,
+    lastSendTs: 0,
+    pendingResolve: null,
+    pendingTimer: null,
+    metrics: { sent: 0, ok: 0, to: 0, err: 0, crash: 0, stall: 0 },
+    leaderboard: { smallest: null, repro: {}, fastest: null }
+  };
+
+  // ============================================================
+  // BLE shim hooks
+  // ============================================================
+  // Capture BLE status + RX without clobbering lab-logger's chained hooks.
+  (function chainHooks() {
+    if (!window.RobiBle) return;
+    const prevStatus = window.RobiBle.onStatus || function () {};
+    const prevRx     = window.RobiBle.onRxLine || function () {};
+    window.RobiBle.onStatus = function (connected, name) {
+      state.isConnected = !!connected;
+      paintConnBar();
+      try { prevStatus(connected, name); } catch (e) {}
+    };
+    window.RobiBle.onRxLine = function (line) {
+      // Store for details panel + resolve pending wait.
+      state.rxBuffer.push({ t: Date.now(), line: String(line || '') });
+      while (state.rxBuffer.length > 30) state.rxBuffer.shift();
+      if (state.pendingResolve) {
+        const r = state.pendingResolve;
+        state.pendingResolve = null;
+        if (state.pendingTimer) { clearTimeout(state.pendingTimer); state.pendingTimer = null; }
+        r({ ok: true, line: String(line || ''), ms: Date.now() - state.lastSendTs });
+      }
+      try { prevRx(line); } catch (e) {}
+    };
+  })();
+
+  // ============================================================
+  // DOM refs
+  // ============================================================
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    connBar:  $('connBar'),  connText: $('connText'),
+    stratList: $('stratList'),
+    lenMin: $('lenMin'), lenMax: $('lenMax'), lenVal: $('lenVal'),
+    iters: $('iters'), delay: $('delay'),
+    safeErr: $('safeErr'), safeTimeout: $('safeTimeout'), safeStall: $('safeStall'),
+    btnRun: $('btnRun'), btnStop: $('btnStop'), btnEstop: $('btnEstop'),
+    btnSaveRun: $('btnSaveRun'), btnClearLb: $('btnClearLb'),
+    feed: $('feed'), details: $('details'),
+    progBar: $('progBar'),
+    metaSent: $('metaSent'), metaOk: $('metaOk'), metaTo: $('metaTo'),
+    metaErr: $('metaErr'), metaCrash: $('metaCrash'), metaStall: $('metaStall'),
+    lbSmallest: $('lbSmallest'), lbReproducible: $('lbReproducible'), lbFastest: $('lbFastest'),
+    runsList: $('runsList')
+  };
+
+  function paintConnBar() {
+    els.connBar.classList.toggle('connected', state.isConnected);
+    els.connBar.classList.toggle('demo', !state.isConnected);
+    els.connText.textContent = state.isConnected ? 'CONNECTED' : 'NOT CONNECTED · DEMO MODE';
+  }
+  paintConnBar();
+
+  // ============================================================
+  // Range slider sync
+  // ============================================================
+  function syncLen() {
+    let mn = +els.lenMin.value, mx = +els.lenMax.value;
+    if (mn > mx) { mn = mx; els.lenMin.value = mn; }
+    els.lenVal.textContent = mn + '–' + mx;
+  }
+  els.lenMin.addEventListener('input', syncLen);
+  els.lenMax.addEventListener('input', syncLen);
+  syncLen();
+
+  // ============================================================
+  // Payload generators per strategy
+  // ============================================================
+  const KNOWN_VERBS = ['M', 'SRV', 'LED', 'RGB', 'BUZZ', 'STOP', 'TAB', 'HELLO'];
+  const BOUNDARY_VALS = ['0', '-1', '1', '127', '128', '255', '256', '32767', '32768', '65535', '65536',
+                         '2147483647', '-2147483648', '99999999999', 'NaN', 'Infinity', '-Infinity', '0.0', '-0', ''];
+  const FORMAT_TOKENS = ['%s', '%x', '%n', '%p', '%d', '%%', '%.1000d', '%99999s'];
+
+  function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+  function genPayload(strat, lenMin, lenMax) {
+    const len = randInt(lenMin, lenMax);
+    switch (strat) {
+      case 'random': {
+        const arr = new Uint8Array(len);
+        for (let i = 0; i < len; i++) arr[i] = randInt(0, 255);
+        return arr;
+      }
+      case 'mutate': {
+        const verb = KNOWN_VERBS[randInt(0, KNOWN_VERBS.length - 1)];
+        const argN = randInt(0, 6);
+        const args = [];
+        for (let i = 0; i < argN; i++) {
+          const r = Math.random();
+          if (r < 0.3) args.push(String(randInt(-5000, 5000)));
+          else if (r < 0.6) args.push(String(BOUNDARY_VALS[randInt(0, BOUNDARY_VALS.length - 1)]));
+          else args.push(randAscii(randInt(1, 8)));
+        }
+        let s = verb + ':' + args.join(',');
+        // Optional bit-flip
+        if (Math.random() < 0.3 && s.length > 0) {
+          const idx = randInt(0, s.length - 1);
+          const c = s.charCodeAt(idx) ^ (1 << randInt(0, 7));
+          s = s.slice(0, idx) + String.fromCharCode(c & 0xff) + s.slice(idx + 1);
+        }
+        return strToBytes(s.slice(0, lenMax));
+      }
+      case 'boundary': {
+        const verb = KNOWN_VERBS[randInt(0, KNOWN_VERBS.length - 1)];
+        const a = BOUNDARY_VALS[randInt(0, BOUNDARY_VALS.length - 1)];
+        const b = BOUNDARY_VALS[randInt(0, BOUNDARY_VALS.length - 1)];
+        return strToBytes((verb + ':' + a + ',' + b).slice(0, lenMax));
+      }
+      case 'long': {
+        const ch = ['A', '\x00', '\xff', ' ', '\n', ':', ','][randInt(0, 6)];
+        return strToBytes(ch.repeat(len));
+      }
+      case 'format': {
+        const tok = FORMAT_TOKENS[randInt(0, FORMAT_TOKENS.length - 1)];
+        const reps = Math.max(1, Math.floor(len / tok.length));
+        return strToBytes(tok.repeat(reps).slice(0, len));
+      }
+      case 'overflow': {
+        // Verb prefix + huge tail
+        const verb = KNOWN_VERBS[randInt(0, KNOWN_VERBS.length - 1)];
+        const tail = 'A'.repeat(Math.max(0, len - verb.length - 1));
+        return strToBytes((verb + ':' + tail).slice(0, lenMax));
+      }
+      default: return new Uint8Array(0);
+    }
+  }
+
+  function randAscii(n) {
+    const cs = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_,:.;!?@#$%^&*()[]{}<>+=|\\/';
+    let s = '';
+    for (let i = 0; i < n; i++) s += cs[randInt(0, cs.length - 1)];
+    return s;
+  }
+  function strToBytes(s) {
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xff;
+    return out;
+  }
+  function bytesToHex(b) {
+    let s = ''; for (let i = 0; i < b.length; i++) s += b[i].toString(16).padStart(2, '0') + ' ';
+    return s.trim();
+  }
+  function bytesToAscii(b) {
+    let s = '';
+    for (let i = 0; i < b.length; i++) {
+      const c = b[i]; s += (c >= 32 && c < 127) ? String.fromCharCode(c) : '.';
+    }
+    return s;
+  }
+  function bytesToString(b) {
+    let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+    return s;
+  }
+
+  // ============================================================
+  // Send + classify
+  // ============================================================
+  function sendOne(bytes, timeoutMs) {
+    return new Promise((resolve) => {
+      state.lastSendTs = Date.now();
+      state.rxBuffer.length = 0;
+
+      // Real BLE path
+      if (state.isConnected && typeof sendLine === 'function') {
+        try {
+          state.pendingResolve = resolve;
+          state.pendingTimer = setTimeout(() => {
+            if (state.pendingResolve) {
+              state.pendingResolve = null;
+              resolve({ ok: false, kind: 'timeout', ms: timeoutMs });
+            }
+          }, timeoutMs);
+          const str = bytesToString(bytes);
+          // sendLine() in ble.js writes a value; classify exceptions as ERROR.
+          const r = sendLine(str);
+          if (r && typeof r.then === 'function') {
+            r.catch((e) => {
+              if (state.pendingTimer) { clearTimeout(state.pendingTimer); state.pendingTimer = null; }
+              state.pendingResolve = null;
+              resolve({ ok: false, kind: 'error', err: String(e && e.message || e) });
+            });
+          }
+        } catch (e) {
+          if (state.pendingTimer) { clearTimeout(state.pendingTimer); state.pendingTimer = null; }
+          state.pendingResolve = null;
+          resolve({ ok: false, kind: 'error', err: String(e && e.message || e) });
+        }
+        return;
+      }
+
+      // ============================================================
+      // DEMO MODE — synthetic responses, mostly OK.
+      // ============================================================
+      const baseDelay = 8 + Math.random() * 80;
+      setTimeout(() => {
+        const r = Math.random();
+        let kind, line;
+        // Bigger payloads or rare format strings → higher crash chance.
+        const hardness = Math.min(0.35, bytes.length / 800 + 0.02);
+        if (r < hardness * 0.18)            { kind = 'crash';   line = ''; }
+        else if (r < hardness * 0.4)        { kind = 'timeout'; line = ''; }
+        else if (r < hardness * 0.55)       { kind = 'stall';   line = 'STALL:M0'; }
+        else if (r < hardness * 0.85)       { kind = 'error';   line = 'ERR:bad_arg'; }
+        else                                { kind = 'ok';      line = 'OK'; }
+        if (kind === 'timeout') {
+          // simulate no response within budget
+          setTimeout(() => resolve({ ok: false, kind: 'timeout', ms: timeoutMs }), Math.min(timeoutMs, 200));
+        } else {
+          state.rxBuffer.push({ t: Date.now(), line });
+          resolve({ ok: kind === 'ok', kind, line, ms: Math.round(baseDelay) });
+        }
+      }, baseDelay);
+    });
+  }
+
+  function classify(res, bytes) {
+    if (!res) return 'ERROR';
+    if (res.kind === 'timeout') return 'TIMEOUT';
+    if (res.kind === 'crash')   return 'CRASH';
+    if (res.kind === 'stall')   return 'STALL';
+    if (res.kind === 'error')   return 'ERROR';
+    const line = (res.line || '').toUpperCase();
+    if (line.startsWith('ERR'))   return 'ERROR';
+    if (line.startsWith('STALL')) return 'STALL';
+    if (line.startsWith('CRASH')) return 'CRASH';
+    return 'OK';
+  }
+
+  // ============================================================
+  // UI feed rendering
+  // ============================================================
+  function chipClass(kind) {
+    return ({
+      OK: 'chip chip-ok', TIMEOUT: 'chip chip-timeout', ERROR: 'chip chip-error',
+      CRASH: 'chip chip-crash', STALL: 'chip chip-stall'
+    })[kind] || 'chip';
+  }
+
+  function appendRow(idx, bytes, kind, ms, res) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const hex = bytesToHex(bytes);
+    const preview = hex.length > 40 ? hex.slice(0, 40) + '…' : hex;
+    row.innerHTML = '';
+    const c1 = document.createElement('span'); c1.className = 'n';  c1.textContent = '#' + idx;
+    const c2 = document.createElement('span'); c2.className = 'pl'; c2.textContent = preview || '(empty)';
+    const c3 = document.createElement('span'); c3.className = chipClass(kind); c3.textContent = kind;
+    const c4 = document.createElement('span'); c4.className = 'ms'; c4.textContent = (ms != null ? ms + 'ms' : '—');
+    row.append(c1, c2, c3, c4);
+
+    const detail = {
+      idx, kind, ms,
+      hex,
+      ascii: bytesToAscii(bytes),
+      bytesLen: bytes.length,
+      rxAfter: state.rxBuffer.slice().map(r => r.line).join('\n') || '(no rx)',
+      err: res && res.err ? res.err : ''
+    };
+    row.addEventListener('click', () => showDetails(detail));
+
+    els.feed.appendChild(row);
+    while (els.feed.children.length > 1000) els.feed.removeChild(els.feed.firstChild);
+    els.feed.scrollTop = els.feed.scrollHeight;
+  }
+
+  function showDetails(d) {
+    els.details.classList.add('show');
+    els.details.innerHTML =
+      '<div class="lbl">Iteration #' + d.idx + ' · ' + d.kind + ' · ' + (d.ms != null ? d.ms + 'ms' : '—') + ' · ' + d.bytesLen + ' bytes</div>' +
+      '<div class="lbl">HEX</div><pre>' + escapeHtml(d.hex || '(empty)') + '</pre>' +
+      '<div class="lbl">ASCII</div><pre class="asc">' + escapeHtml(d.ascii || '(empty)') + '</pre>' +
+      '<div class="lbl">RX after this payload</div><pre class="rx">' + escapeHtml(d.rxAfter) + '</pre>' +
+      (d.err ? '<div class="lbl">Error</div><pre>' + escapeHtml(d.err) + '</pre>' : '');
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  function bumpMetric(kind) {
+    state.metrics.sent++;
+    if (kind === 'OK')      state.metrics.ok++;
+    if (kind === 'TIMEOUT') state.metrics.to++;
+    if (kind === 'ERROR')   state.metrics.err++;
+    if (kind === 'CRASH')   state.metrics.crash++;
+    if (kind === 'STALL')   state.metrics.stall++;
+    els.metaSent.textContent  = state.metrics.sent;
+    els.metaOk.textContent    = state.metrics.ok;
+    els.metaTo.textContent    = state.metrics.to;
+    els.metaErr.textContent   = state.metrics.err;
+    els.metaCrash.textContent = state.metrics.crash;
+    els.metaStall.textContent = state.metrics.stall;
+  }
+
+  // ============================================================
+  // Leaderboard
+  // ============================================================
+  function loadRuns() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+    catch (e) { return []; }
+  }
+  function saveRuns(arr) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(-50))); } catch (e) {}
+  }
+
+  function refreshLeaderboardUI() {
+    const lb = state.leaderboard;
+    els.lbSmallest.textContent = lb.smallest ? (lb.smallest.bytes + 'B · ' + (lb.smallest.hex.length > 40 ? lb.smallest.hex.slice(0, 40) + '…' : lb.smallest.hex)) : '—';
+    let bestKey = null, bestN = 0;
+    Object.keys(lb.repro).forEach((k) => { if (lb.repro[k] > bestN) { bestN = lb.repro[k]; bestKey = k; } });
+    els.lbReproducible.textContent = bestKey ? (bestN + '× · ' + (bestKey.length > 40 ? bestKey.slice(0, 40) + '…' : bestKey)) : '—';
+    els.lbFastest.textContent = lb.fastest ? (lb.fastest.ms + 'ms · ' + (lb.fastest.hex.length > 40 ? lb.fastest.hex.slice(0, 40) + '…' : lb.fastest.hex)) : '—';
+
+    const runs = loadRuns();
+    els.runsList.innerHTML = runs.length === 0 ? '<div class="ritem">(no saved runs)</div>'
+      : runs.slice().reverse().map((r) => {
+          return '<div class="ritem">'
+            + '<b>' + escapeHtml(r.strategy) + '</b> · ' + r.iters + ' iters · '
+            + 'crash ' + (r.crash || 0) + ' · err ' + (r.err || 0) + ' · '
+            + new Date(r.t).toLocaleString()
+            + '</div>';
+        }).join('');
+  }
+
+  function recordCrash(bytes, hex, ms) {
+    const lb = state.leaderboard;
+    if (!lb.smallest || bytes.length < lb.smallest.bytes) {
+      lb.smallest = { bytes: bytes.length, hex: hex };
+    }
+    if (!lb.fastest || ms < lb.fastest.ms) {
+      lb.fastest = { ms: ms, hex: hex };
+    }
+    lb.repro[hex] = (lb.repro[hex] || 0) + 1;
+    refreshLeaderboardUI();
+  }
+
+  // ============================================================
+  // Run loop
+  // ============================================================
+  async function runFuzz() {
+    const strat   = document.querySelector('input[name="strat"]:checked').value;
+    const lenMin  = +els.lenMin.value, lenMax = +els.lenMax.value;
+    const iters   = Math.max(1, Math.min(10000, +els.iters.value || 100));
+    const delayMs = Math.max(0, Math.min(2000, +els.delay.value || 25));
+    const safeErr     = Math.max(1, +els.safeErr.value || 10);
+    const safeTimeout = Math.max(100, +els.safeTimeout.value || 1500);
+    const safeStall   = !!els.safeStall.checked;
+
+    if (iters > 1000 && !confirm('Run ' + iters + ' iterations? That is a lot of payloads.')) return;
+
+    state.aborted = false;
+    state.running = true;
+    state.consecErr = 0;
+    state.metrics = { sent: 0, ok: 0, to: 0, err: 0, crash: 0, stall: 0 };
+    bumpMetric('__reset__'); // resets counters via assignment above + DOM
+    // Re-paint counters
+    els.metaSent.textContent = 0; els.metaOk.textContent = 0; els.metaTo.textContent = 0;
+    els.metaErr.textContent = 0; els.metaCrash.textContent = 0; els.metaStall.textContent = 0;
+
+    els.btnRun.disabled = true;
+    els.btnStop.disabled = false;
+    els.feed.innerHTML = '';
+    els.progBar.style.width = '0%';
+    state.iterations = [];
+
+    if (window.LabLogger) LabLogger.addLogLine('▶ Fuzz run · strategy=' + strat + ' · iters=' + iters + ' · len=' + lenMin + '–' + lenMax + (state.isConnected ? '' : ' · DEMO'), 'info');
+
+    const runRecord = { t: Date.now(), strategy: strat, iters: 0, ok: 0, err: 0, crash: 0, stall: 0, to: 0,
+                        lenMin: lenMin, lenMax: lenMax, demo: !state.isConnected };
+
+    for (let i = 1; i <= iters; i++) {
+      if (state.aborted) break;
+      const bytes = genPayload(strat, lenMin, lenMax);
+      const t0 = Date.now();
+      const res = await sendOne(bytes, safeTimeout);
+      const kind = classify(res, bytes);
+      const ms = res.ms != null ? res.ms : (Date.now() - t0);
+      appendRow(i, bytes, kind, ms, res);
+      bumpMetric(kind);
+      runRecord.iters = i;
+      if (kind === 'OK')      runRecord.ok++;
+      if (kind === 'TIMEOUT') runRecord.to++;
+      if (kind === 'ERROR')   runRecord.err++;
+      if (kind === 'STALL')   runRecord.stall++;
+      if (kind === 'CRASH')   runRecord.crash++;
+
+      if (kind === 'CRASH') recordCrash(bytes, bytesToHex(bytes), ms);
+
+      // Safety triggers
+      if (kind === 'OK') state.consecErr = 0;
+      else state.consecErr++;
+      if (state.consecErr >= safeErr) {
+        if (window.LabLogger) LabLogger.addLogLine('🛑 Auto-stop: ' + state.consecErr + ' consecutive non-OK', 'warn');
+        emergencyStop('consecutive errors');
+        break;
+      }
+      if (safeStall && kind === 'STALL') {
+        if (window.LabLogger) LabLogger.addLogLine('🛑 Auto-stop: motor stall reported', 'warn');
+        emergencyStop('motor stall');
+        break;
+      }
+      if (kind === 'TIMEOUT' && ms >= safeTimeout) {
+        // Single timeout already breaches budget but consecutive check covers repeats.
+      }
+
+      els.progBar.style.width = ((i / iters) * 100).toFixed(1) + '%';
+
+      if (delayMs > 0) await new Promise(r => setTimeout(r, delayMs));
+    }
+
+    state.running = false;
+    els.btnRun.disabled = false;
+    els.btnStop.disabled = true;
+    state.iterations = [runRecord];
+    if (window.LabLogger) LabLogger.addLogLine('■ Run done · ' + runRecord.iters + ' iters · ok=' + runRecord.ok + ' err=' + runRecord.err + ' crash=' + runRecord.crash + ' stall=' + runRecord.stall + ' to=' + runRecord.to, 'success');
+  }
+
+  // ============================================================
+  // Stop / E-Stop
+  // ============================================================
+  function stopRun() {
+    state.aborted = true;
+    if (state.pendingResolve) {
+      const r = state.pendingResolve;
+      state.pendingResolve = null;
+      if (state.pendingTimer) { clearTimeout(state.pendingTimer); state.pendingTimer = null; }
+      r({ ok: false, kind: 'timeout', ms: 0 });
+    }
+  }
+
+  function emergencyStop(reason) {
+    stopRun();
+    // Fire-and-forget STOP via shim (no-op if disconnected).
+    try {
+      if (state.isConnected && typeof sendLine === 'function') {
+        const r = sendLine('STOP');
+        if (r && typeof r.then === 'function') r.catch(() => {});
+      }
+    } catch (e) {}
+    if (window.LabLogger) LabLogger.addLogLine('🛑 EMERGENCY STOP' + (reason ? ' · ' + reason : ''), 'error');
+  }
+
+  // ============================================================
+  // Save / clear leaderboard
+  // ============================================================
+  function saveCurrentRun() {
+    if (!state.iterations.length) {
+      if (window.LabLogger) LabLogger.addLogLine('· nothing to save (run first)', 'warn');
+      return;
+    }
+    const runs = loadRuns();
+    runs.push(state.iterations[0]);
+    saveRuns(runs);
+    refreshLeaderboardUI();
+    if (window.LabLogger) LabLogger.addLogLine('💾 Run saved · total ' + runs.length, 'success');
+  }
+  function clearLb() {
+    if (!confirm('Clear all saved runs and leaderboard?')) return;
+    state.leaderboard = { smallest: null, repro: {}, fastest: null };
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    refreshLeaderboardUI();
+    if (window.LabLogger) LabLogger.addLogLine('🗑 Leaderboard cleared', 'info');
+  }
+
+  // ============================================================
+  // Connect button — uses ble.js's connect()
+  // ============================================================
+  els.btnRun.addEventListener('click', runFuzz);
+  els.btnStop.addEventListener('click', () => { stopRun(); if (window.LabLogger) LabLogger.addLogLine('■ Stop requested', 'warn'); });
+  els.btnEstop.addEventListener('click', () => emergencyStop('user'));
+  els.btnSaveRun.addEventListener('click', saveCurrentRun);
+  els.btnClearLb.addEventListener('click', clearLb);
+
+  // ============================================================
+  // Boot
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', () => {
+    try { const t = localStorage.getItem('robi.theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    if (window.LabLogger) LabLogger.mount('#labLogger', { surface: 'Fuzz Lab' });
+    refreshLeaderboardUI();
+    if (window.LabLogger) LabLogger.addLogLine('🐛 Fuzz Lab ready · ' + (state.isConnected ? 'live BLE' : 'DEMO mode'), 'info');
+  });
+  if (document.readyState !== 'loading') {
+    setTimeout(() => {
+      try { const t = localStorage.getItem('robi.theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+      if (window.LabLogger) LabLogger.mount('#labLogger', { surface: 'Fuzz Lab' });
+      refreshLeaderboardUI();
+      if (window.LabLogger) LabLogger.addLogLine('🐛 Fuzz Lab ready · ' + (state.isConnected ? 'live BLE' : 'DEMO mode'), 'info');
+    }, 0);
+  }
+})();
+</script>
+
+</body>
+</html>

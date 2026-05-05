@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>BLE Sniffer Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<!-- Reuse the main app's BLE module via the lab shim. -->
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  /* ── palette ── */
+  :root {
+    --panel:  #0f1620;
+    --panel2: #0a1018;
+    --border: #1f2a3a;
+    --text:   #e6edf3;
+    --muted:  #94a3b8;
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+    --motor:  #a3e635;
+    --sensor: #fbbf24;
+    --led:    #22d3ee;
+    --stop:   #ef4444;
+  }
+
+  body { margin: 0; min-height: 100vh; background: var(--bg, #0a1018); color: var(--text); font-family: var(--font-body, system-ui, sans-serif); }
+  .lab-wrap { max-width: 1500px; margin: 0 auto; padding: 18px 14px 60px; }
+
+  /* HERO */
+  .lab-hero { text-align: center; padding: 12px 8px 8px; }
+  .lab-hero h1 { font-family: var(--font-display, inherit); color: var(--cyan); font-size: clamp(1.4rem, 4vw, 2rem); margin: 0 0 4px; }
+  .lab-hero p { color: var(--muted); margin: 0 auto 8px; max-width: 720px; line-height: 1.45; font-size: 0.88rem; }
+  .lab-hero .demo-chip { display: none; padding: 3px 10px; border-radius: 6px; background: var(--amber); color: #0a1018; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; vertical-align: middle; }
+  body.demo .lab-hero .demo-chip { display: inline-block; }
+
+  /* CONNECT BAR */
+  .conn-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px 14px; background: var(--panel); border: 2px solid var(--border); border-radius: 12px; }
+  .conn-bar.connected { border-color: var(--neon); }
+  .conn-bar .status { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; letter-spacing: 0.06em; }
+  .conn-bar .status .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); margin-right: 8px; box-shadow: 0 0 8px transparent; }
+  .conn-bar.connected .status .dot { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+  .conn-bar button { padding: 7px 16px; border-radius: 9px; border: none; background: var(--neon); color: #0a1018; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.85rem; }
+  .conn-bar button:hover { filter: brightness(1.08); }
+  .conn-bar button.disconnect { background: var(--red); color: white; }
+
+  /* GRID */
+  .sniff-grid { display: grid; grid-template-columns: 1fr 1fr 320px; gap: 12px; align-items: stretch; }
+  @media (max-width: 1180px) { .sniff-grid { grid-template-columns: 1fr 1fr; } .pane-stats { grid-column: 1 / -1; } }
+  @media (max-width: 720px)  { .sniff-grid { grid-template-columns: 1fr; } .pane-stats { grid-column: auto; } }
+
+  .pane { background: var(--panel); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; min-height: 540px; }
+  .pane h2 { margin: 0 0 8px; color: var(--cyan); font-family: var(--font-display, inherit); font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+  .pane h2 .badge { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; padding: 2px 6px; background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; color: var(--muted); letter-spacing: 0.06em; }
+
+  /* LEFT — stream */
+  .stream-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .stream-toolbar input[type=text] { flex: 1 1 140px; min-width: 0; padding: 5px 9px; border-radius: 6px; background: var(--panel2); border: 1px solid var(--border); color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; }
+  .stream-toolbar button { padding: 5px 10px; border-radius: 6px; background: var(--panel2); border: 1px solid var(--border); color: var(--text); cursor: pointer; font-size: 0.74rem; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; }
+  .stream-toolbar button.on { background: var(--cyan); color: #0a1018; border-color: var(--cyan); }
+  .stream-toolbar label { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--muted); padding: 4px 6px; }
+
+  .stream-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; flex: 1; min-height: 0; }
+  .stream-col { display: flex; flex-direction: column; min-height: 0; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; }
+  .stream-col header { padding: 5px 9px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--muted); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+  .stream-col header .arrow.tx { color: var(--neon); }
+  .stream-col header .arrow.rx { color: var(--cyan); }
+  .stream-list { flex: 1; overflow-y: auto; padding: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; line-height: 1.35; }
+  .row { padding: 3px 6px; border-radius: 4px; cursor: pointer; border-left: 3px solid transparent; margin-bottom: 1px; word-break: break-all; }
+  .row:hover { background: rgba(255,255,255,0.04); }
+  .row.selected { background: rgba(34, 211, 238, 0.12); border-left-color: var(--cyan); }
+  .row.fam-motor  { border-left-color: var(--motor); }
+  .row.fam-sensor { border-left-color: var(--sensor); }
+  .row.fam-led    { border-left-color: var(--led); }
+  .row.fam-stop   { border-left-color: var(--stop); }
+  .row .ts   { color: var(--muted); margin-right: 6px; font-size: 0.66rem; }
+  .row .arr  { font-weight: 800; margin-right: 4px; }
+  .row.tx .arr { color: var(--neon); }
+  .row.rx .arr { color: var(--cyan); }
+  .row .hex  { color: var(--text); }
+  .row .ascii{ display: block; color: var(--muted); font-size: 0.68rem; margin-top: 1px; padding-left: 14px; }
+  .row.fam-motor  .hex { color: var(--motor); }
+  .row.fam-sensor .hex { color: var(--sensor); }
+  .row.fam-led    .hex { color: var(--led); }
+  .row.fam-stop   .hex { color: var(--stop); font-weight: 700; }
+
+  /* CENTER — decoder */
+  .decoder-empty { display: flex; align-items: center; justify-content: center; flex: 1; color: var(--muted); font-style: italic; font-size: 0.85rem; padding: 30px; text-align: center; }
+  .decoder-body { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+  .decoder-section { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; }
+  .decoder-section h3 { margin: 0 0 5px; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .decoder-hex { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--neon); word-break: break-all; }
+  .decoder-verb .v-name { font-family: var(--font-display, inherit); font-size: 1.15rem; color: var(--cyan); font-weight: 700; }
+  .decoder-verb .v-desc { color: var(--text); font-size: 0.85rem; margin-top: 3px; }
+  .decoder-ascii { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--amber); word-break: break-all; }
+  .byte-table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+  .byte-table th, .byte-table td { padding: 3px 6px; text-align: left; border-bottom: 1px solid var(--border); }
+  .byte-table th { color: var(--muted); font-weight: 600; letter-spacing: 0.06em; font-size: 0.66rem; text-transform: uppercase; }
+  .byte-table td.bhex { color: var(--neon); }
+  .byte-table td.basc { color: var(--amber); }
+  .byte-table td.bdec { color: var(--cyan); }
+  .decoder-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .decoder-actions button { padding: 7px 13px; border-radius: 8px; border: 1.5px solid var(--cyan); background: var(--cyan); color: #0a1018; font-weight: 700; cursor: pointer; font-size: 0.8rem; font-family: inherit; }
+  .decoder-actions button.ghost { background: transparent; color: var(--cyan); }
+  .decoder-actions button:hover { filter: brightness(1.1); }
+
+  /* RIGHT — stats */
+  .stats-section { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; }
+  .stats-section h3 { margin: 0 0 5px; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .counter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .counter { padding: 6px 8px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border); }
+  .counter .lbl { color: var(--muted); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+  .counter .val { color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 1rem; }
+  .counter.tx .val { color: var(--neon); }
+  .counter.rx .val { color: var(--cyan); }
+
+  .top-verbs { display: flex; flex-direction: column; gap: 3px; max-height: 130px; overflow-y: auto; }
+  .top-verb { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; padding: 3px 6px; border-radius: 4px; background: var(--panel); }
+  .top-verb .vlabel { color: var(--text); }
+  .top-verb .vcount { color: var(--cyan); font-weight: 700; }
+
+  .replay-list { display: flex; flex-direction: column; gap: 3px; min-height: 60px; max-height: 200px; overflow-y: auto; padding: 4px; border: 1px dashed var(--border); border-radius: 6px; background: var(--panel); }
+  .replay-list.over { border-color: var(--cyan); background: rgba(34,211,238,0.06); }
+  .replay-empty { color: var(--muted); font-size: 0.72rem; font-style: italic; text-align: center; padding: 12px 4px; }
+  .replay-item { display: flex; align-items: center; gap: 6px; padding: 3px 6px; background: var(--panel2); border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; }
+  .replay-item .rverb { flex: 1; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .replay-item button { padding: 1px 6px; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 3px; cursor: pointer; font-size: 0.7rem; }
+  .replay-item button:hover { color: var(--red); border-color: var(--red); }
+
+  .replay-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .replay-controls label { font-size: 0.7rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .replay-controls input[type=number] { width: 64px; padding: 4px 6px; border-radius: 5px; background: var(--panel); border: 1px solid var(--border); color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; }
+  .replay-controls button { padding: 5px 10px; border-radius: 6px; border: 1px solid var(--neon); background: var(--neon); color: #0a1018; font-weight: 700; cursor: pointer; font-size: 0.74rem; }
+  .replay-controls button.ghost { background: transparent; color: var(--neon); }
+  .replay-controls button:hover { filter: brightness(1.1); }
+  .replay-controls button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .cap-controls { display: flex; gap: 4px; flex-wrap: wrap; }
+  .cap-controls button, .cap-controls label { padding: 4px 8px; border-radius: 5px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; font-size: 0.72rem; font-family: 'JetBrains Mono', monospace; }
+  .cap-controls input[type=file] { display: none; }
+  .cap-controls select { padding: 4px 8px; border-radius: 5px; background: var(--panel); border: 1px solid var(--border); color: var(--text); font-size: 0.72rem; flex: 1; min-width: 100px; }
+</style>
+</head>
+<body>
+<main class="lab-wrap">
+
+  <header class="lab-hero">
+    <h1>BLE Sniffer Lab <span class="demo-chip">DEMO</span></h1>
+    <p>Live hex dump of every byte phone ↔ bot. Annotated decoder. Replay any past command.</p>
+  </header>
+
+  <div class="conn-bar" id="connBar">
+    <span class="status" id="connStatus"><span class="dot"></span>NOT CONNECTED</span>
+    <button id="connectBtn">▶ Connect to robot</button>
+  </div>
+
+  <div class="sniff-grid">
+
+    <!-- LEFT — stream -->
+    <section class="pane pane-stream">
+      <h2>Live Stream <span class="badge" id="streamCountBadge">0</span></h2>
+      <div class="stream-toolbar">
+        <input type="text" id="filterInput" placeholder="filter hex/ASCII…" />
+        <button id="autoScrollBtn" class="on" title="Auto-scroll">⇣ AUTO</button>
+        <button id="pauseBtn" title="Pause stream">⏸ PAUSE</button>
+        <button id="clearBtn" title="Clear stream">✕ CLEAR</button>
+        <label><input type="checkbox" id="hideNoiseChk" /> hide polls</label>
+      </div>
+      <div class="stream-cols">
+        <div class="stream-col">
+          <header><span>TX</span><span class="arrow tx">→ phone to bot</span></header>
+          <div class="stream-list" id="txList"></div>
+        </div>
+        <div class="stream-col">
+          <header><span>RX</span><span class="arrow rx">← bot to phone</span></header>
+          <div class="stream-list" id="rxList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER — decoder -->
+    <section class="pane pane-decoder">
+      <h2>Decoder <span class="badge" id="decoderBadge">click any row</span></h2>
+      <div class="decoder-empty" id="decoderEmpty">Click a row in the live stream to decode it.</div>
+      <div class="decoder-body" id="decoderBody" style="display:none">
+        <div class="decoder-section decoder-verb">
+          <h3>Verb</h3>
+          <div class="v-name" id="decVerbName">—</div>
+          <div class="v-desc" id="decVerbDesc"></div>
+        </div>
+        <div class="decoder-section">
+          <h3>Raw hex</h3>
+          <div class="decoder-hex" id="decHex">—</div>
+        </div>
+        <div class="decoder-section">
+          <h3>ASCII annotation</h3>
+          <div class="decoder-ascii" id="decAscii">—</div>
+        </div>
+        <div class="decoder-section">
+          <h3>Byte breakdown</h3>
+          <table class="byte-table" id="decBytes">
+            <thead><tr><th>#</th><th>HEX</th><th>DEC</th><th>CHAR</th><th>NOTE</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="decoder-actions">
+          <button id="replayThisBtn">▶ Replay this</button>
+          <button id="addToQueueBtn" class="ghost">+ Add to queue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT — stats + replay -->
+    <aside class="pane pane-stats">
+      <h2>Stats <span class="badge" id="rateBadge">0 fps</span></h2>
+
+      <div class="stats-section">
+        <h3>Counters</h3>
+        <div class="counter-grid">
+          <div class="counter tx"><div class="lbl">TX bytes</div><div class="val" id="cTxBytes">0</div></div>
+          <div class="counter rx"><div class="lbl">RX bytes</div><div class="val" id="cRxBytes">0</div></div>
+          <div class="counter"><div class="lbl">Frames/s</div><div class="val" id="cFps">0</div></div>
+          <div class="counter"><div class="lbl">Cmds</div><div class="val" id="cCmds">0</div></div>
+        </div>
+      </div>
+
+      <div class="stats-section">
+        <h3>Top verbs</h3>
+        <div class="top-verbs" id="topVerbs"><div class="replay-empty">no traffic yet</div></div>
+      </div>
+
+      <div class="stats-section">
+        <h3>Replay queue</h3>
+        <div class="replay-list" id="replayList"><div class="replay-empty">drop rows here…</div></div>
+        <div class="replay-controls">
+          <label>delay <input type="number" id="replayDelay" value="200" min="0" max="5000" step="50" /> ms</label>
+          <button id="replayAllBtn">▶ Replay all</button>
+          <button id="replayClearBtn" class="ghost">Clear</button>
+        </div>
+      </div>
+
+      <div class="stats-section">
+        <h3>Capture</h3>
+        <div class="cap-controls">
+          <button id="capSaveBtn">💾 Save</button>
+          <button id="capDownloadBtn">⬇ JSON</button>
+          <select id="capLoadSel"><option value="">— load saved —</option></select>
+          <label for="capImportInput">📂 Import</label>
+          <input type="file" id="capImportInput" accept=".json,application/json" />
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  // ── verb dictionary ─────────────────────────────────────────
+  const VERBS = {
+    'M':     { fam: 'motor',  label: 'Motor',
+               decode: (a) => {
+                 const [L, R] = (a || '').split(',').map(n => parseInt(n, 10));
+                 if (Number.isNaN(L) || Number.isNaN(R)) return 'Motor command (malformed)';
+                 const dir = L > 0 && R > 0 ? 'forward' : L < 0 && R < 0 ? 'reverse'
+                            : L > R ? 'turn right' : R > L ? 'turn left' : L === 0 ? 'idle' : 'mixed';
+                 return `Motor: L=${L} R=${R} (${dir})`;
+               } },
+    'STOP':  { fam: 'stop',   label: 'Stop', decode: () => 'Halt all motors' },
+    'BUZZ':  { fam: 'sensor', label: 'Buzz',
+               decode: (a) => a ? `Buzzer: freq=${a} Hz` : 'Buzzer (no arg)' },
+    'TONE':  { fam: 'sensor', label: 'Tone',
+               decode: (a) => {
+                 const [hz, ms] = (a || '').split(',');
+                 return hz ? `Tone: ${hz} Hz for ${ms || '?'} ms` : 'Tone (no arg)';
+               } },
+    'LED':   { fam: 'led',    label: 'LED',
+               decode: (a) => a ? `LED state = ${a}` : 'LED toggle' },
+    'RGB':   { fam: 'led',    label: 'RGB',
+               decode: (a) => {
+                 const p = (a || '').split(',');
+                 return p.length >= 4 ? `Pixel ${p[0]}: R=${p[1]} G=${p[2]} B=${p[3]}`
+                                      : `RGB raw: ${a || '?'}`;
+               } },
+    'SRV':   { fam: 'led',    label: 'Servo',
+               decode: (a) => {
+                 const [id, deg] = (a || '').split(',');
+                 return id ? `Servo S${id} → ${deg}°` : 'Servo (no arg)';
+               } },
+    'IR':    { fam: 'sensor', label: 'IR',
+               decode: (a, isPoll) => isPoll ? 'IR poll request' : `IR code received: ${a || '?'}` },
+    'DIST':  { fam: 'sensor', label: 'Ultrasonic',
+               decode: (a, isPoll) => isPoll ? 'Distance poll request' : `Distance = ${a || '?'} cm` },
+    'LINE':  { fam: 'sensor', label: 'Line',
+               decode: (a, isPoll) => isPoll ? 'Line poll request' : `Line sensors = ${a || '?'}` },
+    'BAT':   { fam: 'sensor', label: 'Battery',
+               decode: (a, isPoll) => isPoll ? 'Battery poll request' : `Battery = ${a || '?'}%` },
+    'HEAD':  { fam: 'sensor', label: 'Heading',
+               decode: (a, isPoll) => isPoll ? 'Heading poll request' : `Heading = ${a || '?'}°` },
+    'POLL':  { fam: 'sensor', label: 'Poll',     decode: () => 'Generic sensor poll' },
+    'EDGE':  { fam: 'sensor', label: 'Edge',     decode: (a) => `Edge event: ${a || '?'}` },
+    'HELLO': { fam: 'led',    label: 'Hello',    decode: () => 'Handshake greeting' },
+    'ECHO':  { fam: 'led',    label: 'Echo',     decode: (a) => `Echo: ${a || ''}` },
+    'INFO':  { fam: 'led',    label: 'Info',     decode: (a) => `Info: ${a || ''}` },
+    'ERR':   { fam: 'stop',   label: 'Error',    decode: (a) => `Error: ${a || ''}` },
+  };
+  const POLL_VERBS = new Set(['POLL', 'DIST?', 'LINE?', 'IR?', 'BAT?', 'HEAD?']);
+
+  function classify(line) {
+    const text = (line || '').trim();
+    // Match prefix VERB followed by ':' or '?' or end.
+    const m = text.match(/^([A-Z]+)([:?])?(.*)$/);
+    if (!m) return { verb: null, op: null, args: text, fam: null, label: 'unknown', isPoll: false };
+    const verb = m[1];
+    const op   = m[2] || '';
+    const args = m[3] || '';
+    const isPoll = op === '?';
+    const def = VERBS[verb] || (verb === 'STOP' ? VERBS.STOP : null);
+    return {
+      verb,
+      op,
+      args,
+      isPoll,
+      fam:   def ? def.fam   : null,
+      label: def ? def.label : verb,
+      decode: def ? def.decode : null,
+    };
+  }
+
+  // ── state ────────────────────────────────────────────────────
+  const STATE = {
+    rows: [],           // {id, dir, ts, text, bytes:Uint8Array, cls}
+    nextId: 1,
+    paused: false,
+    autoScroll: true,
+    hideNoise: false,
+    filterText: '',
+    selectedId: null,
+    queue: [],          // [{text}]
+    counts: { txB: 0, rxB: 0, cmds: 0 },
+    verbCounts: new Map(),
+    fpsBuf: [],
+    demo: false,
+  };
+  const MAX_ROWS = 600;
+  const LS_KEY = 'ble-sniffer.captures';
+
+  // ── helpers ──────────────────────────────────────────────────
+  const $ = (id) => document.getElementById(id);
+  function nowTs() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    const ms = String(d.getMilliseconds()).padStart(3, '0');
+    return `${hh}:${mm}:${ss}.${ms}`;
+  }
+  function strBytes(s) {
+    const out = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i) & 0xff;
+    return out;
+  }
+  function hexOf(bytes) {
+    return Array.from(bytes, b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+  }
+  function asciiOf(bytes) {
+    let s = '';
+    for (const b of bytes) s += (b >= 0x20 && b < 0x7f) ? String.fromCharCode(b) : '·';
+    return s;
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  // ── row pipeline ─────────────────────────────────────────────
+  function addLine(dir, text) {
+    if (STATE.paused) return;
+    text = String(text == null ? '' : text);
+    if (!text) return;
+    const bytes = strBytes(text);
+    const cls = classify(text);
+    const row = {
+      id: STATE.nextId++,
+      dir,
+      ts: nowTs(),
+      tsEpoch: Date.now(),
+      text,
+      bytes,
+      cls,
+    };
+    STATE.rows.push(row);
+    if (STATE.rows.length > MAX_ROWS) STATE.rows.splice(0, STATE.rows.length - MAX_ROWS);
+    if (dir === 'tx') STATE.counts.txB += bytes.length + 1; else STATE.counts.rxB += bytes.length + 1;
+    STATE.counts.cmds += 1;
+    STATE.fpsBuf.push(Date.now());
+    const vk = cls.verb || '?';
+    STATE.verbCounts.set(vk, (STATE.verbCounts.get(vk) || 0) + 1);
+    renderRow(row);
+    pruneRows();
+    updateStats();
+  }
+
+  function rowMatchesFilter(row) {
+    if (STATE.hideNoise && (row.cls.isPoll || POLL_VERBS.has((row.cls.verb || '') + (row.cls.op || '')))) return false;
+    if (STATE.filterText) {
+      const f = STATE.filterText.toLowerCase();
+      const hex = hexOf(row.bytes).toLowerCase();
+      if (!row.text.toLowerCase().includes(f) && !hex.includes(f)) return false;
+    }
+    return true;
+  }
+
+  function makeRowEl(row) {
+    const el = document.createElement('div');
+    el.className = 'row ' + row.dir + (row.cls.fam ? ' fam-' + row.cls.fam : '');
+    el.dataset.id = row.id;
+    if (row.id === STATE.selectedId) el.classList.add('selected');
+    const arrow = row.dir === 'tx' ? '→' : '←';
+    el.innerHTML =
+      `<span class="ts">${row.ts}</span>` +
+      `<span class="arr">${arrow}</span>` +
+      `<span class="hex">${escapeHtml(hexOf(row.bytes))}</span>` +
+      `<span class="ascii">${escapeHtml(asciiOf(row.bytes))}</span>`;
+    el.addEventListener('click', () => selectRow(row.id));
+    el.draggable = true;
+    el.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', String(row.id));
+      e.dataTransfer.effectAllowed = 'copy';
+    });
+    return el;
+  }
+
+  function renderRow(row) {
+    if (!rowMatchesFilter(row)) return;
+    const list = $(row.dir === 'tx' ? 'txList' : 'rxList');
+    list.appendChild(makeRowEl(row));
+    if (STATE.autoScroll) list.scrollTop = list.scrollHeight;
+  }
+
+  function rerenderAll() {
+    $('txList').innerHTML = '';
+    $('rxList').innerHTML = '';
+    for (const r of STATE.rows) {
+      if (!rowMatchesFilter(r)) continue;
+      const list = $(r.dir === 'tx' ? 'txList' : 'rxList');
+      list.appendChild(makeRowEl(r));
+    }
+    if (STATE.autoScroll) {
+      $('txList').scrollTop = $('txList').scrollHeight;
+      $('rxList').scrollTop = $('rxList').scrollHeight;
+    }
+  }
+
+  function pruneRows() {
+    for (const id of ['txList', 'rxList']) {
+      const list = $(id);
+      while (list.children.length > 300) list.removeChild(list.firstChild);
+    }
+  }
+
+  // ── selection / decoder ──────────────────────────────────────
+  function selectRow(id) {
+    STATE.selectedId = id;
+    document.querySelectorAll('.row.selected').forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll(`.row[data-id="${id}"]`).forEach(el => el.classList.add('selected'));
+    const row = STATE.rows.find(r => r.id === id);
+    if (!row) return;
+    renderDecoder(row);
+  }
+
+  function renderDecoder(row) {
+    $('decoderEmpty').style.display = 'none';
+    $('decoderBody').style.display  = 'flex';
+    $('decoderBadge').textContent   = `${row.dir.toUpperCase()} · ${row.bytes.length}B`;
+
+    const cls = row.cls;
+    const verbDisplay = cls.verb ? (cls.verb + (cls.op || '')) : '?';
+    $('decVerbName').textContent = verbDisplay;
+    let desc;
+    if (cls.decode) desc = cls.decode(cls.args, cls.isPoll);
+    else if (!cls.verb) desc = '(unrecognised — raw text)';
+    else desc = `Unknown verb "${cls.verb}". Args: ${cls.args || '(none)'}`;
+    $('decVerbDesc').textContent = desc;
+
+    $('decHex').textContent   = hexOf(row.bytes);
+    $('decAscii').textContent = row.text;
+
+    const tbody = $('decBytes').querySelector('tbody');
+    tbody.innerHTML = '';
+    row.bytes.forEach((b, i) => {
+      const tr = document.createElement('tr');
+      const ch = (b >= 0x20 && b < 0x7f) ? String.fromCharCode(b) : '·';
+      let note = '';
+      if (i === 0)                              note = 'verb start';
+      else if (b === 0x3a)                      note = 'colon (args)';
+      else if (b === 0x3f)                      note = 'query (poll)';
+      else if (b === 0x2c)                      note = 'separator';
+      else if (b < 0x20)                        note = 'control';
+      else if (b >= 0x30 && b <= 0x39)          note = 'digit';
+      else if ((b >= 0x41 && b <= 0x5a) ||
+               (b >= 0x61 && b <= 0x7a))         note = 'letter';
+      tr.innerHTML =
+        `<td>${i}</td>` +
+        `<td class="bhex">0x${b.toString(16).toUpperCase().padStart(2, '0')}</td>` +
+        `<td class="bdec">${b}</td>` +
+        `<td class="basc">${escapeHtml(ch)}</td>` +
+        `<td>${note}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ── stats ────────────────────────────────────────────────────
+  function updateStats() {
+    $('cTxBytes').textContent = STATE.counts.txB;
+    $('cRxBytes').textContent = STATE.counts.rxB;
+    $('cCmds').textContent    = STATE.counts.cmds;
+    $('streamCountBadge').textContent = STATE.rows.length + ' rows';
+    renderTopVerbs();
+  }
+  function tickFps() {
+    const cutoff = Date.now() - 1000;
+    while (STATE.fpsBuf.length && STATE.fpsBuf[0] < cutoff) STATE.fpsBuf.shift();
+    const fps = STATE.fpsBuf.length;
+    $('cFps').textContent  = fps;
+    $('rateBadge').textContent = fps + ' fps';
+  }
+  function renderTopVerbs() {
+    const arr = Array.from(STATE.verbCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const host = $('topVerbs');
+    if (!arr.length) { host.innerHTML = '<div class="replay-empty">no traffic yet</div>'; return; }
+    host.innerHTML = '';
+    for (const [v, n] of arr) {
+      const el = document.createElement('div');
+      el.className = 'top-verb';
+      el.innerHTML = `<span class="vlabel">${escapeHtml(v)}</span><span class="vcount">${n}</span>`;
+      host.appendChild(el);
+    }
+  }
+
+  // ── replay queue ─────────────────────────────────────────────
+  function renderQueue() {
+    const host = $('replayList');
+    host.innerHTML = '';
+    if (!STATE.queue.length) {
+      host.innerHTML = '<div class="replay-empty">drop rows here…</div>';
+      return;
+    }
+    STATE.queue.forEach((q, i) => {
+      const el = document.createElement('div');
+      el.className = 'replay-item';
+      el.innerHTML = `<span class="rverb">${escapeHtml(q.text)}</span><button data-i="${i}" title="remove">✕</button>`;
+      el.querySelector('button').addEventListener('click', () => {
+        STATE.queue.splice(i, 1); renderQueue();
+      });
+      host.appendChild(el);
+    });
+  }
+  function queueAdd(text) {
+    STATE.queue.push({ text });
+    renderQueue();
+  }
+  async function replayAll() {
+    if (!STATE.queue.length) return;
+    const delay = Math.max(0, parseInt($('replayDelay').value, 10) || 0);
+    const btn = $('replayAllBtn');
+    btn.disabled = true;
+    try {
+      for (const q of STATE.queue) {
+        sendOut(q.text);
+        await new Promise(r => setTimeout(r, delay));
+      }
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // ── send (outgoing wrapper) ──────────────────────────────────
+  function sendOut(text) {
+    // ble.js declares sendLine as a script-top function (bare name).
+    if (typeof window.isConnected !== 'undefined' && window.isConnected) {
+      // some browsers expose; fall through anyway
+    }
+    let sent = false;
+    try {
+      // bare-name lookup via indirect eval, safe because sendLine is
+      // a top-level function declaration in ble.js.
+      // eslint-disable-next-line no-eval
+      const fn = (0, eval)('typeof sendLine === "function" ? sendLine : null');
+      const conn = (0, eval)('typeof isConnected !== "undefined" ? isConnected : false');
+      if (fn && conn) { fn(text); sent = true; }
+    } catch (e) { /* noop */ }
+    // Always log the TX locally so user sees their replay even in demo mode.
+    addLine('tx', text);
+    return sent;
+  }
+
+  // ── outgoing capture: hook sendLine so other lab UI also gets logged ─
+  function installTxHook() {
+    try {
+      // eslint-disable-next-line no-eval
+      const orig = (0, eval)('typeof sendLine === "function" ? sendLine : null');
+      if (!orig || orig.__sniffed) return;
+      const wrapped = function (line) {
+        try { addLine('tx', line); } catch (e) {}
+        return orig.apply(this, arguments);
+      };
+      wrapped.__sniffed = true;
+      // Patch global binding (script-top let declared by ble.js).
+      // eslint-disable-next-line no-eval
+      (0, eval)('sendLine = wrapped');
+      window.__sniffOrigSend = orig;
+    } catch (e) { /* the let binding may resist patch in strict mode */ }
+  }
+
+  // ── BLE hook chaining ────────────────────────────────────────
+  function installRxHook() {
+    if (!window.RobiBle) return;
+    const prev = window.RobiBle.onRxLine;
+    window.RobiBle.onRxLine = function (line) {
+      try { addLine('rx', line); } catch (e) {}
+      if (typeof prev === 'function') { try { prev(line); } catch (e) {} }
+    };
+    const prevStatus = window.RobiBle.onStatus;
+    window.RobiBle.onStatus = function (state, name) {
+      const bar = $('connBar'), st = $('connStatus'), btn = $('connectBtn');
+      if (state) {
+        bar.classList.add('connected');
+        st.innerHTML = '<span class="dot"></span>CONNECTED · ' + (name || '');
+        btn.textContent = '⏏ Disconnect';
+        btn.classList.add('disconnect');
+        document.body.classList.remove('demo');
+        STATE.demo = false;
+        // Re-install TX hook now that ble.js has wired writeChar.
+        installTxHook();
+      } else {
+        bar.classList.remove('connected');
+        st.innerHTML = '<span class="dot"></span>NOT CONNECTED';
+        btn.textContent = '▶ Connect to robot';
+        btn.classList.remove('disconnect');
+      }
+      if (typeof prevStatus === 'function') { try { prevStatus(state, name); } catch (e) {} }
+    };
+  }
+
+  // ── demo stream ──────────────────────────────────────────────
+  const DEMO_FRAMES = [
+    { dir: 'tx', t: () => `M:${(Math.random()*120-60)|0},${(Math.random()*120-60)|0}` },
+    { dir: 'tx', t: () => 'DIST?' },
+    { dir: 'rx', t: () => 'DIST:' + (10 + (Math.random()*180)|0) },
+    { dir: 'tx', t: () => 'LINE?' },
+    { dir: 'rx', t: () => 'LINE:' + (Math.random() < 0.5 ? '0,0' : '1,0') },
+    { dir: 'tx', t: () => 'LED:' + (Math.random() < 0.5 ? 'ON' : 'OFF') },
+    { dir: 'tx', t: () => `RGB:0,${(Math.random()*255)|0},${(Math.random()*255)|0},${(Math.random()*255)|0}` },
+    { dir: 'tx', t: () => `BUZZ:${440 + ((Math.random()*440)|0)}` },
+    { dir: 'tx', t: () => 'STOP' },
+    { dir: 'rx', t: () => 'BAT:' + (60 + ((Math.random()*40)|0)) },
+    { dir: 'rx', t: () => 'IR:' + (0x10 + ((Math.random()*16)|0)).toString(16).toUpperCase() },
+    { dir: 'tx', t: () => `SRV:1,${(Math.random()*180)|0}` },
+    { dir: 'rx', t: () => 'INFO:READY' },
+  ];
+  let demoTimer = null;
+  function startDemo() {
+    if (demoTimer) return;
+    STATE.demo = true;
+    document.body.classList.add('demo');
+    demoTimer = setInterval(() => {
+      // skip if real connection has come up
+      let conn = false;
+      try { conn = (0, eval)('typeof isConnected !== "undefined" ? isConnected : false'); } catch (e) {}
+      if (conn) { stopDemo(); return; }
+      const f = DEMO_FRAMES[(Math.random() * DEMO_FRAMES.length) | 0];
+      addLine(f.dir, f.t());
+    }, 480);
+  }
+  function stopDemo() {
+    if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+    document.body.classList.remove('demo');
+    STATE.demo = false;
+  }
+
+  // ── capture save / load ──────────────────────────────────────
+  function loadSavedIndex() {
+    try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); }
+    catch (e) { return {}; }
+  }
+  function refreshLoadSelect() {
+    const sel = $('capLoadSel');
+    const map = loadSavedIndex();
+    sel.innerHTML = '<option value="">— load saved —</option>';
+    Object.keys(map).forEach(k => {
+      const o = document.createElement('option');
+      o.value = k; o.textContent = k + ' (' + (map[k].rows ? map[k].rows.length : '?') + ')';
+      sel.appendChild(o);
+    });
+  }
+  function captureSnapshot() {
+    return {
+      version: 1,
+      created: new Date().toISOString(),
+      rows: STATE.rows.map(r => ({ id: r.id, dir: r.dir, ts: r.ts, tsEpoch: r.tsEpoch, text: r.text })),
+    };
+  }
+  function applyCapture(cap) {
+    if (!cap || !Array.isArray(cap.rows)) return;
+    STATE.rows = []; STATE.selectedId = null;
+    STATE.counts = { txB: 0, rxB: 0, cmds: 0 };
+    STATE.verbCounts = new Map();
+    cap.rows.forEach(r => {
+      const bytes = strBytes(r.text);
+      const cls = classify(r.text);
+      STATE.rows.push({ id: STATE.nextId++, dir: r.dir, ts: r.ts || nowTs(), tsEpoch: r.tsEpoch || Date.now(), text: r.text, bytes, cls });
+      if (r.dir === 'tx') STATE.counts.txB += bytes.length + 1; else STATE.counts.rxB += bytes.length + 1;
+      STATE.counts.cmds += 1;
+      const vk = cls.verb || '?';
+      STATE.verbCounts.set(vk, (STATE.verbCounts.get(vk) || 0) + 1);
+    });
+    rerenderAll();
+    updateStats();
+  }
+  function saveCapture() {
+    const name = prompt('Capture name?', 'cap-' + new Date().toISOString().replace(/[:.]/g,'-').slice(0,19));
+    if (!name) return;
+    const map = loadSavedIndex();
+    map[name] = captureSnapshot();
+    try { localStorage.setItem(LS_KEY, JSON.stringify(map)); }
+    catch (e) { alert('Save failed: ' + e.message); return; }
+    refreshLoadSelect();
+  }
+  function downloadCapture() {
+    const cap = captureSnapshot();
+    const blob = new Blob([JSON.stringify(cap, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'ble-sniffer-' + Date.now() + '.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+  }
+  function importCaptureFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try { applyCapture(JSON.parse(reader.result)); }
+      catch (e) { alert('Import failed: ' + e.message); }
+    };
+    reader.readAsText(file);
+  }
+
+  // ── wire UI ──────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    installRxHook();
+    installTxHook(); // first attempt; status-hook re-tries after connect
+
+    // toolbar
+    $('autoScrollBtn').addEventListener('click', () => {
+      STATE.autoScroll = !STATE.autoScroll;
+      $('autoScrollBtn').classList.toggle('on', STATE.autoScroll);
+    });
+    $('pauseBtn').addEventListener('click', () => {
+      STATE.paused = !STATE.paused;
+      $('pauseBtn').classList.toggle('on', STATE.paused);
+      $('pauseBtn').textContent = STATE.paused ? '▶ RESUME' : '⏸ PAUSE';
+    });
+    $('clearBtn').addEventListener('click', () => {
+      STATE.rows = []; STATE.selectedId = null;
+      STATE.counts = { txB: 0, rxB: 0, cmds: 0 };
+      STATE.verbCounts = new Map();
+      $('txList').innerHTML = ''; $('rxList').innerHTML = '';
+      $('decoderEmpty').style.display = 'flex';
+      $('decoderBody').style.display = 'none';
+      $('decoderBadge').textContent = 'click any row';
+      updateStats();
+    });
+    $('filterInput').addEventListener('input', (e) => {
+      STATE.filterText = e.target.value || '';
+      rerenderAll();
+    });
+    $('hideNoiseChk').addEventListener('change', (e) => {
+      STATE.hideNoise = !!e.target.checked;
+      rerenderAll();
+    });
+
+    // decoder buttons
+    $('replayThisBtn').addEventListener('click', () => {
+      const row = STATE.rows.find(r => r.id === STATE.selectedId);
+      if (row) sendOut(row.text);
+    });
+    $('addToQueueBtn').addEventListener('click', () => {
+      const row = STATE.rows.find(r => r.id === STATE.selectedId);
+      if (row) queueAdd(row.text);
+    });
+
+    // queue drag-drop
+    const ql = $('replayList');
+    ql.addEventListener('dragover', (e) => { e.preventDefault(); ql.classList.add('over'); });
+    ql.addEventListener('dragleave', () => ql.classList.remove('over'));
+    ql.addEventListener('drop', (e) => {
+      e.preventDefault();
+      ql.classList.remove('over');
+      const id = parseInt(e.dataTransfer.getData('text/plain'), 10);
+      const row = STATE.rows.find(r => r.id === id);
+      if (row) queueAdd(row.text);
+    });
+    $('replayAllBtn').addEventListener('click', replayAll);
+    $('replayClearBtn').addEventListener('click', () => { STATE.queue = []; renderQueue(); });
+
+    // capture buttons
+    $('capSaveBtn').addEventListener('click', saveCapture);
+    $('capDownloadBtn').addEventListener('click', downloadCapture);
+    $('capLoadSel').addEventListener('change', (e) => {
+      const k = e.target.value; if (!k) return;
+      const map = loadSavedIndex();
+      if (map[k]) applyCapture(map[k]);
+      e.target.value = '';
+    });
+    $('capImportInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0]; if (f) importCaptureFile(f);
+      e.target.value = '';
+    });
+    refreshLoadSelect();
+
+    // connect button — bare-name lookup like joystick-lab.html
+    $('connectBtn').addEventListener('click', () => {
+      try {
+        // eslint-disable-next-line no-eval
+        const conn = (0, eval)('typeof isConnected !== "undefined" ? isConnected : false');
+        if (conn) {
+          // eslint-disable-next-line no-eval
+          (0, eval)('typeof disconnect === "function" && disconnect()');
+        } else {
+          // eslint-disable-next-line no-eval
+          (0, eval)('typeof connect === "function" && connect()');
+        }
+      } catch (e) { console.warn('[sniffer] connect failed', e); }
+    });
+
+    // demo if not connected after 800 ms
+    setTimeout(() => {
+      let conn = false;
+      try { conn = (0, eval)('typeof isConnected !== "undefined" ? isConnected : false'); } catch (e) {}
+      if (!conn) startDemo();
+    }, 800);
+
+    // periodic fps tick
+    setInterval(tickFps, 250);
+    renderQueue();
+    updateStats();
+  });
+
+})();
+</script>
+</body>
+</html>

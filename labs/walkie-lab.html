@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Walkie Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<!-- ble-shim + ble.js loaded for convention; this lab rolls its own
+     multi-device manager (WalkieBle) since js/ble.js holds a single
+     global writeChar that can't drive 4 robots at once. -->
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  :root {
+    --panel:  var(--bg-card, #0f1620);
+    --panel2: var(--bg-soft, #0a1018);
+    --border: var(--border, #1f2a3a);
+    --text:   var(--text, #e6edf3);
+    --muted:  var(--steel, #94a3b8);
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+  }
+  body { margin: 0; min-height: 100vh; background: var(--bg, #0a1018); color: var(--text); font-family: var(--font-body, system-ui, sans-serif); }
+  .lab-wrap { max-width: 1280px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  /* HERO */
+  .lab-hero { text-align: center; padding: 18px 12px 12px; }
+  .lab-hero h1 { font-family: var(--font-display, inherit); color: var(--cyan); font-size: clamp(1.7rem, 4.5vw, 2.4rem); margin: 0 0 6px; }
+  .lab-hero p { color: var(--muted); margin: 0 auto 12px; max-width: 760px; line-height: 1.5; }
+
+  /* BANNER */
+  .demo-banner {
+    margin: 0 0 12px; padding: 10px 14px; border-radius: 10px;
+    background: color-mix(in srgb, var(--amber) 12%, transparent);
+    border: 1px dashed var(--amber); color: var(--amber);
+    font-size: 0.85rem; display: none;
+  }
+  .demo-banner.on { display: block; }
+
+  /* MAIN GRID: 3 columns (channel | roster | log) */
+  .main-grid { display: grid; grid-template-columns: 280px 1fr 380px; gap: 14px; align-items: start; }
+  @media (max-width: 1100px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; }
+  .panel h2 { margin: 0 0 10px; color: var(--cyan); font-size: 1.05rem; font-family: var(--font-display, inherit); }
+  .panel h3 { margin: 0 0 8px; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); font-family: var(--font-tech, monospace); }
+
+  /* CHANNEL CONFIG (LEFT) */
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; font-family: var(--font-tech, monospace); }
+  .field input, .field select {
+    width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px;
+    background: var(--panel2); border: 1.5px solid var(--border); color: var(--text);
+    font-family: 'JetBrains Mono', monospace; font-size: 0.92rem;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--cyan); }
+  .pwr-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .pwr-row button {
+    padding: 8px 4px; border-radius: 7px; border: 1.5px solid var(--border);
+    background: var(--panel2); color: var(--muted); cursor: pointer;
+    font-family: var(--font-tech, monospace); font-size: 0.75rem; letter-spacing: 0.06em; font-weight: 700;
+  }
+  .pwr-row button.on { border-color: var(--cyan); color: var(--cyan); background: color-mix(in srgb, var(--cyan) 12%, transparent); }
+  .pwr-row button:hover { color: var(--text); }
+
+  .ch-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .ch-actions button {
+    padding: 10px 8px; border-radius: 9px; border: 2px solid;
+    background: transparent; cursor: pointer; font-weight: 800;
+    font-family: inherit; font-size: 0.85rem; letter-spacing: 0.04em;
+  }
+  .btn-join { border-color: var(--neon); color: var(--neon); }
+  .btn-join:hover { background: color-mix(in srgb, var(--neon) 14%, transparent); }
+  .btn-leave { border-color: var(--red); color: var(--red); }
+  .btn-leave:hover { background: color-mix(in srgb, var(--red) 14%, transparent); }
+
+  /* STATUS CHIPS */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip {
+    padding: 4px 10px; border-radius: 999px; border: 1.5px solid var(--border);
+    background: var(--panel2); color: var(--muted);
+    font-family: var(--font-tech, monospace); font-size: 0.7rem; letter-spacing: 0.08em;
+    font-weight: 700; text-transform: uppercase;
+  }
+  .chip.on { border-color: var(--neon); color: var(--neon); }
+  .chip.tx { border-color: var(--cyan); color: var(--cyan); animation: pulse 0.4s ease-out; }
+  .chip.rx { border-color: var(--amber); color: var(--amber); animation: pulse 0.4s ease-out; }
+  .chip.off { border-color: var(--red); color: var(--red); }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+  /* SCANNER */
+  .scanner { margin-top: 14px; }
+  .scan-bar-row {
+    display: grid; grid-template-columns: repeat(14, 1fr); gap: 2px;
+    margin-bottom: 4px;
+  }
+  .scan-bar {
+    height: 14px; border-radius: 2px; cursor: pointer;
+    background: color-mix(in srgb, var(--cyan) 8%, var(--panel2));
+    border: 1px solid transparent;
+    position: relative;
+  }
+  .scan-bar:hover { border-color: var(--cyan); }
+  .scan-bar.active { border-color: var(--neon); box-shadow: 0 0 6px color-mix(in srgb, var(--neon) 60%, transparent); }
+  .scan-info { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; }
+  .scan-info b { color: var(--cyan); }
+  .scan-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .scan-actions button {
+    flex: 1; padding: 7px 4px; border-radius: 7px; border: 1.5px solid var(--border);
+    background: var(--panel2); color: var(--muted); cursor: pointer;
+    font-family: var(--font-tech, monospace); font-size: 0.72rem; letter-spacing: 0.06em; font-weight: 700;
+  }
+  .scan-actions button:hover { border-color: var(--amber); color: var(--amber); }
+
+  /* BOT ROSTER (CENTER) */
+  .roster-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 600px) { .roster-grid { grid-template-columns: 1fr; } }
+  .bot-card {
+    background: var(--panel2); border: 2px solid var(--border); border-radius: 12px;
+    padding: 12px; display: flex; flex-direction: column; gap: 6px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .bot-card.connected { border-color: var(--neon); box-shadow: 0 0 0 1px color-mix(in srgb, var(--neon) 30%, transparent); }
+  .bot-card.demo { border-color: var(--amber); border-style: dashed; }
+  .bot-card.tx-flash { box-shadow: 0 0 0 2px var(--cyan); }
+  .bot-card.rx-flash { box-shadow: 0 0 0 2px var(--amber); }
+  .bot-head { display: flex; align-items: center; justify-content: space-between; }
+  .bot-tag { font-family: var(--font-display, monospace); font-size: 1.4rem; font-weight: 800; color: var(--cyan); letter-spacing: 0.05em; }
+  .bot-card.connected .bot-tag { color: var(--neon); }
+  .bot-card.demo .bot-tag { color: var(--amber); }
+  .bot-state { font-family: var(--font-tech, monospace); font-size: 0.68rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  .bot-card.connected .bot-state { color: var(--neon); }
+  .bot-name { font-size: 0.82rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bot-name.empty { color: var(--muted); font-style: italic; }
+  .bot-meta { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .bot-meta .v { color: var(--amber); }
+  .bot-meta .vv { color: var(--cyan); }
+  .bot-btns { display: flex; gap: 4px; margin-top: 4px; }
+  .bot-btns button {
+    flex: 1; padding: 6px 4px; border-radius: 6px; border: 1.5px solid var(--cyan);
+    background: transparent; color: var(--cyan); cursor: pointer; font-weight: 700;
+    font-size: 0.74rem; font-family: inherit; letter-spacing: 0.04em;
+  }
+  .bot-btns button:hover { background: color-mix(in srgb, var(--cyan) 18%, transparent); }
+  .bot-btns button.disconnect { border-color: var(--red); color: var(--red); }
+  .bot-btns button.disconnect:hover { background: color-mix(in srgb, var(--red) 18%, transparent); }
+  .bot-btns button.beacon { border-color: var(--amber); color: var(--amber); }
+  .bot-btns button.beacon:hover { background: color-mix(in srgb, var(--amber) 18%, transparent); }
+
+  /* TRAFFIC LOG (RIGHT) */
+  .log-filters { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  .log-filters button {
+    padding: 4px 8px; border-radius: 5px; border: 1.5px solid var(--border);
+    background: var(--panel2); color: var(--muted); cursor: pointer;
+    font-family: var(--font-tech, monospace); font-size: 0.68rem; letter-spacing: 0.06em; font-weight: 700;
+  }
+  .log-filters button.on { border-color: var(--cyan); color: var(--cyan); }
+  .log-filters button:hover { color: var(--text); }
+  .log-feed {
+    background: #05080d; border: 1px solid var(--border); border-radius: 8px;
+    height: 480px; overflow-y: auto; padding: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; line-height: 1.55;
+  }
+  .log-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log-row .ts { color: var(--muted); }
+  .log-row .bot { color: var(--cyan); font-weight: 700; padding: 0 4px; }
+  .log-row .dir-tx { color: var(--cyan); }
+  .log-row .dir-rx { color: var(--amber); }
+  .log-row .dir-sys { color: var(--muted); }
+  .log-row .pl { color: var(--text); padding-left: 4px; }
+  .log-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .log-actions button {
+    padding: 7px 4px; border-radius: 7px; border: 1.5px solid var(--border);
+    background: var(--panel2); color: var(--muted); cursor: pointer;
+    font-family: var(--font-tech, monospace); font-size: 0.72rem; letter-spacing: 0.06em; font-weight: 700;
+  }
+  .log-actions button:hover { border-color: var(--cyan); color: var(--cyan); }
+
+  /* MOBILE */
+  @media (max-width: 520px) { html, body { overflow-x: hidden; } }
+</style>
+</head>
+<body>
+
+<div class="wd-band wd-band-top"></div>
+<header class="wd-header">
+  <div class="title-block">
+    <div class="logo-mark">▣</div>
+    <div>
+      <h1 class="brand">Maqueen Lab // Walkie Lab</h1>
+      <div class="subtitle">Off-grid bot ↔ bot radio chat · control room for micro:bit RADIO channels · foundation for swarm work</div>
+    </div>
+  </div>
+  <div class="wd-header-right">
+    <a class="wd-select" href="../index.html" style="text-decoration:none;">🤖 Robot App</a>
+    <a class="wd-select" href="index.html" style="text-decoration:none;">🧪 Labs</a>
+    <a class="wd-select" href="../workshops/hub.html" style="text-decoration:none;">🏠 Hub</a>
+  </div>
+</header>
+
+<div class="lab-wrap">
+
+<section class="lab-hero">
+  <h1>📡 Walkie Lab</h1>
+  <p>Phone-free bot-to-bot radio chat using the micro:bit RADIO. The phone here is the <em>control room</em> — it pairs robots, picks a channel + group, and visualizes traffic. Once the bots are listening, they talk to each other on their own. No internet, no router, no phone in the loop.</p>
+</section>
+
+<div class="demo-banner" id="demoBanner">
+  <strong>DEMO MODE:</strong> Fewer than 2 bots connected — the roster + log are showing simulated chatter. Connect 2 or more real Maqueens to see real radio traffic.
+</div>
+
+<div class="main-grid">
+
+  <!-- LEFT: CHANNEL CONFIG -->
+  <div class="panel">
+    <h2>📻 Channel Config</h2>
+
+    <div class="field">
+      <label for="chNum">Channel (0–83)</label>
+      <input id="chNum" type="number" min="0" max="83" value="7" />
+    </div>
+
+    <div class="field">
+      <label for="chGroup">Group code (0–255)</label>
+      <input id="chGroup" type="number" min="0" max="255" value="42" />
+    </div>
+
+    <div class="field">
+      <label>Power level</label>
+      <div class="pwr-row" id="pwrRow">
+        <button data-pwr="low">LOW</button>
+        <button data-pwr="med" class="on">MED</button>
+        <button data-pwr="high">HIGH</button>
+      </div>
+    </div>
+
+    <div class="ch-actions">
+      <button class="btn-join" id="btnJoin">▶ JOIN</button>
+      <button class="btn-leave" id="btnLeave">■ LEAVE</button>
+    </div>
+
+    <div class="chip-row">
+      <span class="chip off" id="chipState">OFFLINE</span>
+      <span class="chip" id="chipTx">TX 0</span>
+      <span class="chip" id="chipRx">RX 0</span>
+    </div>
+
+    <!-- SCANNER -->
+    <div class="scanner">
+      <h3>📶 Channel scanner</h3>
+      <div class="scan-bar-row" id="scanBars"><!-- 84 bars (0..83), 6 rows of 14 --></div>
+      <div class="scan-bar-row" id="scanBars2"></div>
+      <div class="scan-bar-row" id="scanBars3"></div>
+      <div class="scan-bar-row" id="scanBars4"></div>
+      <div class="scan-bar-row" id="scanBars5"></div>
+      <div class="scan-bar-row" id="scanBars6"></div>
+      <div class="scan-info">
+        <span>Selected: <b id="scanSel">7</b></span>
+        <span id="scanRssi">rssi ~ — dBm</span>
+      </div>
+      <div class="scan-actions">
+        <button id="btnSweep">⟳ Sweep</button>
+        <button id="btnJoinSel">→ Join selected</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: BOT ROSTER -->
+  <div class="panel">
+    <h2>🤖 Bot Roster</h2>
+    <div class="roster-grid" id="rosterGrid"><!-- filled by JS --></div>
+  </div>
+
+  <!-- RIGHT: TRAFFIC LOG -->
+  <div class="panel">
+    <h2>📜 Traffic Log</h2>
+    <div class="log-filters">
+      <button data-flt="dir-all" class="on">ALL</button>
+      <button data-flt="dir-tx">TX</button>
+      <button data-flt="dir-rx">RX</button>
+      <button data-flt="bot-all" class="on">·BOTS</button>
+      <button data-flt="bot-A">A</button>
+      <button data-flt="bot-B">B</button>
+      <button data-flt="bot-C">C</button>
+      <button data-flt="bot-D">D</button>
+    </div>
+    <div class="log-feed" id="logFeed"></div>
+    <div class="log-actions">
+      <button id="btnClearLog">🗑 Clear</button>
+      <button id="btnSaveLog">💾 Save JSON</button>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- /.lab-wrap -->
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<script>
+'use strict';
+// =========================================================================
+// WALKIE LAB — multi-device BLE manager (rolls our own; ble.js holds only
+// one writeChar global, which can't drive 4 bots at once).
+//
+// Most "verbs" are STUBS: they emit UART lines (WALKIE_JOIN, WALKIE_LEAVE,
+// WALKIE_BEACON) over the wire. The actual micro:bit RADIO send happens on
+// the bot's MakeCode/Python firmware — the host bridge here is a control
+// room, not a packet router.
+// =========================================================================
+const SLOT_TAGS = ['A', 'B', 'C', 'D'];
+const UART_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+
+const BOT_COLOR = { A: '#ff5566', B: '#22d3ee', C: '#a3e635', D: '#fbbf24' };
+
+// ---- Per-slot state ----
+function makeSlot(tag) {
+  return {
+    tag, device: null, server: null, writeChar: null,
+    connected: false, name: '',
+    channel: null, group: null,
+    tx: 0, rx: 0,
+    lastActivity: 0,
+    color: BOT_COLOR[tag],
+  };
+}
+const slots = SLOT_TAGS.map(makeSlot);
+const slotByTag = Object.fromEntries(slots.map(s => [s.tag, s]));
+
+// ---- Channel config state ----
+const chCfg = { channel: 7, group: 42, power: 'med', online: false, tx: 0, rx: 0 };
+
+// ---- LOGGER bridge ----
+function llog(line, level) {
+  if (window.LabLogger && LabLogger.line) LabLogger.line(line, level || 'info');
+  else if (level === 'error') console.error('[walkie]', line);
+  else console.log('[walkie]', line);
+}
+window.RobiBle = {
+  onLog: (l, lv) => llog('[ble.js] ' + l, lv),
+  onStatus: () => {},
+  onRxLine: () => {},
+  onToast: (m, lv) => llog('[toast] ' + m, lv),
+};
+
+// =========================================================================
+// BLE — connect / disconnect / send (per slot)
+// =========================================================================
+async function connectSlot(slot) {
+  if (!navigator.bluetooth) {
+    llog('Web Bluetooth not available in this browser', 'error');
+    return;
+  }
+  try {
+    llog('[' + slot.tag + '] Requesting device...');
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [
+        { namePrefix: 'BBC micro:bit' },
+        { namePrefix: 'BBC Micro:Bit' },
+        { namePrefix: 'uBit' },
+        { namePrefix: 'Ubit' },
+        { namePrefix: 'micro:bit' },
+        { namePrefix: 'Micro:Bit' },
+      ],
+      optionalServices: [UART_SERVICE],
+    });
+    slot.device = device;
+    slot.name = device.name || ('bot-' + slot.tag);
+    device.addEventListener('gattserverdisconnected', () => {
+      slot.connected = false; slot.server = null; slot.writeChar = null;
+      llog('[' + slot.tag + '] disconnected', 'warn');
+      pushLog({ bot: slot.tag, dir: 'sys', payload: 'disconnected' });
+      renderRoster(); recheckDemo();
+    });
+    llog('[' + slot.tag + '] Connecting GATT...');
+    slot.server = await device.gatt.connect();
+    const svc = await slot.server.getPrimaryService(UART_SERVICE);
+    const chars = await svc.getCharacteristics();
+    let wc = null;
+    for (const c of chars) {
+      if (c.properties && (c.properties.writeWithoutResponse || c.properties.write)) { wc = c; break; }
+    }
+    if (!wc) throw new Error('no writable UART char');
+    slot.writeChar = wc;
+
+    // Try to subscribe to a notify char so we can render RX traffic.
+    for (const c of chars) {
+      if (c.properties && c.properties.notify) {
+        try {
+          await c.startNotifications();
+          c.addEventListener('characteristicvaluechanged', (ev) => {
+            const txt = new TextDecoder().decode(ev.target.value);
+            txt.split(/[\r\n]+/).filter(Boolean).forEach(line => onSlotRx(slot, line));
+          });
+        } catch (_) {}
+        break;
+      }
+    }
+
+    slot.connected = true;
+    slot.lastActivity = Date.now();
+    llog('[' + slot.tag + '] Connected to ' + slot.name);
+    pushLog({ bot: slot.tag, dir: 'sys', payload: 'connected ' + slot.name });
+  } catch (err) {
+    llog('[' + slot.tag + '] connect failed: ' + (err && err.message || err), 'error');
+    slot.connected = false; slot.device = null; slot.server = null; slot.writeChar = null;
+  }
+  renderRoster(); recheckDemo();
+}
+
+async function disconnectSlot(slot) {
+  try { if (slot.server && slot.server.connected) slot.server.disconnect(); } catch (_) {}
+  slot.connected = false; slot.server = null; slot.writeChar = null;
+  llog('[' + slot.tag + '] disconnect requested');
+  pushLog({ bot: slot.tag, dir: 'sys', payload: 'leave' });
+  renderRoster(); recheckDemo();
+}
+
+const enc = new TextEncoder();
+async function sendTo(slot, line) {
+  slot.tx++; slot.lastActivity = Date.now();
+  chCfg.tx++;
+  pushLog({ bot: slot.tag, dir: 'tx', payload: line });
+  flashChip('chipTx', 'tx');
+  flashCard(slot, 'tx-flash');
+  if (!slot.connected || !slot.writeChar) return;
+  try {
+    const data = enc.encode(line + '\n');
+    if (slot.writeChar.writeValueWithoutResponse) await slot.writeChar.writeValueWithoutResponse(data);
+    else await slot.writeChar.writeValue(data);
+  } catch (err) {
+    llog('[' + slot.tag + '] tx error: ' + (err && err.message || err), 'error');
+  }
+}
+function broadcast(line) {
+  return Promise.all(slots.filter(s => s.connected).map(s => sendTo(s, line)));
+}
+function broadcastAllSlots(line) {
+  // For commands like JOIN/LEAVE we want to fan out to every slot regardless
+  // of connection, so demo bots also respond visually.
+  return Promise.all(slots.map(s => sendTo(s, line)));
+}
+
+function onSlotRx(slot, line) {
+  slot.rx++; slot.lastActivity = Date.now();
+  chCfg.rx++;
+  pushLog({ bot: slot.tag, dir: 'rx', payload: line });
+  flashChip('chipRx', 'rx');
+  flashCard(slot, 'rx-flash');
+  renderRoster();
+}
+
+// =========================================================================
+// COMMAND VERBS (stubs — bot firmware interprets these)
+// =========================================================================
+function cmdJoin(ch, group, pwr) { return 'WALKIE_JOIN ' + ch + ' ' + group + ' ' + pwr; }
+function cmdLeave()              { return 'WALKIE_LEAVE'; }
+function cmdBeacon(tag)          { return 'WALKIE_BEACON ' + tag; }
+
+// =========================================================================
+// DEMO — if <2 bots connected, simulate channel chatter
+// =========================================================================
+let demoTimer = null;
+function recheckDemo() {
+  const liveCount = slots.filter(s => s.connected).length;
+  const banner = document.getElementById('demoBanner');
+  if (liveCount < 2 && chCfg.online) {
+    banner.classList.add('on');
+    if (!demoTimer) demoTimer = setInterval(demoTick, 1400);
+  } else {
+    banner.classList.remove('on');
+    if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+  }
+  renderRoster();
+}
+const DEMO_PAYLOADS = ['ping', 'hello?', 'beacon', 'follow me', 'over', 'ack', 'on channel'];
+function demoTick() {
+  // Pick a random source slot and a random target — simulate them chatting.
+  const src = slots[Math.floor(Math.random() * slots.length)];
+  const dst = slots[Math.floor(Math.random() * slots.length)];
+  if (src === dst) return;
+  const payload = DEMO_PAYLOADS[Math.floor(Math.random() * DEMO_PAYLOADS.length)];
+  // Source TXes
+  src.tx++; chCfg.tx++; src.lastActivity = Date.now();
+  pushLog({ bot: src.tag, dir: 'tx', payload: 'WALKIE_MSG ' + payload, demo: true });
+  flashChip('chipTx', 'tx'); flashCard(src, 'tx-flash');
+  // Target RXes a moment later
+  setTimeout(() => {
+    dst.rx++; chCfg.rx++; dst.lastActivity = Date.now();
+    pushLog({ bot: dst.tag, dir: 'rx', payload: 'from:' + src.tag + ' "' + payload + '"', demo: true });
+    flashChip('chipRx', 'rx'); flashCard(dst, 'rx-flash');
+    renderRoster();
+  }, 220 + Math.random() * 280);
+  renderRoster();
+}
+
+// =========================================================================
+// RENDER — roster cards
+// =========================================================================
+function renderRoster() {
+  const grid = document.getElementById('rosterGrid');
+  grid.innerHTML = '';
+  for (const s of slots) {
+    const live = s.connected;
+    const demo = !live && chCfg.online;
+    const card = document.createElement('div');
+    card.className = 'bot-card' + (live ? ' connected' : '') + (demo ? ' demo' : '');
+    card.id = 'card-' + s.tag;
+    const ago = s.lastActivity ? Math.round((Date.now() - s.lastActivity) / 1000) : null;
+    card.innerHTML = `
+      <div class="bot-head">
+        <span class="bot-tag">${s.tag}</span>
+        <span class="bot-state">${live ? 'ONLINE' : (demo ? 'DEMO' : 'OFFLINE')}</span>
+      </div>
+      <div class="bot-name ${s.name ? '' : 'empty'}">${s.name || '(no device)'}</div>
+      <div class="bot-meta">
+        <span>ch <span class="v">${s.channel != null ? s.channel : '—'}</span></span>
+        <span>last <span class="v">${ago == null ? '—' : ago + 's'}</span></span>
+        <span>TX <span class="vv">${s.tx}</span></span>
+        <span>RX <span class="vv">${s.rx}</span></span>
+      </div>
+      <div class="bot-btns">
+        ${live
+          ? `<button class="disconnect" data-disc="${s.tag}">Disconnect</button>`
+          : `<button data-conn="${s.tag}">Connect</button>`}
+        <button class="beacon" data-beacon="${s.tag}">Beacon</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+  // Wire buttons
+  grid.querySelectorAll('button[data-conn]').forEach(b =>
+    b.addEventListener('click', () => connectSlot(slotByTag[b.dataset.conn])));
+  grid.querySelectorAll('button[data-disc]').forEach(b =>
+    b.addEventListener('click', () => disconnectSlot(slotByTag[b.dataset.disc])));
+  grid.querySelectorAll('button[data-beacon]').forEach(b =>
+    b.addEventListener('click', () => {
+      const s = slotByTag[b.dataset.beacon];
+      sendTo(s, cmdBeacon(s.tag));
+      // Visualize other bots reacting (demo + visual feedback)
+      for (const other of slots) {
+        if (other === s) continue;
+        setTimeout(() => {
+          other.rx++; chCfg.rx++; other.lastActivity = Date.now();
+          pushLog({ bot: other.tag, dir: 'rx', payload: 'BEACON from ' + s.tag, demo: !other.connected });
+          flashChip('chipRx', 'rx'); flashCard(other, 'rx-flash');
+          renderRoster();
+        }, 200 + Math.random() * 350);
+      }
+    }));
+}
+
+// =========================================================================
+// CHIP / CARD FLASH HELPERS
+// =========================================================================
+function flashChip(id, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('tx', 'rx');
+  // force reflow so the animation re-triggers
+  void el.offsetWidth;
+  el.classList.add(cls);
+  el.textContent = (cls === 'tx' ? 'TX ' + chCfg.tx : 'RX ' + chCfg.rx);
+  setTimeout(() => el.classList.remove(cls), 420);
+}
+function flashCard(slot, cls) {
+  const el = document.getElementById('card-' + slot.tag);
+  if (!el) return;
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove(cls), 360);
+}
+function setOnline(on) {
+  chCfg.online = on;
+  const c = document.getElementById('chipState');
+  c.textContent = on ? 'ONLINE' : 'OFFLINE';
+  c.classList.toggle('on', on);
+  c.classList.toggle('off', !on);
+}
+
+// =========================================================================
+// SCANNER — fake RSSI heat-map (real RSSI not exposed on Web Bluetooth)
+// =========================================================================
+const SCAN = { selected: 7, rssi: new Array(84).fill(0).map(() => 8 + Math.random() * 30) };
+
+function renderScanner() {
+  const rows = ['scanBars', 'scanBars2', 'scanBars3', 'scanBars4', 'scanBars5', 'scanBars6'];
+  let i = 0;
+  for (const rowId of rows) {
+    const row = document.getElementById(rowId);
+    if (!row) continue;
+    row.innerHTML = '';
+    for (let j = 0; j < 14 && i < 84; j++, i++) {
+      const v = SCAN.rssi[i];
+      const ch = i;
+      const intensity = Math.min(1, v / 60);
+      const bar = document.createElement('div');
+      bar.className = 'scan-bar' + (ch === SCAN.selected ? ' active' : '');
+      bar.style.background = `color-mix(in srgb, var(--cyan) ${Math.round(intensity * 80)}%, var(--panel2))`;
+      bar.title = 'ch ' + ch + ' (rssi proxy ' + Math.round(v) + ')';
+      bar.addEventListener('click', () => {
+        SCAN.selected = ch;
+        document.getElementById('chNum').value = ch;
+        document.getElementById('scanSel').textContent = ch;
+        document.getElementById('scanRssi').textContent = 'rssi ~ -' + Math.round(90 - v) + ' dBm';
+        renderScanner();
+      });
+      row.appendChild(bar);
+    }
+  }
+  document.getElementById('scanSel').textContent = SCAN.selected;
+  const v = SCAN.rssi[SCAN.selected] || 0;
+  document.getElementById('scanRssi').textContent = 'rssi ~ -' + Math.round(90 - v) + ' dBm';
+}
+function sweepScanner() {
+  // Animate a sweep from 0..83 updating fake RSSI
+  let i = 0;
+  const id = setInterval(() => {
+    SCAN.rssi[i] = 4 + Math.random() * 60;
+    i++;
+    renderScanner();
+    if (i >= 84) clearInterval(id);
+  }, 22);
+}
+
+// =========================================================================
+// TRAFFIC LOG
+// =========================================================================
+const LOG = [];
+const LOG_FILTER = { dir: 'all', bot: 'all' };
+const MAX_LOG = 300;
+
+function pushLog(entry) {
+  entry.t = Date.now();
+  LOG.push(entry);
+  if (LOG.length > MAX_LOG) LOG.shift();
+  renderLog();
+}
+function fmtTs(t) {
+  const d = new Date(t);
+  return d.toTimeString().slice(0, 8) + '.' + String(d.getMilliseconds()).padStart(3, '0');
+}
+function renderLog() {
+  const feed = document.getElementById('logFeed');
+  if (!feed) return;
+  // Filter
+  const visible = LOG.filter(e => {
+    if (LOG_FILTER.dir !== 'all' && e.dir !== LOG_FILTER.dir) return false;
+    if (LOG_FILTER.bot !== 'all' && e.bot !== LOG_FILTER.bot) return false;
+    return true;
+  });
+  // Render last 200 of visible
+  feed.innerHTML = visible.slice(-200).map(e => {
+    const dirCls = 'dir-' + e.dir;
+    const dirTxt = e.dir === 'tx' ? 'TX' : (e.dir === 'rx' ? 'RX' : '··');
+    const demoMark = e.demo ? '~' : ' ';
+    return `<div class="log-row"><span class="ts">${fmtTs(e.t)}</span>` +
+           `<span class="bot">${e.bot}</span>` +
+           `<span class="${dirCls}">${dirTxt}${demoMark}</span>` +
+           `<span class="pl">${escapeHtml(e.payload)}</span></div>`;
+  }).join('');
+  feed.scrollTop = feed.scrollHeight;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+function saveLogJson() {
+  const blob = new Blob([JSON.stringify(LOG, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  a.href = url; a.download = 'walkie-log-' + stamp + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  llog('Saved ' + LOG.length + ' log entries');
+}
+
+// =========================================================================
+// WIRE UP UI
+// =========================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  // Power buttons
+  document.querySelectorAll('#pwrRow button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('#pwrRow button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      chCfg.power = b.dataset.pwr;
+    });
+  });
+
+  // JOIN / LEAVE
+  document.getElementById('btnJoin').addEventListener('click', () => {
+    const ch = parseInt(document.getElementById('chNum').value, 10) || 0;
+    const grp = parseInt(document.getElementById('chGroup').value, 10) || 0;
+    chCfg.channel = ch; chCfg.group = grp;
+    setOnline(true);
+    for (const s of slots) { s.channel = ch; s.group = grp; }
+    broadcastAllSlots(cmdJoin(ch, grp, chCfg.power));
+    llog('JOIN ch=' + ch + ' group=' + grp + ' pwr=' + chCfg.power);
+    SCAN.selected = ch;
+    renderScanner();
+    recheckDemo();
+  });
+  document.getElementById('btnLeave').addEventListener('click', () => {
+    broadcastAllSlots(cmdLeave());
+    setOnline(false);
+    for (const s of slots) s.channel = null;
+    llog('LEAVE');
+    recheckDemo();
+  });
+
+  // Scanner
+  document.getElementById('btnSweep').addEventListener('click', sweepScanner);
+  document.getElementById('btnJoinSel').addEventListener('click', () => {
+    document.getElementById('chNum').value = SCAN.selected;
+    document.getElementById('btnJoin').click();
+  });
+
+  // Log filters
+  document.querySelectorAll('.log-filters button').forEach(b => {
+    b.addEventListener('click', () => {
+      const f = b.dataset.flt;
+      if (f.startsWith('dir-')) {
+        document.querySelectorAll('.log-filters button[data-flt^="dir-"]').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        LOG_FILTER.dir = f === 'dir-all' ? 'all' : f.slice(4);
+      } else if (f.startsWith('bot-')) {
+        document.querySelectorAll('.log-filters button[data-flt^="bot-"]').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        LOG_FILTER.bot = f === 'bot-all' ? 'all' : f.slice(4);
+      }
+      renderLog();
+    });
+  });
+  document.getElementById('btnClearLog').addEventListener('click', () => {
+    LOG.length = 0; renderLog();
+  });
+  document.getElementById('btnSaveLog').addEventListener('click', saveLogJson);
+
+  // Initial paint
+  renderRoster();
+  renderScanner();
+  setOnline(false);
+  llog('Walkie Lab ready — channel ' + chCfg.channel + ' group ' + chCfg.group);
+
+  // Tick the "last activity" labels every second so they stay current.
+  setInterval(() => { if (slots.some(s => s.lastActivity)) renderRoster(); }, 1000);
+});
+</script>
+</body>
+</html>

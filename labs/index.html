@@ -638,6 +638,198 @@
         </div>
       </a>
 
+      <!-- ═══════════════ 🥷 HACK group ═══════════════ -->
+
+      <!-- BLE Sniffer Lab — live hex dump of every byte phone↔bot. Annotated
+           decoder, replay queue, capture save/load. Mr. Robot vibes. -->
+      <a class="card" href="ble-sniffer-lab.html">
+        <div class="top">
+          <div class="ic">📡</div>
+          <div>
+            <h3 data-i18n="card_blesniff_h">BLE Sniffer Lab</h3>
+            <div class="filename">labs/ble-sniffer-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_blesniff_p">Live <strong>hex dump</strong> of every byte phone ↔ bot. Color-coded by verb family, annotated decoder breaks down each frame, drag rows into a replay queue. Save/load captures as JSON. Mr. Robot vibes.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_blesniff_tag">Hack</span>
+          <span class="chip use" data-i18n="card_blesniff_use">Sniff · decode · replay</span>
+        </div>
+      </a>
+
+      <!-- Protocol Lab — invent your own command verbs. Compose primitive
+           ops + params, compile to UART stream, run via ble-shim. -->
+      <a class="card" href="protocol-lab.html">
+        <div class="top">
+          <div class="ic">🧬</div>
+          <div>
+            <h3 data-i18n="card_proto_h">Protocol Lab</h3>
+            <div class="filename">labs/protocol-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_proto_p">Invent your own command verbs. Define <code>WIGGLE</code> = motors L=100, R=−100 for 200 ms — <strong>compiles and runs</strong>. 6 default verbs (WIGGLE · DANCE · PIROUETTE · SOS · HEARTBEAT · ZIGZAG) + custom save with named params and nested if-conditions.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_proto_tag">Hack</span>
+          <span class="chip use" data-i18n="card_proto_use">Author verbs · compile</span>
+        </div>
+      </a>
+
+      <!-- Fuzz Lab — send malformed bytes, see what breaks. 6 strategies,
+           safety auto-stops, leaderboard for smallest crashing payload. -->
+      <a class="card" href="fuzz-lab.html">
+        <div class="top">
+          <div class="ic">🥷</div>
+          <div>
+            <h3 data-i18n="card_fuzz_h">Fuzz Lab</h3>
+            <div class="filename">labs/fuzz-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_fuzz_p">Send <strong>malformed bytes</strong>; see what breaks. 6 strategies (random · mutate · boundary · long-string · format-string · buffer-overflow). Auto-stop on consecutive errors / motor stall. Big red EMERGENCY STOP. Leaderboard for smallest crashing payload.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_fuzz_tag">Hack</span>
+          <span class="chip use" data-i18n="card_fuzz_use">6 strategies · safety</span>
+        </div>
+      </a>
+
+      <!-- Identity Lab — change the bot's BLE name. Mostly stubbed since
+           runtime rename needs firmware support; verb sends through the
+           moment IDENT lands. -->
+      <a class="card" href="identity-lab.html">
+        <div class="top">
+          <div class="ic">🎭</div>
+          <div>
+            <h3 data-i18n="card_id_h">Identity Lab</h3>
+            <div class="filename">labs/identity-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_id_p">Change the bot's BLE name. Pretend to be <code>NotARobot</code>, <code>BroomCloset</code>, <code>NormalToaster</code>… <strong>8 absurd defaults</strong> + custom profiles. Each identity has its own greeting and avatar. Surprise-me reroll. Sends IDENT verb when firmware supports it.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_id_tag">Hack</span>
+          <span class="chip use" data-i18n="card_id_use">8 identities · stub</span>
+        </div>
+      </a>
+
+      <!-- IR Capture Lab — clone any TV/AC remote. 4-step wizard:
+           Point → Capture → Name → Replay. Universal-remote pin grid. -->
+      <a class="card" href="ircap-lab.html">
+        <div class="top">
+          <div class="ic">🔓</div>
+          <div>
+            <h3 data-i18n="card_ircap_h">IR Capture Lab</h3>
+            <div class="filename">labs/ircap-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_ircap_p">Clone any TV / AC remote. 4-step wizard — <strong>Point · Capture · Name · Replay</strong>. Pulse-train visualizer, 7-icon device picker, universal-remote 6-pin grid. Mischief mode toggle. IR_CAPTURE / IR_SEND verbs land cleanly when firmware ships.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_ircap_tag">Hack</span>
+          <span class="chip use" data-i18n="card_ircap_use">Point · capture · replay</span>
+        </div>
+      </a>
+
+      <!-- Cipher Lab — two bots talk in encrypted radio. 5 ciphers,
+           5 break-the-cipher challenges, frequency analysis chart. -->
+      <a class="card" href="cipher-lab.html">
+        <div class="top">
+          <div class="ic">🔐</div>
+          <div>
+            <h3 data-i18n="card_cipher_h">Cipher Lab</h3>
+            <div class="filename">labs/cipher-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_cipher_p">Two bots talk in <strong>encrypted radio</strong>. 5 ciphers (Caesar · ROT13 · XOR · Vigenère · Atbash). 5 break-the-cipher challenges with frequency-analysis chart. Crypto kindergarten — kid breaks the cipher. Independent BLE for both bots.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_cipher_tag">Hack</span>
+          <span class="chip use" data-i18n="card_cipher_use">+BOTS · 5 ciphers</span>
+        </div>
+      </a>
+
+      <!-- Walkie Lab — off-grid bot↔bot radio chat. Channel scanner,
+           4-bot roster, traffic log. Verbs stubbed pending firmware. -->
+      <a class="card" href="walkie-lab.html">
+        <div class="top">
+          <div class="ic">📻</div>
+          <div>
+            <h3 data-i18n="card_walkie_h">Walkie Lab</h3>
+            <div class="filename">labs/walkie-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_walkie_p">Off-grid <strong>bot ↔ bot radio chat</strong>. Channel scanner (0–83), 4-bot roster, beacon button, traffic log. Independent BLE per slot. Foundation for swarm work. WALKIE_JOIN / LEAVE / BEACON / MSG verbs sit in stub mode until firmware adds RADIO support.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_walkie_tag">Hack</span>
+          <span class="chip use" data-i18n="card_walkie_use">+BOTS · channels</span>
+        </div>
+      </a>
+
+      <!-- Worm Lab — multi-bot radio chain propagation. Network graph,
+           infection visualizer, stop-the-worm containment game. -->
+      <a class="card" href="worm-lab.html">
+        <div class="top">
+          <div class="ic">🦠</div>
+          <div>
+            <h3 data-i18n="card_worm_h">Worm Lab</h3>
+            <div class="filename">labs/worm-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_worm_p">Multi-bot radio chain <strong>propagation visualizer</strong>. 3–12 bot nodes, configurable range + spread rate. Click "Patient Zero" to start, watch the wave; deploy <em>stop-the-worm</em> to contain. 4 achievements (Patient Zero · Pandemic · Vaccinator · Containment Specialist).</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_worm_tag">Hack</span>
+          <span class="chip use" data-i18n="card_worm_use">+BOTS · simulation</span>
+        </div>
+      </a>
+
+      <!-- ═══════════════ 👁 SENSE group ═══════════════ -->
+
+      <!-- Compass Lab — drive due north. Magnetic treasure hunt with
+           metal objects. Uses the built-in micro:bit compass. -->
+      <a class="card" href="compass-lab.html">
+        <div class="top">
+          <div class="ic">🧭</div>
+          <div>
+            <h3 data-i18n="card_comp_h">Compass Lab</h3>
+            <div class="filename">labs/compass-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_comp_p">Drive <strong>due north</strong> with closed-loop heading control. Big SVG compass dial, target-needle drag, tolerance pills (±5 / 10 / 20°). <strong>Magnetic treasure hunt</strong> — Hot/Cold gameplay around metal objects via µT strength. Uses the built-in micro:bit compass.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_comp_tag">Sense</span>
+          <span class="chip use" data-i18n="card_comp_use">Heading · magnetic</span>
+        </div>
+      </a>
+
+      <!-- Logger Lab — record all sensor readings, plot multi-line graphs,
+           export CSV. For older kids and STEM teachers. 7 channels. -->
+      <a class="card" href="logger-lab.html">
+        <div class="top">
+          <div class="ic">📊</div>
+          <div>
+            <h3 data-i18n="card_log_h">Logger Lab</h3>
+            <div class="filename">labs/logger-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_log_p">Record all sensor readings → multi-line graph → <strong>export CSV</strong>. 7 channels (Distance · IR-L · IR-R · Heading · Battery · Current · Temp). 1–20 Hz sample rate, sliding 30 s window, hover crosshair, event markers. PNG capture, clipboard, save up to 5 sessions. Engineering-grade.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_log_tag">Sense</span>
+          <span class="chip use" data-i18n="card_log_use">7 ch · CSV · graph</span>
+        </div>
+      </a>
+
+      <!-- Diagnostic Lab — Robot Checkup. 11 subsystem tests, green/yellow/
+           red, save reports. Sells reliability to teachers. -->
+      <a class="card" href="diagnostic-lab.html">
+        <div class="top">
+          <div class="ic">🩺</div>
+          <div>
+            <h3 data-i18n="card_diag_h">Diagnostic Lab</h3>
+            <div class="filename">labs/diagnostic-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_diag_p">Robot Checkup. <strong>11 subsystem tests</strong> — battery · BLE · motors L/R · servo · ultrasonic · IR L/R · LEDs · buzzer · compass. Green/yellow/red per system, expandable detail cards, "what to do" suggestions per failure. Saves last 10 reports. Sells reliability to teachers.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_diag_tag">Sense</span>
+          <span class="chip use" data-i18n="card_diag_use">11 tests · reports</span>
+        </div>
+      </a>
+
     </div>
   </section>
 

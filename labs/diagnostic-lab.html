@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Diagnostic Lab · Maqueen Lab</title>
+<meta name="description" content="Robot Checkup. Tests every subsystem. Green/yellow/red per system. Sells reliability to teachers." />
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css" />
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<style>
+  /* Fallback palette (carbon) */
+  :root{
+    --panel:#0f1822; --panel2:#13202d; --line:#1e3548;
+    --cyan:#22d3ee; --amber:#fbbf24; --neon:#a3e635; --red:#ef4444;
+    --ink:#e6f0f5; --muted:#7d93a6; --white:#ffffff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh;line-height:1.45}
+  html[lang="ar"] body{direction:rtl}
+  a{color:var(--cyan);text-decoration:none}
+
+  /* Header */
+  .wd-header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:0;z-index:50}
+  .wd-header h1{font-size:1.1rem;color:var(--cyan);display:flex;align-items:center;gap:8px}
+  .wd-header h1 .dot{color:var(--amber)}
+  .wd-header .spacer{flex:1}
+  .wd-header select,.wd-header .pill,.wd-header a.btn,.wd-header button.btn{
+    background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:6px 10px;font-size:.85rem;cursor:pointer;text-decoration:none
+  }
+  .wd-header a.btn:hover,.wd-header button.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+  .lang-pills{display:inline-flex;gap:4px}
+  .lang-pills button{
+    background:var(--panel2);color:var(--muted);border:1px solid var(--line);
+    border-radius:6px;padding:4px 10px;font-size:.8rem;cursor:pointer
+  }
+  .lang-pills button.on{background:var(--cyan);color:#001018;border-color:var(--cyan);font-weight:700}
+
+  .conn-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .65rem;border-radius:999px;background:color-mix(in srgb,var(--red) 14%,var(--panel2));border:1px solid var(--red);font-size:.78rem}
+  .conn-pill.on{background:color-mix(in srgb,var(--neon) 14%,var(--panel2));border-color:var(--neon);color:var(--neon)}
+  .conn-dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .conn-pill.on .conn-dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+
+  .demo-chip{display:none;padding:.3rem .65rem;border-radius:999px;background:color-mix(in srgb,var(--amber) 22%,var(--panel2));border:1px dashed var(--amber);color:var(--amber);font-size:.75rem;font-weight:700;letter-spacing:.05em}
+  .demo-chip.on{display:inline-flex;align-items:center;gap:6px}
+
+  /* Layout */
+  .container{max-width:1200px;margin:0 auto;padding:18px}
+
+  /* Summary card */
+  .summary{
+    background:linear-gradient(180deg,var(--panel) 0%,var(--panel2) 100%);
+    border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;
+    display:grid;grid-template-columns:96px 1fr auto;gap:18px;align-items:center
+  }
+  @media(max-width:640px){.summary{grid-template-columns:64px 1fr;gap:12px}.summary .actions{grid-column:1/-1}}
+  .big-dot{width:96px;height:96px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 4px var(--panel2),0 0 28px rgba(255,255,255,.05);
+    display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#001018;font-weight:900;transition:all .25s}
+  .big-dot.ok{background:var(--neon);box-shadow:0 0 0 4px var(--panel2),0 0 32px var(--neon)}
+  .big-dot.warn{background:var(--amber);box-shadow:0 0 0 4px var(--panel2),0 0 32px var(--amber)}
+  .big-dot.fail{background:var(--red);box-shadow:0 0 0 4px var(--panel2),0 0 32px var(--red)}
+  .big-dot.run{background:var(--cyan);animation:pulse 1.2s infinite}
+  @media(max-width:640px){.big-dot{width:64px;height:64px;font-size:1.6rem}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 4px var(--panel2),0 0 16px var(--cyan)}50%{box-shadow:0 0 0 4px var(--panel2),0 0 36px var(--cyan)}}
+
+  .summary .verdict{font-size:1.6rem;font-weight:800;color:var(--ink);margin-bottom:4px}
+  .summary .meta{font-size:.85rem;color:var(--muted)}
+  .summary .actions{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .btn-run{background:var(--cyan);color:#001018;border:none;border-radius:10px;padding:12px 22px;font-size:1rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px;letter-spacing:.02em}
+  .btn-run:hover{filter:brightness(1.1)}
+  .btn-run:disabled{opacity:.55;cursor:not-allowed}
+  .btn-secondary{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-size:.85rem;cursor:pointer}
+  .btn-secondary:hover{border-color:var(--cyan);color:var(--cyan)}
+
+  /* Progress bar */
+  .progress-wrap{margin:12px 0 4px;padding:0 4px;display:none}
+  .progress-wrap.on{display:block}
+  .progress{height:8px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--neon));width:0%;transition:width .25s}
+  .progress-label{font-size:.78rem;color:var(--muted);margin-top:4px;display:flex;justify-content:space-between}
+
+  /* Test grid */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:880px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;transition:all .2s;cursor:pointer;position:relative;overflow:hidden}
+  .card:hover{border-color:var(--cyan)}
+  .card .head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .card .ico{font-size:1.6rem}
+  .card .ttl{font-weight:700;font-size:1rem;flex:1}
+  .card .dot{width:14px;height:14px;border-radius:50%;background:var(--muted);transition:all .2s;flex-shrink:0}
+  .card.run .dot{background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse-dot 1s infinite}
+  .card.ok .dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+  .card.warn .dot{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+  .card.fail .dot{background:var(--red);box-shadow:0 0 8px var(--red)}
+  @keyframes pulse-dot{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+  .card .meta{font-size:.78rem;color:var(--muted);min-height:1.1em}
+  .card .meta b{color:var(--ink)}
+  .card.run{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan) inset}
+  .card.ok{border-color:color-mix(in srgb,var(--neon) 50%,var(--line))}
+  .card.warn{border-color:color-mix(in srgb,var(--amber) 50%,var(--line))}
+  .card.fail{border-color:color-mix(in srgb,var(--red) 50%,var(--line))}
+
+  /* Confirm buttons (kid-confirm) */
+  .confirm{display:none;gap:6px;margin-top:8px}
+  .confirm.on{display:flex}
+  .confirm button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-size:.95rem;font-weight:700}
+  .confirm .yes{border-color:var(--neon)}
+  .confirm .yes:hover{background:color-mix(in srgb,var(--neon) 25%,var(--panel2))}
+  .confirm .no{border-color:var(--red)}
+  .confirm .no:hover{background:color-mix(in srgb,var(--red) 25%,var(--panel2))}
+  .confirm .prompt{flex:0 0 100%;font-size:.78rem;color:var(--amber);margin-bottom:4px;text-align:center}
+
+  /* Expand details */
+  .details{display:none;margin-top:10px;padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;color:var(--muted)}
+  .details.on{display:block}
+  .details .row{margin-bottom:4px}
+  .details .row b{color:var(--cyan);display:inline-block;min-width:84px}
+  .details pre{background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px solid var(--line);border-radius:6px;padding:6px;color:var(--neon);white-space:pre-wrap;word-break:break-all;margin-top:4px}
+
+  /* Bottom report */
+  .report{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .report h3{font-size:1.05rem;color:var(--cyan);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .report .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+
+  .issues{display:flex;flex-direction:column;gap:8px}
+  .issue{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px}
+  .issue.warn{border-left-color:var(--amber)}
+  .issue .h{font-weight:700;color:var(--ink);font-size:.92rem;margin-bottom:2px}
+  .issue .h .pill{font-size:.7rem;padding:2px 8px;border-radius:4px;background:var(--red);color:#fff;margin-right:8px;letter-spacing:.05em}
+  .issue.warn .h .pill{background:var(--amber);color:#1a1100}
+  .issue .b{font-size:.82rem;color:var(--muted)}
+
+  .empty{padding:18px;text-align:center;color:var(--muted);font-size:.85rem;font-style:italic;border:1px dashed var(--line);border-radius:8px}
+
+  /* Print-only report */
+  #printReport{display:none}
+  @media print{
+    body *{visibility:hidden}
+    #printReport,#printReport *{visibility:visible}
+    #printReport{display:block;position:absolute;left:0;top:0;width:100%;padding:30px;background:#fff;color:#000;font-family:Inter,Arial,sans-serif}
+    #printReport h1{font-size:24pt;margin-bottom:6pt;color:#000}
+    #printReport h2{font-size:14pt;margin:14pt 0 6pt;border-bottom:1px solid #888;padding-bottom:2pt}
+    #printReport table{width:100%;border-collapse:collapse;font-size:10pt}
+    #printReport td,#printReport th{padding:5pt 8pt;border:1px solid #ccc;text-align:left}
+    #printReport th{background:#eee}
+    #printReport .v-ok{color:#0a0}
+    #printReport .v-warn{color:#b80}
+    #printReport .v-fail{color:#c00;font-weight:bold}
+    #printReport .meta{color:#555;font-size:9pt;margin-bottom:14pt}
+  }
+
+  /* Theme bridge — maps workshops/theme.css output to local variable
+     names so [data-theme="carbon|forest|steel|paper|pearl"] recolors. */
+  :root {
+    --panel:  var(--bg-card,  #0f1822);
+    --panel2: var(--bg-soft,  #13202d);
+    --line:   var(--border,   #1e3548);
+    --ink:    var(--text,     #e6f0f5);
+    --muted:  var(--steel,    #7d93a6);
+  }
+  :root { --accent: var(--cyan, #22d3ee); }
+  html[data-theme="forest"] { --accent: var(--neon, #a3e635); }
+  html[data-theme="paper"]  { --accent: var(--amber, #f59e0b); }
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <h1>🩺 <span data-i18n="title">Diagnostic Lab</span> <span class="dot">·</span> <span style="font-size:.8rem;color:var(--muted)" data-i18n="subtitle">Robot Checkup</span></h1>
+  <span class="conn-pill" id="connPill"><span class="conn-dot"></span><span id="connTxt" data-i18n="disconnected">Disconnected</span></span>
+  <span class="demo-chip" id="demoChip">⚡ <span data-i18n="demoMode">DEMO</span></span>
+  <div class="spacer"></div>
+  <select class="wd-select" id="themeSelect" aria-label="Theme">
+    <option value="carbon">▣ Carbon</option>
+    <option value="forest">▣ Forest</option>
+    <option value="steel">▣ Steel</option>
+    <option value="paper">☼ Paper</option>
+    <option value="pearl">☼ Pearl</option>
+  </select>
+  <div class="lang-pills" id="langPills" role="radiogroup" aria-label="Language">
+    <button type="button" data-l="en"><span class="flag flag-en"></span>EN</button>
+    <button type="button" data-l="fr"><span class="flag flag-fr"></span>FR</button>
+    <button type="button" data-l="ar"><span class="flag flag-ar"></span>AR</button>
+  </div>
+  <button class="btn" id="connectBtn" data-i18n="connect">🔌 Connect</button>
+  <a class="btn" href="../index.html" data-i18n="navRobot">🤖 Robot App</a>
+  <a class="btn" href="index.html" data-i18n="navLabs">🧪 Labs</a>
+  <a class="btn" href="../workshops/hub.html" data-i18n="navHub">🏠 Hub</a>
+</header>
+
+<main class="container">
+
+  <!-- ========== SUMMARY CARD ========== -->
+  <section class="summary" aria-label="Overall status">
+    <div class="big-dot" id="bigDot">—</div>
+    <div>
+      <div class="verdict" id="verdict" data-i18n="verdictIdle">Tap "Run all tests" to begin.</div>
+      <div class="meta" id="lastRun" data-i18n="lastNever">Last checkup: never</div>
+    </div>
+    <div class="actions">
+      <button class="btn-run" id="runAllBtn">▶ <span data-i18n="runAll">Run all tests</span></button>
+      <button class="btn-secondary" id="resetBtn" data-i18n="reset">↺ Reset</button>
+    </div>
+  </section>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress"><span id="progressBar"></span></div>
+    <div class="progress-label">
+      <span id="progressText">—</span>
+      <span id="progressCount">0 / 0</span>
+    </div>
+  </div>
+
+  <!-- ========== TEST GRID ========== -->
+  <section class="grid" id="testGrid"></section>
+
+  <!-- ========== REPORT ========== -->
+  <section class="report">
+    <h3>📋 <span data-i18n="reportTitle">Report</span></h3>
+    <div class="row">
+      <button class="btn-secondary" id="saveReportBtn">💾 <span data-i18n="saveReport">Save report</span></button>
+      <button class="btn-secondary" id="exportPdfBtn">🖨 <span data-i18n="exportPdf">Export report PDF</span></button>
+      <button class="btn-secondary" id="historyBtn">📜 <span data-i18n="history">History</span></button>
+    </div>
+
+    <h3 style="margin-top:14px">⚠ <span data-i18n="issuesTitle">Issues to fix</span></h3>
+    <div class="issues" id="issueList">
+      <div class="empty" data-i18n="noIssues">No tests run yet.</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Hidden printable report -->
+<div id="printReport"></div>
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<script src="../js/ble-shim.js" onerror="window.__noShim=1"></script>
+<script src="../js/ble.js" onerror="window.__noBle=1"></script>
+<script src="lab-logger.js?v=6" defer></script>
+
+<script>
+"use strict";
+
+// ============== i18n ==============
+const T = {
+  en:{
+    title:"Diagnostic Lab", subtitle:"Robot Checkup",
+    navRobot:"🤖 Robot App", navLabs:"🧪 Labs", navHub:"🏠 Hub",
+    connect:"🔌 Connect", connecting:"Connecting…", connected:"Connected", disconnected:"Disconnected",
+    demoMode:"DEMO",
+    runAll:"Run all tests", reset:"Reset",
+    verdictIdle:"Tap \"Run all tests\" to begin.",
+    verdictOk:"✅ All systems go",
+    verdictWarn:"⚠ Minor issue",
+    verdictFail:"❌ Critical",
+    verdictRun:"⏳ Running checkup…",
+    lastNever:"Last checkup: never",
+    lastRun:"Last checkup:",
+    reportTitle:"Report",
+    saveReport:"Save report",
+    exportPdf:"Export report PDF",
+    history:"History",
+    issuesTitle:"Issues to fix",
+    noIssues:"No tests run yet.",
+    allGreen:"All green — robot is healthy.",
+    pending:"Pending",
+    running:"Running…",
+    okStatus:"OK",
+    warnStatus:"Warning",
+    failStatus:"Fail",
+    expected:"Expected",
+    got:"Got",
+    detail:"Detail",
+    tookMs:"Took",
+    confirmMove:"Did the robot move?",
+    confirmSweep:"Did the servo sweep?",
+    confirmIR:"Cover the LEFT IR sensor with your finger NOW",
+    confirmIRR:"Cover the RIGHT IR sensor with your finger NOW",
+    confirmLED:"Did all LEDs (R/G/B/W) flash?",
+    confirmBuzz:"Did you hear 3 ascending tones?",
+    confirmCompass:"Rotate the robot 90° NOW",
+    yes:"👍 Yes", no:"👎 No",
+    saved:"Saved.",
+    suggBattery:"Battery low — recharge or swap cells. Below 3.4V causes erratic behavior.",
+    suggBLE:"BLE laggy — move closer to robot. Walls/USB-3 hubs cause interference.",
+    suggMotor:"Motor stalled — check wheel for hair, jam, loose connector.",
+    suggServo:"Servo not moving — check S1 connector and 5V power.",
+    suggUltra:"Ultrasonic out of range — clean sensor face, check 4-pin wiring.",
+    suggIR:"IR sensor stuck — wipe sensor lens, check ambient light.",
+    suggLED:"LED dead — check FET and battery voltage.",
+    suggBuzz:"Buzzer dead — check P0 pin and solder joints.",
+    suggCompass:"Compass off — calibrate via micro:bit (tilt circle).",
+    suggUnknown:"Robot did not respond. Check power and re-pair.",
+    // tests
+    tBattery:"Battery", tBLE:"BLE Link",
+    tMotorL:"Motor Left", tMotorR:"Motor Right",
+    tServo:"Servo",
+    tUltra:"Ultrasonic",
+    tIRL:"IR Left", tIRR:"IR Right",
+    tLEDs:"LEDs", tBuzz:"Buzzer", tCompass:"Compass",
+    runOne:"Run", retry:"Retry",
+    historyTitle:"Last 10 reports",
+    closeBtn:"Close",
+    ll_title:"Message Log", ll_subtitle:"Raw UART messages", ll_clear:"Clear", ll_export:"Export", ll_copy:"Copy", ll_pin:"Pin"
+  },
+  fr:{
+    title:"Labo Diagnostic", subtitle:"Bilan du robot",
+    navRobot:"🤖 Appli Robot", navLabs:"🧪 Labos", navHub:"🏠 Hub",
+    connect:"🔌 Connecter", connecting:"Connexion…", connected:"Connecté", disconnected:"Déconnecté",
+    demoMode:"DÉMO",
+    runAll:"Lancer tous les tests", reset:"Réinitialiser",
+    verdictIdle:"Appuie sur \"Lancer tous les tests\".",
+    verdictOk:"✅ Tout va bien",
+    verdictWarn:"⚠ Petit souci",
+    verdictFail:"❌ Critique",
+    verdictRun:"⏳ Bilan en cours…",
+    lastNever:"Dernier bilan : jamais",
+    lastRun:"Dernier bilan :",
+    reportTitle:"Rapport",
+    saveReport:"Sauver le rapport",
+    exportPdf:"Exporter en PDF",
+    history:"Historique",
+    issuesTitle:"Problèmes à régler",
+    noIssues:"Aucun test lancé.",
+    allGreen:"Tout vert — robot en pleine forme.",
+    pending:"En attente", running:"En cours…",
+    okStatus:"OK", warnStatus:"Avertissement", failStatus:"Échec",
+    expected:"Attendu", got:"Reçu", detail:"Détail", tookMs:"Durée",
+    confirmMove:"Le robot a-t-il bougé ?",
+    confirmSweep:"Le servo a-t-il bougé ?",
+    confirmIR:"Couvre le capteur IR GAUCHE avec ton doigt MAINTENANT",
+    confirmIRR:"Couvre le capteur IR DROIT avec ton doigt MAINTENANT",
+    confirmLED:"Toutes les LED (R/V/B/Bl) ont-elles clignoté ?",
+    confirmBuzz:"As-tu entendu 3 sons ascendants ?",
+    confirmCompass:"Tourne le robot de 90° MAINTENANT",
+    yes:"👍 Oui", no:"👎 Non",
+    saved:"Sauvegardé.",
+    suggBattery:"Batterie faible — recharge ou change les piles. <3.4V = erratique.",
+    suggBLE:"BLE lent — rapproche-toi. Murs/USB-3 brouillent.",
+    suggMotor:"Moteur bloqué — cheveu, blocage, fiche desserrée ?",
+    suggServo:"Servo immobile — vérifie S1 et l'alim 5V.",
+    suggUltra:"Ultrason hors plage — nettoie la face, vérifie le câble 4 broches.",
+    suggIR:"Capteur IR bloqué — essuie la lentille, vérifie la lumière.",
+    suggLED:"LED morte — vérifie le FET et la tension batterie.",
+    suggBuzz:"Buzzer mort — vérifie la broche P0 et la soudure.",
+    suggCompass:"Boussole HS — calibrer via le micro:bit (cercle d'inclinaison).",
+    suggUnknown:"Le robot n'a pas répondu. Vérifie l'alim et re-appaire.",
+    tBattery:"Batterie", tBLE:"Lien BLE",
+    tMotorL:"Moteur G", tMotorR:"Moteur D",
+    tServo:"Servo",
+    tUltra:"Ultrason",
+    tIRL:"IR Gauche", tIRR:"IR Droit",
+    tLEDs:"LED", tBuzz:"Buzzer", tCompass:"Boussole",
+    runOne:"Lancer", retry:"Réessayer",
+    historyTitle:"10 derniers rapports",
+    closeBtn:"Fermer",
+    ll_title:"Journal", ll_subtitle:"Messages UART", ll_clear:"Effacer", ll_export:"Exporter", ll_copy:"Copier", ll_pin:"Épingler"
+  },
+  ar:{
+    title:"مختبر التشخيص", subtitle:"فحص الروبوت",
+    navRobot:"🤖 تطبيق الروبوت", navLabs:"🧪 مختبرات", navHub:"🏠 المركز",
+    connect:"🔌 اتصال", connecting:"جارٍ الاتصال…", connected:"متصل", disconnected:"غير متصل",
+    demoMode:"عرض",
+    runAll:"شغّل كل الاختبارات", reset:"إعادة",
+    verdictIdle:"اضغط \"شغّل كل الاختبارات\" للبدء.",
+    verdictOk:"✅ كل شيء جاهز",
+    verdictWarn:"⚠ مشكلة بسيطة",
+    verdictFail:"❌ خطير",
+    verdictRun:"⏳ جارٍ الفحص…",
+    lastNever:"آخر فحص: لم يحدث",
+    lastRun:"آخر فحص:",
+    reportTitle:"التقرير",
+    saveReport:"حفظ التقرير",
+    exportPdf:"تصدير PDF",
+    history:"السجل",
+    issuesTitle:"مشاكل للإصلاح",
+    noIssues:"لم يتم تشغيل أي اختبار.",
+    allGreen:"كل شيء أخضر — الروبوت بصحة جيدة.",
+    pending:"قيد الانتظار", running:"يعمل…",
+    okStatus:"ناجح", warnStatus:"تحذير", failStatus:"فشل",
+    expected:"المتوقع", got:"المستلم", detail:"التفاصيل", tookMs:"المدة",
+    confirmMove:"هل تحرّك الروبوت؟",
+    confirmSweep:"هل تحرّك السرفو؟",
+    confirmIR:"غطّ مستشعر IR الأيسر بإصبعك الآن",
+    confirmIRR:"غطّ مستشعر IR الأيمن بإصبعك الآن",
+    confirmLED:"هل ومضت كل LED (R/G/B/W)؟",
+    confirmBuzz:"هل سمعت 3 نغمات صاعدة؟",
+    confirmCompass:"أدر الروبوت 90° الآن",
+    yes:"👍 نعم", no:"👎 لا",
+    saved:"تم الحفظ.",
+    suggBattery:"البطارية ضعيفة — اشحن أو بدّل الخلايا.",
+    suggBLE:"BLE بطيء — اقترب أكثر.",
+    suggMotor:"المحرك متوقف — تحقق من العجلة والموصل.",
+    suggServo:"السرفو لا يتحرك — تحقق من S1 و5V.",
+    suggUltra:"خارج المدى — نظّف وتحقق من الأسلاك.",
+    suggIR:"المستشعر عالق — نظّف العدسة.",
+    suggLED:"LED معطلة — تحقق من البطارية.",
+    suggBuzz:"الجرس معطل — تحقق من P0.",
+    suggCompass:"البوصلة معطلة — أعد المعايرة.",
+    suggUnknown:"لم يستجب الروبوت. تحقق من الطاقة وأعد الاقتران.",
+    tBattery:"البطارية", tBLE:"اتصال BLE",
+    tMotorL:"المحرك الأيسر", tMotorR:"المحرك الأيمن",
+    tServo:"السرفو",
+    tUltra:"الموجات فوق الصوتية",
+    tIRL:"IR أيسر", tIRR:"IR أيمن",
+    tLEDs:"LEDs", tBuzz:"الجرس", tCompass:"البوصلة",
+    runOne:"شغّل", retry:"أعد",
+    historyTitle:"آخر 10 تقارير",
+    closeBtn:"إغلاق",
+    ll_title:"السجل", ll_subtitle:"رسائل UART", ll_clear:"مسح", ll_export:"تصدير", ll_copy:"نسخ", ll_pin:"تثبيت"
+  }
+};
+let LANG = localStorage.getItem("robi.lang") || "en";
+
+function setL(l){
+  if(!T[l]) l="en";
+  LANG = l;
+  localStorage.setItem("robi.lang", l);
+  document.documentElement.lang = l;
+  document.documentElement.dir  = (l === 'ar') ? 'rtl' : 'ltr';
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k = el.dataset.i18n;
+    if(T[l][k]) el.textContent = T[l][k];
+  });
+  document.querySelectorAll("#langPills button").forEach(b=>{
+    b.classList.toggle("on", b.dataset.l===l);
+  });
+  renderTests();
+  renderIssues();
+  refreshLastRun();
+}
+
+// ============== Theme ==============
+function applyTheme(t){
+  if(!t) t = localStorage.getItem("robi.theme") || "carbon";
+  const valid = ['carbon','forest','steel','paper','pearl'];
+  if (valid.indexOf(t) === -1) t = 'carbon';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("robi.theme", t); } catch(e){}
+  const sel = document.getElementById("themeSelect");
+  if(sel) sel.value = t;
+}
+
+// ============== BLE wrapper ==============
+const BLE = {
+  connected:false,
+  rxListeners:new Set(),
+  async connect(){
+    if(typeof connect === 'function'){
+      try{ await connect(); return true; }
+      catch(e){ console.warn("BLE connect failed", e); return false; }
+    }
+    return false;
+  },
+  disconnect(){ if(typeof disconnect === 'function'){ try{ disconnect(); }catch(e){} } },
+  send(cmd){
+    if(typeof sendLine === 'function' && typeof isConnected !== 'undefined' && isConnected){
+      try{ sendLine(cmd); return true; }catch(e){ console.warn(e); return false; }
+    }
+    return false;
+  }
+};
+window.RobiBle = window.RobiBle || {};
+window.RobiBle.onStatus = (c) => {
+  BLE.connected = !!c;
+  setConnUI(c ? 'on' : 'off');
+};
+window.RobiBle.onRxLine = (line) => {
+  BLE.rxListeners.forEach(fn => { try{ fn(line); }catch(e){} });
+};
+
+// ============== Connect UI ==============
+const connectBtn = document.getElementById("connectBtn");
+const connPill = document.getElementById("connPill");
+const connTxt = document.getElementById("connTxt");
+const demoChip = document.getElementById("demoChip");
+
+function setConnUI(state){
+  connPill.classList.toggle("on", state==="on");
+  if(state==="on"){ connTxt.textContent = T[LANG].connected; demoChip.classList.remove("on"); }
+  else if(state==="connecting"){ connTxt.textContent = T[LANG].connecting; }
+  else { connTxt.textContent = T[LANG].disconnected; demoChip.classList.add("on"); }
+}
+
+connectBtn.addEventListener("click", async ()=>{
+  if(typeof isConnected !== 'undefined' && isConnected){
+    BLE.disconnect();
+    return;
+  }
+  setConnUI("connecting");
+  const ok = await BLE.connect();
+  if(!ok) setConnUI("off");
+});
+
+// ============== TESTS ==============
+// Each test definition:
+//   { id, icoKey, type: 'auto' | 'kid', run: async (ctx) => result }
+// result: { status: 'ok'|'warn'|'fail', expected, got, detail, took }
+
+const TESTS = [
+  { id:"battery",  ico:"🔋", labelKey:"tBattery", type:"auto", run:runBattery },
+  { id:"ble",      ico:"📡", labelKey:"tBLE",     type:"auto", run:runBLE },
+  { id:"motorL",   ico:"🚗", labelKey:"tMotorL",  type:"kid",  run:runMotorL,  promptKey:"confirmMove" },
+  { id:"motorR",   ico:"🚗", labelKey:"tMotorR",  type:"kid",  run:runMotorR,  promptKey:"confirmMove" },
+  { id:"servo",    ico:"🦾", labelKey:"tServo",   type:"kid",  run:runServo,   promptKey:"confirmSweep" },
+  { id:"ultra",    ico:"📏", labelKey:"tUltra",   type:"auto", run:runUltra },
+  { id:"irL",      ico:"🔴", labelKey:"tIRL",     type:"kid",  run:runIRL,     promptKey:"confirmIR" },
+  { id:"irR",      ico:"🟢", labelKey:"tIRR",     type:"kid",  run:runIRR,     promptKey:"confirmIRR" },
+  { id:"leds",     ico:"🌈", labelKey:"tLEDs",    type:"kid",  run:runLEDs,    promptKey:"confirmLED" },
+  { id:"buzzer",   ico:"🔊", labelKey:"tBuzz",    type:"kid",  run:runBuzz,    promptKey:"confirmBuzz" },
+  { id:"compass",  ico:"🧭", labelKey:"tCompass", type:"kid",  run:runCompass, promptKey:"confirmCompass" }
+];
+
+// per-test runtime state
+const state = {}; // state[id] = { status, expected, got, detail, took }
+let running = false, abortRun = false;
+
+function emptyState(){ return { status:"pending", expected:"—", got:"—", detail:"—", took:0 }; }
+TESTS.forEach(t => state[t.id] = emptyState());
+
+// Helper: wait for matching RX line within timeoutMs
+function waitForRx(matcher, timeoutMs){
+  return new Promise((resolve)=>{
+    let done = false;
+    const fn = (line)=>{
+      if(done) return;
+      const m = matcher(line);
+      if(m !== null && m !== undefined && m !== false){
+        done = true;
+        BLE.rxListeners.delete(fn);
+        clearTimeout(to);
+        resolve({ ok:true, line, parsed:m });
+      }
+    };
+    BLE.rxListeners.add(fn);
+    const to = setTimeout(()=>{
+      if(done) return;
+      done = true;
+      BLE.rxListeners.delete(fn);
+      resolve({ ok:false, line:null, parsed:null });
+    }, timeoutMs);
+  });
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// Demo mode random result with bias
+function demoResult(passOdds){
+  if(passOdds === undefined) passOdds = 0.85;
+  const r = Math.random();
+  if(r < passOdds) return "ok";
+  if(r < passOdds + (1-passOdds)*0.6) return "warn";
+  return "fail";
+}
+
+// Kid-confirm helper: show prompt, await yes/no click
+function awaitKidConfirm(testId, promptKey){
+  return new Promise(resolve=>{
+    const card = document.querySelector(`.card[data-id="${testId}"]`);
+    if(!card){ resolve(true); return; }
+    const cf = card.querySelector(".confirm");
+    cf.querySelector(".prompt").textContent = T[LANG][promptKey] || "Confirm?";
+    cf.classList.add("on");
+    const yes = cf.querySelector(".yes");
+    const no  = cf.querySelector(".no");
+    const cleanup = ()=>{ cf.classList.remove("on"); yes.onclick = null; no.onclick = null; };
+    yes.onclick = ()=>{ cleanup(); resolve(true); };
+    no.onclick  = ()=>{ cleanup(); resolve(false); };
+  });
+}
+
+// ============== Individual tests ==============
+async function runBattery(){
+  const t0 = performance.now();
+  if(!BLE.connected){
+    await sleep(380);
+    const v = (3.2 + Math.random()*1.0).toFixed(2); // 3.2..4.2
+    const fv = parseFloat(v);
+    let status = fv >= 3.6 ? "ok" : fv >= 3.4 ? "warn" : "fail";
+    return { status, expected:"≥3.6V", got:`${v}V (DEMO)`, detail:`Voltage threshold: 3.6 ok / 3.4 warn / <3.4 fail`, took:performance.now()-t0 };
+  }
+  BLE.send("BAT?");
+  const r = await waitForRx(line=>{
+    const m = line.match(/^BAT:\s*([\d.]+)/i);
+    return m ? parseFloat(m[1]) : null;
+  }, 2500);
+  const took = performance.now()-t0;
+  if(!r.ok) return { status:"fail", expected:"BAT:<v>", got:"timeout", detail:T[LANG].suggUnknown, took };
+  const v = r.parsed;
+  const status = v >= 3.6 ? "ok" : v >= 3.4 ? "warn" : "fail";
+  return { status, expected:"≥3.6V", got:`${v.toFixed(2)}V`, detail:r.line, took };
+}
+
+async function runBLE(){
+  const t0 = performance.now();
+  if(!BLE.connected){
+    await sleep(220);
+    const lat = 30 + Math.random()*600;
+    const status = lat<200?"ok":lat<500?"warn":"fail";
+    return { status, expected:"<200ms", got:`${lat.toFixed(0)}ms (DEMO)`, detail:"Round-trip ping latency", took:performance.now()-t0 };
+  }
+  // Send PING and wait for any response (BAT or PONG); use BAT? as harmless ping that has reliable reply
+  BLE.send("PING");
+  let r = await waitForRx(line=>line.match(/PONG|^BAT:|^DIST:|^IR:/i)?true:null, 1500);
+  if(!r.ok){
+    // fallback: BAT?
+    BLE.send("BAT?");
+    r = await waitForRx(line=>line.match(/^BAT:/i)?true:null, 1500);
+  }
+  const took = performance.now()-t0;
+  if(!r.ok) return { status:"fail", expected:"reply <500ms", got:"no reply", detail:T[LANG].suggBLE, took };
+  const status = took<200?"ok":took<500?"warn":"fail";
+  return { status, expected:"<200ms", got:`${took.toFixed(0)}ms`, detail:`Reply: ${r.line}`, took };
+}
+
+async function pulseAndConfirm(cmd, stopCmd, promptKey, testId){
+  const t0 = performance.now();
+  if(BLE.connected){
+    BLE.send(cmd);
+    await sleep(700);
+    BLE.send(stopCmd || "STOP");
+  } else {
+    await sleep(500);
+  }
+  const ok = await awaitKidConfirm(testId, promptKey);
+  const took = performance.now()-t0;
+  return {
+    status: ok ? "ok" : "fail",
+    expected:"kid confirms motion",
+    got: ok ? "👍" : "👎",
+    detail: cmd,
+    took
+  };
+}
+
+async function runMotorL(){ return pulseAndConfirm("M:60,0",  "STOP", "confirmMove", "motorL"); }
+async function runMotorR(){ return pulseAndConfirm("M:0,60",  "STOP", "confirmMove", "motorR"); }
+
+async function runServo(){
+  const t0 = performance.now();
+  if(BLE.connected){
+    BLE.send("SRV:1,0");   await sleep(450);
+    BLE.send("SRV:1,90");  await sleep(450);
+    BLE.send("SRV:1,180"); await sleep(450);
+    BLE.send("SRV:1,90");  await sleep(300);
+  } else {
+    await sleep(800);
+  }
+  const ok = await awaitKidConfirm("servo", "confirmSweep");
+  return { status:ok?"ok":"fail", expected:"sweep 0→90→180→90", got:ok?"👍":"👎", detail:"SRV:1,0 / 90 / 180 / 90", took:performance.now()-t0 };
+}
+
+async function runUltra(){
+  const t0 = performance.now();
+  if(!BLE.connected){
+    await sleep(280);
+    const cm = (15 + Math.random()*180);
+    const mm = cm*10;
+    const status = (mm>=20 && mm<=2000)?"ok":"warn";
+    return { status, expected:"20–2000mm", got:`${mm.toFixed(0)}mm (DEMO)`, detail:`Ultrasonic ping`, took:performance.now()-t0 };
+  }
+  BLE.send("DIST?");
+  const r = await waitForRx(line=>{
+    const m = line.match(/^DIST:\s*([\d.\-]+)/i);
+    if(!m) return null;
+    if(m[1] === "-") return -1;
+    const v = parseFloat(m[1]);
+    return isNaN(v) ? null : v;
+  }, 1500);
+  const took = performance.now()-t0;
+  if(!r.ok)  return { status:"fail", expected:"DIST:<cm>", got:"timeout", detail:T[LANG].suggUltra, took };
+  if(r.parsed < 0) return { status:"warn", expected:"sane reading", got:"out-of-range", detail:r.line, took };
+  const mm = r.parsed * 10;
+  const status = (mm>=20 && mm<=2000)?"ok":"warn";
+  return { status, expected:"20–2000mm", got:`${mm.toFixed(0)}mm`, detail:r.line, took };
+}
+
+async function runIR(side){
+  const t0 = performance.now();
+  const promptKey = side==="L" ? "confirmIR" : "confirmIRR";
+  const testId = side==="L" ? "irL" : "irR";
+
+  if(!BLE.connected){
+    // demo: skip prompt, just sleep then random pass
+    await sleep(2500);
+    const status = demoResult(0.9);
+    return { status, expected:"state change <3s", got: status==="ok"?"changed (DEMO)":"no change (DEMO)", detail:"IR sensor", took:performance.now()-t0 };
+  }
+
+  // Show prompt to kid; meanwhile poll IR for 3s
+  let baseline = null, changed = false, lastLine = "";
+  const fn = (line)=>{
+    const m = line.match(/^IR:\s*(\d+)\s*,\s*(\d+)/i);
+    if(!m) return;
+    lastLine = line;
+    const v = side==="L" ? parseInt(m[1],10) : parseInt(m[2],10);
+    if(baseline === null) baseline = v;
+    else if(Math.abs(v-baseline) > 50) changed = true;
+  };
+  BLE.rxListeners.add(fn);
+
+  // Show prompt (don't await yes/no — we auto-detect within 3s window)
+  const card = document.querySelector(`.card[data-id="${testId}"]`);
+  const cf = card?.querySelector(".confirm");
+  if(cf){ cf.querySelector(".prompt").textContent = T[LANG][promptKey]; cf.classList.add("on");
+          // hide buttons during auto-poll; revert after
+          cf.querySelector(".yes").style.display = "none";
+          cf.querySelector(".no").style.display = "none"; }
+
+  // Poll IR? 6 times in 3s
+  for(let i=0;i<6 && !changed;i++){
+    BLE.send("IR?");
+    await sleep(500);
+  }
+
+  if(cf){ cf.classList.remove("on"); cf.querySelector(".yes").style.display = ""; cf.querySelector(".no").style.display = ""; }
+  BLE.rxListeners.delete(fn);
+
+  const took = performance.now()-t0;
+  if(baseline === null) return { status:"fail", expected:"IR:<L>,<R>", got:"no data", detail:T[LANG].suggIR, took };
+  if(!changed) return { status:"warn", expected:"state change", got:"no change", detail:lastLine || "—", took };
+  return { status:"ok", expected:"state change", got:"changed", detail:lastLine, took };
+}
+async function runIRL(){ return runIR("L"); }
+async function runIRR(){ return runIR("R"); }
+
+async function runLEDs(){
+  const t0 = performance.now();
+  const seq = [["255,0,0","R"],["0,255,0","G"],["0,0,255","B"],["255,255,255","W"]];
+  if(BLE.connected){
+    for(const [rgb,name] of seq){
+      BLE.send("LED:"+rgb);
+      await sleep(420);
+    }
+    BLE.send("LED:0,0,0");
+  } else {
+    await sleep(1500);
+  }
+  const ok = await awaitKidConfirm("leds", "confirmLED");
+  return { status:ok?"ok":"fail", expected:"R/G/B/W flash", got:ok?"👍":"👎", detail:"LED:255,0,0 / 0,255,0 / 0,0,255 / 255,255,255", took:performance.now()-t0 };
+}
+
+async function runBuzz(){
+  const t0 = performance.now();
+  if(BLE.connected){
+    BLE.send("BUZZ:440,200"); await sleep(280);
+    BLE.send("BUZZ:660,200"); await sleep(280);
+    BLE.send("BUZZ:880,200"); await sleep(280);
+  } else {
+    await sleep(1000);
+  }
+  const ok = await awaitKidConfirm("buzzer", "confirmBuzz");
+  return { status:ok?"ok":"fail", expected:"3 ascending tones", got:ok?"👍":"👎", detail:"BUZZ 440 / 660 / 880", took:performance.now()-t0 };
+}
+
+async function runCompass(){
+  const t0 = performance.now();
+  if(!BLE.connected){
+    await sleep(1500);
+    const ok = await awaitKidConfirm("compass", "confirmCompass");
+    const status = ok ? demoResult(0.9) : "fail";
+    return { status, expected:"~90° change", got: ok?"~90° (DEMO)":"👎", detail:"Compass simulated", took:performance.now()-t0 };
+  }
+  // request heading, prompt rotate, request again
+  BLE.send("COMP?");
+  const r1 = await waitForRx(l=>{ const m=l.match(/^COMP:\s*([\d.\-]+)/i); return m?parseFloat(m[1]):null; }, 1500);
+  if(!r1.ok) return { status:"warn", expected:"COMP:<deg>", got:"not supported", detail:"Compass optional / firmware may not implement COMP?", took:performance.now()-t0 };
+  await awaitKidConfirm("compass", "confirmCompass");
+  BLE.send("COMP?");
+  const r2 = await waitForRx(l=>{ const m=l.match(/^COMP:\s*([\d.\-]+)/i); return m?parseFloat(m[1]):null; }, 1500);
+  const took = performance.now()-t0;
+  if(!r2.ok) return { status:"fail", expected:"COMP after rotate", got:"timeout", detail:T[LANG].suggCompass, took };
+  let delta = Math.abs(r2.parsed - r1.parsed);
+  if(delta > 180) delta = 360 - delta;
+  const status = (delta >= 60 && delta <= 120) ? "ok" : (delta >= 30 ? "warn" : "fail");
+  return { status, expected:"~90° change", got:`Δ${delta.toFixed(0)}°`, detail:`from ${r1.parsed.toFixed(0)}° to ${r2.parsed.toFixed(0)}°`, took };
+}
+
+// ============== Render ==============
+const grid = document.getElementById("testGrid");
+function renderTests(){
+  grid.innerHTML = "";
+  TESTS.forEach(t=>{
+    const s = state[t.id];
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.id = t.id;
+    if(s.status && s.status !== "pending") card.classList.add(s.status);
+    card.innerHTML = `
+      <div class="head">
+        <span class="ico">${t.ico}</span>
+        <span class="ttl">${T[LANG][t.labelKey] || t.id}</span>
+        <span class="dot"></span>
+      </div>
+      <div class="meta">
+        ${ s.status === "pending" ? `<span>${T[LANG].pending}</span>` :
+           s.status === "running" ? `<span>${T[LANG].running}</span>` :
+           `<b>${ s.status==="ok"?T[LANG].okStatus : s.status==="warn"?T[LANG].warnStatus : T[LANG].failStatus }</b> · ${s.took.toFixed(0)} ms · ${s.got}` }
+      </div>
+      <div class="confirm">
+        <div class="prompt"></div>
+        <button class="yes" type="button">${T[LANG].yes}</button>
+        <button class="no"  type="button">${T[LANG].no}</button>
+      </div>
+      <div class="details">
+        <div class="row"><b>${T[LANG].expected}</b> ${escapeHtml(s.expected)}</div>
+        <div class="row"><b>${T[LANG].got}</b> ${escapeHtml(s.got)}</div>
+        <div class="row"><b>${T[LANG].tookMs}</b> ${s.took.toFixed(0)} ms</div>
+        <pre>${escapeHtml(s.detail)}</pre>
+      </div>
+    `;
+    // click toggles details (but ignore clicks on confirm buttons)
+    card.addEventListener("click", (e)=>{
+      if(e.target.closest(".confirm")) return;
+      card.querySelector(".details").classList.toggle("on");
+    });
+    grid.appendChild(card);
+  });
+}
+
+function escapeHtml(s){
+  if(s == null) return "";
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ============== Run flow ==============
+async function runOne(t){
+  const card = document.querySelector(`.card[data-id="${t.id}"]`);
+  card.classList.remove("ok","warn","fail");
+  card.classList.add("run");
+  state[t.id] = { ...emptyState(), status:"running" };
+  const meta = card.querySelector(".meta");
+  meta.innerHTML = `<span>${T[LANG].running}</span>`;
+  try {
+    const res = await t.run();
+    state[t.id] = { status:res.status, expected:res.expected||"—", got:res.got||"—", detail:res.detail||"—", took:res.took||0 };
+  } catch(e){
+    state[t.id] = { status:"fail", expected:"no error", got:String(e&&e.message||e), detail:String(e&&e.stack||e), took:0 };
+  }
+  card.classList.remove("run");
+  const s = state[t.id];
+  card.classList.add(s.status);
+  card.querySelector(".meta").innerHTML = `<b>${ s.status==="ok"?T[LANG].okStatus : s.status==="warn"?T[LANG].warnStatus : T[LANG].failStatus }</b> · ${s.took.toFixed(0)} ms · ${escapeHtml(s.got)}`;
+  // refresh details content
+  const det = card.querySelector(".details");
+  det.innerHTML = `
+    <div class="row"><b>${T[LANG].expected}</b> ${escapeHtml(s.expected)}</div>
+    <div class="row"><b>${T[LANG].got}</b> ${escapeHtml(s.got)}</div>
+    <div class="row"><b>${T[LANG].tookMs}</b> ${s.took.toFixed(0)} ms</div>
+    <pre>${escapeHtml(s.detail)}</pre>
+  `;
+}
+
+const bigDot = document.getElementById("bigDot");
+const verdictEl = document.getElementById("verdict");
+const lastRunEl = document.getElementById("lastRun");
+const progressWrap = document.getElementById("progressWrap");
+const progressBar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+const progressCount = document.getElementById("progressCount");
+const runAllBtn = document.getElementById("runAllBtn");
+
+async function runAll(){
+  if(running) return;
+  running = true;
+  abortRun = false;
+  runAllBtn.disabled = true;
+  bigDot.className = "big-dot run";
+  bigDot.textContent = "…";
+  verdictEl.textContent = T[LANG].verdictRun;
+  progressWrap.classList.add("on");
+  progressBar.style.width = "0%";
+
+  for(let i=0;i<TESTS.length;i++){
+    if(abortRun) break;
+    const t = TESTS[i];
+    progressText.textContent = T[LANG][t.labelKey];
+    progressCount.textContent = `${i+1} / ${TESTS.length}`;
+    await runOne(t);
+    progressBar.style.width = (((i+1)/TESTS.length)*100).toFixed(1) + "%";
+  }
+
+  progressWrap.classList.remove("on");
+  finalize();
+  running = false;
+  runAllBtn.disabled = false;
+}
+
+function finalize(){
+  // overall verdict
+  const fails = TESTS.filter(t=>state[t.id].status==="fail").length;
+  const warns = TESTS.filter(t=>state[t.id].status==="warn").length;
+  let v;
+  if(fails > 0){ v = "fail"; verdictEl.textContent = T[LANG].verdictFail; }
+  else if(warns > 0){ v = "warn"; verdictEl.textContent = T[LANG].verdictWarn; }
+  else { v = "ok"; verdictEl.textContent = T[LANG].verdictOk; }
+  bigDot.className = "big-dot " + v;
+  bigDot.textContent = v==="ok"?"✓":v==="warn"?"!":"✗";
+  // persist last run
+  const ts = Date.now();
+  localStorage.setItem("diagnostic-lab.lastRun", String(ts));
+  refreshLastRun();
+  renderIssues();
+}
+
+function refreshLastRun(){
+  const ts = parseInt(localStorage.getItem("diagnostic-lab.lastRun") || "0", 10);
+  if(!ts){ lastRunEl.textContent = T[LANG].lastNever; return; }
+  const d = new Date(ts);
+  lastRunEl.textContent = `${T[LANG].lastRun} ${d.toLocaleString(LANG==="ar"?"ar":LANG)}`;
+}
+
+// ============== Issues + suggestions ==============
+const SUGG = {
+  battery:"suggBattery", ble:"suggBLE",
+  motorL:"suggMotor", motorR:"suggMotor",
+  servo:"suggServo", ultra:"suggUltra",
+  irL:"suggIR", irR:"suggIR",
+  leds:"suggLED", buzzer:"suggBuzz", compass:"suggCompass"
+};
+const issueList = document.getElementById("issueList");
+function renderIssues(){
+  const bad = TESTS.filter(t=>state[t.id].status==="fail" || state[t.id].status==="warn");
+  if(!bad.length){
+    const anyRun = TESTS.some(t=>state[t.id].status && state[t.id].status!=="pending");
+    issueList.innerHTML = `<div class="empty">${ anyRun ? T[LANG].allGreen : T[LANG].noIssues }</div>`;
+    return;
+  }
+  issueList.innerHTML = "";
+  bad.forEach(t=>{
+    const s = state[t.id];
+    const div = document.createElement("div");
+    div.className = "issue" + (s.status==="warn" ? " warn":"");
+    const sugg = T[LANG][SUGG[t.id]] || T[LANG].suggUnknown;
+    div.innerHTML = `
+      <div class="h">
+        <span class="pill">${ s.status==="fail" ? T[LANG].failStatus : T[LANG].warnStatus }</span>
+        ${t.ico} ${T[LANG][t.labelKey]} — ${escapeHtml(s.got)}
+      </div>
+      <div class="b">${sugg}</div>
+    `;
+    issueList.appendChild(div);
+  });
+}
+
+// ============== Save / History / Print ==============
+function snapshotReport(){
+  const ts = Date.now();
+  const fails = TESTS.filter(t=>state[t.id].status==="fail").length;
+  const warns = TESTS.filter(t=>state[t.id].status==="warn").length;
+  const verdict = fails>0?"fail":warns>0?"warn":"ok";
+  return {
+    ts, verdict,
+    results: TESTS.map(t=>({ id:t.id, label:t.labelKey, ico:t.ico, ...state[t.id] })),
+    demo: !BLE.connected
+  };
+}
+
+function saveReport(){
+  const r = snapshotReport();
+  const arr = JSON.parse(localStorage.getItem("diagnostic-lab.reports") || "[]");
+  arr.unshift(r);
+  while(arr.length > 10) arr.pop();
+  localStorage.setItem("diagnostic-lab.reports", JSON.stringify(arr));
+  flashToast(T[LANG].saved);
+}
+
+function flashToast(msg){
+  const d = document.createElement("div");
+  d.textContent = msg;
+  d.style.cssText = "position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--neon);color:#001018;padding:10px 18px;border-radius:8px;font-weight:700;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.4)";
+  document.body.appendChild(d);
+  setTimeout(()=>{ d.style.transition = "opacity .3s"; d.style.opacity = "0"; }, 1600);
+  setTimeout(()=>{ d.remove(); }, 2000);
+}
+
+function buildPrintReport(){
+  const r = snapshotReport();
+  const d = new Date(r.ts);
+  const verdictTxt = r.verdict==="ok"?T[LANG].verdictOk:r.verdict==="warn"?T[LANG].verdictWarn:T[LANG].verdictFail;
+  const rows = r.results.map(x=>{
+    const cls = x.status==="ok"?"v-ok":x.status==="warn"?"v-warn":x.status==="fail"?"v-fail":"";
+    const lbl = T[LANG][x.label] || x.id;
+    return `<tr><td>${x.ico} ${lbl}</td><td class="${cls}">${(x.status||"—").toUpperCase()}</td><td>${escapeHtml(x.got)}</td><td>${escapeHtml(x.expected)}</td><td>${(x.took||0).toFixed(0)} ms</td></tr>`;
+  }).join("");
+  return `
+    <h1>🩺 ${T[LANG].title} — ${T[LANG].reportTitle}</h1>
+    <div class="meta">${d.toLocaleString()} ${r.demo?"· DEMO":""}</div>
+    <h2>${verdictTxt}</h2>
+    <table>
+      <thead><tr><th>System</th><th>Status</th><th>Got</th><th>Expected</th><th>Time</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function exportPdf(){
+  document.getElementById("printReport").innerHTML = buildPrintReport();
+  setTimeout(()=>window.print(), 50);
+}
+
+function showHistory(){
+  const arr = JSON.parse(localStorage.getItem("diagnostic-lab.reports") || "[]");
+  const overlay = document.createElement("div");
+  overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";
+  const box = document.createElement("div");
+  box.style.cssText = "background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;max-width:600px;width:100%;max-height:80vh;overflow:auto";
+  let html = `<h2 style="color:var(--cyan);margin-bottom:12px">📜 ${T[LANG].historyTitle}</h2>`;
+  if(!arr.length) html += `<div class="empty">${T[LANG].noIssues}</div>`;
+  else {
+    html += arr.map((r,i)=>{
+      const d = new Date(r.ts).toLocaleString();
+      const c = r.verdict==="ok"?"var(--neon)":r.verdict==="warn"?"var(--amber)":"var(--red)";
+      const fails = r.results.filter(x=>x.status==="fail").length;
+      const warns = r.results.filter(x=>x.status==="warn").length;
+      return `<div style="background:var(--panel2);border:1px solid var(--line);border-left:4px solid ${c};border-radius:8px;padding:10px;margin-bottom:8px">
+        <div style="font-weight:700">${d} ${r.demo?"<span style='color:var(--amber);font-size:.75rem'>· DEMO</span>":""}</div>
+        <div style="font-size:.85rem;color:var(--muted)">✗ ${fails} fail · ⚠ ${warns} warn · ${r.results.length} tests</div>
+      </div>`;
+    }).join("");
+  }
+  html += `<div style="text-align:right;margin-top:10px"><button class="btn-secondary" id="histClose">${T[LANG].closeBtn}</button></div>`;
+  box.innerHTML = html;
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  overlay.addEventListener("click", e=>{ if(e.target===overlay || e.target.id==="histClose") overlay.remove(); });
+}
+
+// ============== Wire up ==============
+runAllBtn.addEventListener("click", runAll);
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(running) abortRun = true;
+  TESTS.forEach(t => state[t.id] = emptyState());
+  bigDot.className = "big-dot";
+  bigDot.textContent = "—";
+  verdictEl.textContent = T[LANG].verdictIdle;
+  renderTests();
+  renderIssues();
+});
+document.getElementById("saveReportBtn").addEventListener("click", saveReport);
+document.getElementById("exportPdfBtn").addEventListener("click", exportPdf);
+document.getElementById("historyBtn").addEventListener("click", showHistory);
+
+document.getElementById("themeSelect").addEventListener("change", e=>applyTheme(e.target.value));
+document.querySelectorAll("#langPills button").forEach(b=>{
+  b.addEventListener("click", ()=>setL(b.dataset.l));
+});
+
+// ============== Init ==============
+applyTheme();
+setL(LANG);
+setConnUI("off");
+renderTests();
+renderIssues();
+refreshLastRun();
+</script>
+
+</body>
+</html>

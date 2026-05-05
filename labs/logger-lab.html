@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Logger Lab · Maqueen Lab</title>
+<meta name="description" content="Engineering-grade data logger for Maqueen Lite v4. Record all sensors, plot multi-line graphs, export CSV, mark events." />
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../styles.css" />
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<style>
+  /* PALETTE: cyan/amber/neon/red/white */
+  :root{
+    --bg2:#0c1822; --panel:#0f1f2c; --line:#19354a;
+    --ink:#eaf6ff; --muted:#7d96ad;
+    --cyan:#22e6ff; --amber:#ffb53d; --neon:#7cff5b; --red:#ff4d4d; --white:#ffffff;
+    --radius:14px;
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(1200px 700px at 30% -10%,var(--bg-card,#0e2436) 0%,var(--bg) 60%) fixed;color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;min-height:100%}
+  body[dir="rtl"]{font-family:Amiri,'Noto Naskh Arabic',serif}
+  a{color:var(--cyan)}
+
+  /* HEADER */
+  .wd-header{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;background:var(--bg-card,#0a1722);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;flex-wrap:wrap}
+  .wd-header .brand{display:flex;align-items:center;gap:.5rem;font-weight:700}
+  .wd-header .brand img{width:34px;height:34px}
+  .wd-header .spacer{flex:1}
+  .wd-header select,.wd-header .pill,.wd-header .btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:.4rem .7rem;font-size:.85rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.3rem}
+  .wd-header .btn:hover{border-color:var(--cyan)}
+  .lang-pills{display:flex;gap:.25rem}
+  .lang-pills .pill{padding:.3rem .6rem}
+  .lang-pills .pill.active{background:var(--cyan);color:#001923;border-color:var(--cyan);font-weight:700}
+  .conn-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .65rem;border-radius:999px;background:var(--bg-soft,#1a0d0d);border:1px solid var(--red);font-size:.78rem;color:var(--text,inherit)}
+  .conn-pill.on{background:var(--bg-soft,#0d1a10);border-color:var(--neon);color:var(--neon)}
+  .conn-dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .conn-pill.on .conn-dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+  .demo-chip{display:inline-flex;align-items:center;gap:.3rem;padding:.3rem .55rem;border-radius:8px;background:rgba(255,181,61,.12);border:1px dashed var(--amber);color:var(--amber);font-size:.7rem;font-weight:800;letter-spacing:.06em}
+  .demo-chip.hidden{display:none}
+
+  /* LAYOUT */
+  .stage-wrap{display:grid;grid-template-columns:1fr 320px;gap:.8rem;padding:.8rem;max-width:1600px;margin:0 auto}
+  @media (max-width:1100px){.stage-wrap{grid-template-columns:1fr}}
+  .col-main{display:flex;flex-direction:column;gap:.8rem;min-width:0}
+  .col-side{display:flex;flex-direction:column;gap:.8rem;min-width:0}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem}
+  .panel h3{margin:.1rem 0 .6rem 0;font-size:.78rem;color:var(--cyan);letter-spacing:.06em;text-transform:uppercase}
+
+  /* TOP BAR */
+  .ctrl-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+  .ctrl-row .btn-rec{padding:.6rem 1rem;border:none;border-radius:10px;font-weight:800;letter-spacing:.04em;cursor:pointer;font-size:.95rem}
+  .btn-rec.start{background:var(--red);color:#fff}
+  .btn-rec.stop{background:var(--amber);color:#1a1100}
+  .btn-rec.clear{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+  .btn-rec:hover{filter:brightness(1.1)}
+  .rec-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .7rem;border-radius:999px;background:rgba(255,77,77,.12);border:1px solid var(--red);color:var(--red);font-weight:800;font-size:.78rem;letter-spacing:.06em}
+  .rec-badge .dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+  .rec-badge.live .dot{animation:blink 1s infinite}
+  .rec-badge.idle{background:transparent;border-color:var(--line);color:var(--muted)}
+  .rec-badge.idle .dot{background:var(--muted);box-shadow:none;animation:none}
+  @keyframes blink{50%{opacity:.25}}
+
+  .stats-inline{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+  .stats-inline strong{color:var(--ink);font-weight:700}
+
+  .rate-row{display:flex;align-items:center;gap:.5rem;flex:1;min-width:200px}
+  .rate-row input[type=range]{flex:1;accent-color:var(--cyan)}
+  .rate-row .val{font-family:var(--mono);color:var(--amber);min-width:60px;text-align:right;font-weight:700}
+
+  .ch-toggles{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+  .ch-tog{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .65rem;border-radius:999px;background:var(--bg-soft,#0a1622);border:1px solid var(--line);cursor:pointer;font-size:.8rem;user-select:none;transition:all .15s}
+  .ch-tog input{accent-color:currentColor}
+  .ch-tog:hover{border-color:var(--cyan)}
+  .ch-tog.on{background:color-mix(in srgb, currentColor 14%, var(--bg-card, #0a1622));border-color:currentColor;font-weight:700}
+  .ch-tog .sw{width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+  .ch-tog.off .sw{opacity:.25;box-shadow:none}
+
+  /* GRAPH */
+  .graph-wrap{position:relative}
+  canvas#chart{display:block;width:100%;height:400px;background:color-mix(in srgb, var(--text, #000) 10%, var(--bg-card, #06121b));border:1px solid var(--line);border-radius:10px;cursor:crosshair}
+  .legend{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.5rem;font-size:.78rem;font-family:var(--mono)}
+  .legend-item{display:inline-flex;align-items:center;gap:.3rem;color:var(--muted)}
+  .legend-item.on{color:var(--ink)}
+  .legend-item .swatch{width:14px;height:3px;border-radius:2px;background:currentColor}
+  .legend-item.on .swatch{box-shadow:0 0 6px currentColor}
+
+  .graph-opts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.4rem;font-size:.78rem;color:var(--muted)}
+  .graph-opts label{display:inline-flex;align-items:center;gap:.3rem;cursor:pointer}
+  .graph-opts input{accent-color:var(--cyan)}
+
+  .crosshair-readout{position:absolute;top:8px;right:10px;background:rgba(6,18,27,.85);border:1px solid var(--line);border-radius:6px;padding:.35rem .55rem;font-family:var(--mono);font-size:.72rem;color:var(--ink);pointer-events:none;display:none;backdrop-filter:blur(4px);max-width:220px}
+  .crosshair-readout.show{display:block}
+  .crosshair-readout .ts{color:var(--amber);font-weight:700;display:block;margin-bottom:.2rem}
+  .crosshair-readout .row{color:var(--muted)}
+  .crosshair-readout .row b{color:currentColor}
+
+  /* CHANNEL DETAILS (right column) */
+  .ch-card{background:color-mix(in srgb, var(--text, #000) 8%, var(--bg-card, #0a1622));border:1px solid var(--line);border-left:3px solid currentColor;border-radius:8px;padding:.55rem .7rem;margin-bottom:.45rem;font-size:.8rem}
+  .ch-card .ch-name{font-weight:700;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
+  .ch-card .ch-name .now{font-family:var(--mono);color:currentColor;font-size:1rem}
+  .ch-card .ch-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;margin-top:.3rem;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .ch-card .ch-stats span b{display:block;color:var(--ink);font-weight:600}
+  .ch-card.disabled{opacity:.35}
+
+  .event-row{display:flex;gap:.4rem;margin-top:.6rem}
+  .event-row input{flex:1;background:var(--bg-soft,#000);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.4rem .55rem;font-size:.8rem}
+  .event-row button{padding:.4rem .6rem;background:var(--amber);color:#1a1100;border:none;border-radius:6px;font-weight:800;cursor:pointer;font-size:.78rem}
+  .event-list{margin-top:.4rem;max-height:120px;overflow-y:auto;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+  .event-list .e{padding:.2rem .35rem;border-radius:4px;cursor:pointer}
+  .event-list .e:hover{background:rgba(255,181,61,.1);color:var(--amber)}
+
+  textarea#notes{width:100%;background:var(--bg-soft,#000);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.5rem;font-family:Inter,sans-serif;font-size:.82rem;min-height:60px;resize:vertical}
+
+  /* EXPORT BAR */
+  .export-bar{display:flex;flex-wrap:wrap;gap:.5rem;padding:.7rem .9rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-top:.4rem}
+  .export-bar button{padding:.55rem .9rem;background:var(--bg-soft,#0a1622);color:var(--ink);border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600}
+  .export-bar button:hover{border-color:var(--cyan);color:var(--cyan)}
+  .export-bar .save{border-color:var(--neon);color:var(--neon)}
+  .export-bar .save:hover{background:color-mix(in srgb, var(--neon) 14%, transparent)}
+  .session-list{max-height:140px;overflow-y:auto;margin-top:.4rem;font-family:var(--mono);font-size:.75rem}
+  .session-list .s{display:flex;justify-content:space-between;align-items:center;padding:.3rem .45rem;border-radius:4px;border:1px solid var(--line);margin-bottom:.25rem;background:var(--bg-soft,#0a1622)}
+  .session-list .s .meta{color:var(--muted)}
+  .session-list .s .actions{display:flex;gap:.25rem}
+  .session-list .s button{padding:.2rem .45rem;font-size:.7rem;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+  .session-list .s button:hover{border-color:var(--cyan);color:var(--cyan)}
+  .session-list .s button.del:hover{border-color:var(--red);color:var(--red)}
+
+  /* Theme bridge */
+  :root {
+    --bg2:    var(--bg-soft,  #0c1822);
+    --panel:  var(--bg-card,  #0f1f2c);
+    --line:   var(--border,   #19354a);
+    --muted:  var(--steel,    #7d96ad);
+    --ink:    var(--text,     #eaf6ff);
+  }
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <div class="brand">
+    <img src="../assets/logo.svg" alt="" onerror="this.style.display='none'"/>
+    <span>📊 Logger Lab</span>
+  </div>
+  <span class="demo-chip" id="demoChip">⚠ DEMO</span>
+  <div class="spacer"></div>
+  <select id="themeSelect" aria-label="Theme">
+    <option value="carbon">▣ Carbon</option>
+    <option value="forest">▣ Forest</option>
+    <option value="steel">▣ Steel</option>
+    <option value="paper">☼ Paper</option>
+    <option value="pearl">☼ Pearl</option>
+  </select>
+  <a class="btn" href="../index.html">🤖 Robot App</a>
+  <a class="btn" href="index.html">🧪 Labs</a>
+  <a class="btn" href="../workshops/hub.html">🏠 Hub</a>
+  <button class="btn" id="connectBtn">🔌 Connect</button>
+  <span class="conn-pill" id="connPill"><span class="conn-dot"></span><span id="connTxt">Disconnected</span></span>
+</header>
+
+<div class="stage-wrap">
+  <!-- ───────── MAIN COLUMN ───────── -->
+  <div class="col-main">
+
+    <!-- TOP RECORDING CONTROLS -->
+    <section class="panel">
+      <h3>🎛 Recording Controls</h3>
+      <div class="ctrl-row">
+        <button class="btn-rec start" id="btnRec">● Record</button>
+        <button class="btn-rec stop"  id="btnStop" disabled>■ Stop</button>
+        <button class="btn-rec clear" id="btnClear">🗑 Clear</button>
+        <span class="rec-badge idle" id="recBadge"><span class="dot"></span><span id="recTxt">IDLE</span></span>
+        <div class="stats-inline">
+          <span>Samples: <strong id="sampCount">0</strong></span>
+          <span>Elapsed: <strong id="elapsed">00:00.0</strong></span>
+        </div>
+      </div>
+      <div class="ctrl-row" style="margin-top:.6rem">
+        <div class="rate-row">
+          <label style="font-size:.8rem;color:var(--muted);min-width:80px">Sample rate</label>
+          <input type="range" id="rateSlider" min="1" max="20" value="5" step="1" />
+          <span class="val" id="rateVal">5 Hz</span>
+        </div>
+      </div>
+      <div class="ch-toggles" id="chToggles"><!-- populated by JS --></div>
+    </section>
+
+    <!-- LIVE GRAPH -->
+    <section class="panel">
+      <h3>📈 Live Graph</h3>
+      <div class="graph-wrap">
+        <canvas id="chart" width="800" height="400"></canvas>
+        <div class="crosshair-readout" id="cross"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="graph-opts">
+        <label><input type="checkbox" id="optShared" /> Shared Y-axis</label>
+        <label><input type="checkbox" id="optAll" /> Show all (no 30s window)</label>
+        <span style="color:var(--muted);font-family:var(--mono);font-size:.7rem;margin-left:auto" id="winInfo">Window: 30 s</span>
+      </div>
+    </section>
+
+    <!-- EXPORT BAR -->
+    <section class="export-bar">
+      <button id="btnCsv">📊 Export CSV</button>
+      <button id="btnPng">📈 Export PNG</button>
+      <button id="btnCopy">📋 Copy to clipboard</button>
+      <button class="save" id="btnSave">💾 Save session</button>
+    </section>
+
+    <!-- SAVED SESSIONS -->
+    <section class="panel">
+      <h3>💾 Saved Sessions <span style="float:right;font-size:.7rem;color:var(--muted);text-transform:none;letter-spacing:0">last 5 only</span></h3>
+      <div class="session-list" id="sessionList"><span style="color:var(--muted);font-size:.78rem">(none)</span></div>
+    </section>
+
+  </div>
+
+  <!-- ───────── SIDE COLUMN ───────── -->
+  <div class="col-side">
+    <section class="panel">
+      <h3>📡 Channel Details</h3>
+      <div id="chCards"><!-- populated by JS --></div>
+    </section>
+
+    <section class="panel">
+      <h3>🚩 Mark Event</h3>
+      <div class="event-row">
+        <input type="text" id="evtName" placeholder="event name…" maxlength="40" />
+        <button id="btnEvt">+ Mark</button>
+      </div>
+      <div class="event-list" id="evtList"><span style="color:var(--muted);font-size:.7rem">(no events)</span></div>
+    </section>
+
+    <section class="panel">
+      <h3>📝 Session Notes</h3>
+      <textarea id="notes" placeholder="What were you logging? Hypothesis, setup, observations…"></textarea>
+    </section>
+  </div>
+</div>
+
+<!-- LAB LOGGER MOUNT -->
+<div id="labLogger" class="lab-logger-host"></div>
+
+<!-- Scripts: ble-shim BEFORE ble.js (locked); lab-logger deferred. -->
+<script src="../js/ble-shim.js" onerror="console.warn('ble-shim missing — demo-only mode')"></script>
+<script src="../js/ble.js"      onerror="console.warn('ble.js missing — demo-only mode')"></script>
+<script src="lab-logger.js?v=6" defer></script>
+
+<script>
+'use strict';
+/* ============================================================
+   Logger Lab — engineering data recorder
+   Channels: dist, irL, irR, head, batV, currMa, temp
+   Wire formats parsed:
+     DIST:<cm>   IR:<l>,<r>   HEAD:<deg>
+     BAT:<v>     POWER:<mA>[,<v>]   TEMP:<c>
+   ============================================================ */
+
+/* ───────── Channel registry ───────── */
+const CHANNELS = [
+  { key:'dist',   label:'Distance',    icon:'📡', unit:'cm',   color:'#22e6ff' },
+  { key:'irL',    label:'IR-L',        icon:'🔴', unit:'',     color:'#ff4d4d' },
+  { key:'irR',    label:'IR-R',        icon:'🟢', unit:'',     color:'#7cff5b' },
+  { key:'head',   label:'Heading',     icon:'🧭', unit:'°',    color:'#ffb53d' },
+  { key:'batV',   label:'Battery V',   icon:'🔋', unit:'V',    color:'#b39dff' },
+  { key:'currMa', label:'Current mA',  icon:'⚡', unit:'mA',   color:'#ff8ec7' },
+  { key:'temp',   label:'Temperature', icon:'🌡', unit:'°C',   color:'#ffd84d' },
+];
+const CH_BY_KEY = Object.fromEntries(CHANNELS.map(c=>[c.key,c]));
+
+/* ───────── State ───────── */
+const state = {
+  enabled: Object.fromEntries(CHANNELS.map(c=>[c.key, true])),
+  rateHz:  5,
+  recording: false,
+  recStart: 0,
+  samples: [],            // {t, dist, irL, irR, head, batV, currMa, temp}
+  events:  [],            // {t, name}
+  latest:  Object.fromEntries(CHANNELS.map(c=>[c.key,null])),
+  realSeen:Object.fromEntries(CHANNELS.map(c=>[c.key,false])),
+  sharedY: false,
+  showAll: false,
+  connected: false,
+};
+
+/* ───────── DOM helpers ───────── */
+const $ = id => document.getElementById(id);
+const fmtMs = ms => {
+  const s = Math.floor(ms/1000), m = Math.floor(s/60);
+  const tenths = Math.floor((ms%1000)/100);
+  return String(m).padStart(2,'0') + ':' + String(s%60).padStart(2,'0') + '.' + tenths;
+};
+
+/* ───────── Build channel toggles + cards ───────── */
+(function buildUI(){
+  const togs = $('chToggles');
+  const cards = $('chCards');
+  const legend = $('legend');
+  CHANNELS.forEach(ch => {
+    // toggle pill
+    const t = document.createElement('label');
+    t.className = 'ch-tog on';
+    t.style.color = ch.color;
+    t.innerHTML = `<input type="checkbox" checked data-ch="${ch.key}" /><span class="sw"></span>${ch.icon} ${ch.label}`;
+    t.querySelector('input').addEventListener('change', e => {
+      state.enabled[ch.key] = e.target.checked;
+      t.classList.toggle('on', e.target.checked);
+      t.classList.toggle('off', !e.target.checked);
+      const card = document.querySelector(`.ch-card[data-ch="${ch.key}"]`);
+      if (card) card.classList.toggle('disabled', !e.target.checked);
+      const li = document.querySelector(`.legend-item[data-ch="${ch.key}"]`);
+      if (li) li.classList.toggle('on', e.target.checked);
+      drawChart();
+    });
+    togs.appendChild(t);
+
+    // detail card
+    const card = document.createElement('div');
+    card.className = 'ch-card';
+    card.dataset.ch = ch.key;
+    card.style.color = ch.color;
+    card.innerHTML = `
+      <div class="ch-name"><span>${ch.icon} ${ch.label}</span><span class="now" id="now-${ch.key}">—</span></div>
+      <div class="ch-stats">
+        <span>min<b id="min-${ch.key}">—</b></span>
+        <span>max<b id="max-${ch.key}">—</b></span>
+        <span>mean<b id="mean-${ch.key}">—</b></span>
+      </div>`;
+    cards.appendChild(card);
+
+    // legend
+    const li = document.createElement('span');
+    li.className = 'legend-item on';
+    li.dataset.ch = ch.key;
+    li.style.color = ch.color;
+    li.innerHTML = `<span class="swatch"></span>${ch.icon} ${ch.label}`;
+    legend.appendChild(li);
+  });
+})();
+
+/* ───────── BLE wire parser ───────── */
+function parseRxLine(line){
+  const s = String(line||'').trim();
+  let m;
+  if ((m = /^DIST:\s*([\d.]+)/i.exec(s)))                         { state.latest.dist = +m[1];   state.realSeen.dist = true; return; }
+  if ((m = /^IR:\s*(-?\d+)\s*,\s*(-?\d+)/i.exec(s)))              { state.latest.irL = +m[1]; state.latest.irR = +m[2]; state.realSeen.irL = state.realSeen.irR = true; return; }
+  if ((m = /^HEAD(?:ING)?:\s*(-?[\d.]+)/i.exec(s)))               { state.latest.head = +m[1]; state.realSeen.head = true; return; }
+  if ((m = /^POWER:\s*([\d.]+)(?:\s*,\s*([\d.]+))?/i.exec(s)))    {
+    state.latest.currMa = +m[1]; state.realSeen.currMa = true;
+    if (m[2]) { state.latest.batV = +m[2]; state.realSeen.batV = true; }
+    return;
+  }
+  if ((m = /^BAT:\s*([\d.]+)/i.exec(s)))                          { state.latest.batV = +m[1]; state.realSeen.batV = true; return; }
+  if ((m = /^TEMP:\s*(-?[\d.]+)/i.exec(s)))                       { state.latest.temp = +m[1]; state.realSeen.temp = true; return; }
+}
+/* Chain into RobiBle.onRxLine — lab-logger.js ALSO chains via getter/setter,
+   so its hooks survive intact. */
+window.RobiBle = window.RobiBle || {};
+(function chainRx(){
+  const prev = window.RobiBle.onRxLine;
+  window.RobiBle.onRxLine = function(line){
+    try { parseRxLine(line); } catch(e){}
+    if (typeof prev === 'function') { try { prev(line); } catch(e){} }
+  };
+})();
+window.RobiBle.onStatus = (function(prev){
+  return function(connected, name){
+    state.connected = !!connected;
+    const pill = $('connPill'), txt = $('connTxt');
+    if (pill) pill.classList.toggle('on', !!connected);
+    if (txt)  txt.textContent = connected ? ('Connected' + (name?' · '+name:'')) : 'Disconnected';
+    if (typeof prev === 'function') { try { prev(connected, name); } catch(e){} }
+  };
+})(window.RobiBle.onStatus);
+
+/* ───────── Demo generators (one per channel) ───────── */
+const DEMO_GEN = {
+  dist:   t => 40 + 25*Math.sin(t*0.7) + 8*Math.sin(t*2.3) + (Math.random()-0.5)*2,
+  irL:    t => Math.round(500 + 350*Math.sin(t*0.9 + 0.3) + (Math.random()-0.5)*40),
+  irR:    t => Math.round(500 + 350*Math.sin(t*0.9)       + (Math.random()-0.5)*40),
+  head:   t => ((t*18) % 360),
+  batV:   t => 4.7 + 0.15*Math.sin(t*0.05) - t*0.0008 + (Math.random()-0.5)*0.01,
+  currMa: t => 110 + 60*Math.sin(t*1.3) + 30*Math.sin(t*3.7) + (Math.random()-0.5)*8,
+  temp:   t => 24.5 + 0.4*Math.sin(t*0.04) + (Math.random()-0.5)*0.05,
+};
+function tickDemo(){
+  const t = (performance.now() - demoT0) / 1000;
+  CHANNELS.forEach(c => {
+    if (!state.realSeen[c.key]) state.latest[c.key] = DEMO_GEN[c.key](t);
+  });
+}
+let demoT0 = performance.now();
+
+/* ───────── Sampling loop ───────── */
+let sampleTimer = null;
+function startSampler(){
+  stopSampler();
+  const periodMs = 1000 / state.rateHz;
+  sampleTimer = setInterval(() => {
+    tickDemo();
+    if (!state.recording) { drawChart(); updateLatest(); return; }
+    const now = performance.now() - state.recStart;
+    const row = { t: now };
+    CHANNELS.forEach(c => {
+      row[c.key] = (state.latest[c.key] != null && isFinite(state.latest[c.key])) ? state.latest[c.key] : null;
+    });
+    state.samples.push(row);
+    $('sampCount').textContent = state.samples.length;
+    $('elapsed').textContent = fmtMs(now);
+    updateLatest();
+    drawChart();
+  }, periodMs);
+}
+function stopSampler(){ if (sampleTimer){ clearInterval(sampleTimer); sampleTimer=null; } }
+
+/* ───────── Latest / min / max / mean readouts ───────── */
+function updateLatest(){
+  CHANNELS.forEach(c => {
+    const v = state.latest[c.key];
+    const nowEl = $('now-'+c.key);
+    if (nowEl) nowEl.textContent = (v == null || !isFinite(v)) ? '—' : (v.toFixed(c.key==='irL'||c.key==='irR'||c.key==='head' ? 0 : 2) + (c.unit?' '+c.unit:''));
+    // stats over recorded samples
+    if (state.samples.length === 0) {
+      $('min-'+c.key).textContent = '—';
+      $('max-'+c.key).textContent = '—';
+      $('mean-'+c.key).textContent = '—';
+      return;
+    }
+    let min=Infinity, max=-Infinity, sum=0, n=0;
+    for (const s of state.samples) {
+      const x = s[c.key];
+      if (x == null || !isFinite(x)) continue;
+      if (x<min) min=x; if (x>max) max=x;
+      sum += x; n++;
+    }
+    if (n===0){ $('min-'+c.key).textContent='—'; $('max-'+c.key).textContent='—'; $('mean-'+c.key).textContent='—'; return; }
+    const dec = (c.key==='irL'||c.key==='irR'||c.key==='head') ? 0 : 2;
+    $('min-'+c.key).textContent  = min.toFixed(dec);
+    $('max-'+c.key).textContent  = max.toFixed(dec);
+    $('mean-'+c.key).textContent = (sum/n).toFixed(dec);
+  });
+}
+
+/* ───────── Chart (canvas, multi-line) ───────── */
+const canvas = $('chart');
+const ctx = canvas.getContext('2d');
+function fitCanvas(){
+  const dpr = window.devicePixelRatio || 1;
+  const r = canvas.getBoundingClientRect();
+  canvas.width = Math.round(r.width * dpr);
+  canvas.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize', () => { fitCanvas(); drawChart(); });
+
+function getVisibleSamples(){
+  if (state.samples.length === 0) return [];
+  if (state.showAll) return state.samples;
+  const last = state.samples[state.samples.length-1].t;
+  const cutoff = last - 30000;
+  // binary-search-ish linear scan (samples are ordered)
+  let i = 0;
+  while (i < state.samples.length && state.samples[i].t < cutoff) i++;
+  return state.samples.slice(i);
+}
+
+let lastDrawnLayout = null; // for crosshair hit-testing
+function drawChart(){
+  const r = canvas.getBoundingClientRect();
+  const W = r.width, H = r.height;
+  ctx.clearRect(0,0,W,H);
+
+  const padL=46, padR=12, padT=10, padB=26;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  // axes background
+  ctx.strokeStyle = 'rgba(125,150,173,0.18)';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = 'rgba(125,150,173,0.55)';
+  ctx.font = '10px ' + getComputedStyle(document.documentElement).getPropertyValue('--mono');
+
+  const samples = getVisibleSamples();
+  if (samples.length < 2) {
+    ctx.fillStyle = 'rgba(125,150,173,0.55)';
+    ctx.textAlign = 'center';
+    ctx.fillText(state.recording ? 'Collecting…' : 'Press ● Record to begin', W/2, H/2);
+    lastDrawnLayout = null;
+    return;
+  }
+
+  const tMin = samples[0].t, tMax = samples[samples.length-1].t;
+  const tSpan = Math.max(1, tMax - tMin);
+
+  // Determine per-channel ranges (or shared)
+  const ranges = {};
+  CHANNELS.forEach(c => {
+    if (!state.enabled[c.key]) return;
+    let mn=Infinity, mx=-Infinity;
+    for (const s of samples) {
+      const v = s[c.key]; if (v==null || !isFinite(v)) continue;
+      if (v<mn) mn=v; if (v>mx) mx=v;
+    }
+    if (mn===Infinity) { ranges[c.key]=null; return; }
+    if (mn===mx) { mn-=1; mx+=1; }
+    const pad = (mx-mn)*0.08;
+    ranges[c.key] = { mn: mn-pad, mx: mx+pad };
+  });
+  let sharedMin=Infinity, sharedMax=-Infinity;
+  if (state.sharedY) {
+    for (const k in ranges) {
+      const r2 = ranges[k]; if (!r2) continue;
+      if (r2.mn<sharedMin) sharedMin=r2.mn;
+      if (r2.mx>sharedMax) sharedMax=r2.mx;
+    }
+    if (sharedMin===Infinity){ sharedMin=0; sharedMax=1; }
+  }
+
+  // Grid + axis labels
+  ctx.strokeStyle = 'rgba(125,150,173,0.12)';
+  for (let i=0;i<=5;i++){
+    const y = padT + (plotH * i/5);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL+plotW, y); ctx.stroke();
+  }
+  // X labels (seconds)
+  ctx.fillStyle = 'rgba(125,150,173,0.7)';
+  ctx.textAlign = 'center';
+  for (let i=0;i<=4;i++){
+    const tt = tMin + tSpan * i/4;
+    const x = padL + plotW * i/4;
+    ctx.fillText((tt/1000).toFixed(1)+'s', x, H - 8);
+    ctx.strokeStyle = 'rgba(125,150,173,0.08)';
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT+plotH); ctx.stroke();
+  }
+
+  // Y labels
+  ctx.textAlign = 'right';
+  if (state.sharedY) {
+    for (let i=0;i<=5;i++){
+      const v = sharedMax - (sharedMax-sharedMin) * i/5;
+      const y = padT + plotH * i/5;
+      ctx.fillText(v.toFixed(1), padL-4, y+3);
+    }
+  } else {
+    // show range of first enabled channel as a hint
+    const firstKey = CHANNELS.find(c => state.enabled[c.key] && ranges[c.key])?.key;
+    if (firstKey) {
+      const rr = ranges[firstKey];
+      for (let i=0;i<=5;i++){
+        const v = rr.mx - (rr.mx-rr.mn)*i/5;
+        const y = padT + plotH*i/5;
+        ctx.fillText(v.toFixed(1), padL-4, y+3);
+      }
+      ctx.fillStyle = CH_BY_KEY[firstKey].color;
+      ctx.fillText('('+CH_BY_KEY[firstKey].label+')', padL-4, padT-2);
+    }
+  }
+
+  // Event markers
+  state.events.forEach(ev => {
+    if (ev.t < tMin || ev.t > tMax) return;
+    const x = padL + plotW * (ev.t - tMin)/tSpan;
+    ctx.strokeStyle = 'rgba(255,181,61,0.55)';
+    ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT+plotH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffb53d';
+    ctx.textAlign = 'left';
+    ctx.fillText('🚩 '+ev.name, x+3, padT+10);
+  });
+
+  // Plot lines
+  CHANNELS.forEach(c => {
+    if (!state.enabled[c.key]) return;
+    const rr = state.sharedY ? {mn:sharedMin,mx:sharedMax} : ranges[c.key];
+    if (!rr) return;
+    ctx.strokeStyle = c.color;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    let started = false;
+    for (const s of samples) {
+      const v = s[c.key]; if (v==null || !isFinite(v)) { started=false; continue; }
+      const x = padL + plotW * (s.t - tMin) / tSpan;
+      const y = padT + plotH * (1 - (v - rr.mn) / (rr.mx - rr.mn));
+      if (!started) { ctx.moveTo(x,y); started = true; }
+      else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  });
+
+  $('winInfo').textContent = state.showAll
+    ? `Window: full · ${(tSpan/1000).toFixed(1)}s`
+    : `Window: 30 s · ${samples.length} pts`;
+
+  lastDrawnLayout = { padL, padT, plotW, plotH, tMin, tMax, tSpan, samples, ranges, sharedMin, sharedMax };
+}
+
+/* ───────── Crosshair on hover ───────── */
+canvas.addEventListener('mousemove', (e) => {
+  const r = canvas.getBoundingClientRect();
+  const mx = e.clientX - r.left, my = e.clientY - r.top;
+  const L = lastDrawnLayout;
+  const cross = $('cross');
+  if (!L || mx < L.padL || mx > L.padL + L.plotW || my < L.padT || my > L.padT + L.plotH) {
+    cross.classList.remove('show'); drawChart(); return;
+  }
+  drawChart();
+  // re-fit transform after fresh draw
+  const tHover = L.tMin + (mx - L.padL) / L.plotW * L.tSpan;
+  // find nearest sample
+  let near = L.samples[0], best = Infinity;
+  for (const s of L.samples) {
+    const d = Math.abs(s.t - tHover);
+    if (d < best) { best = d; near = s; }
+  }
+  // draw vertical line
+  const x = L.padL + L.plotW * (near.t - L.tMin) / L.tSpan;
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(x, L.padT); ctx.lineTo(x, L.padT + L.plotH); ctx.stroke();
+  ctx.setLineDash([]);
+  // dots per channel
+  CHANNELS.forEach(c => {
+    if (!state.enabled[c.key]) return;
+    const v = near[c.key]; if (v==null||!isFinite(v)) return;
+    const rr = state.sharedY ? {mn:L.sharedMin, mx:L.sharedMax} : L.ranges[c.key];
+    if (!rr) return;
+    const y = L.padT + L.plotH * (1 - (v - rr.mn)/(rr.mx - rr.mn));
+    ctx.fillStyle = c.color;
+    ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI*2); ctx.fill();
+  });
+  // readout
+  let html = `<span class="ts">t = ${(near.t/1000).toFixed(2)} s</span>`;
+  CHANNELS.forEach(c => {
+    if (!state.enabled[c.key]) return;
+    const v = near[c.key];
+    const dec = (c.key==='irL'||c.key==='irR'||c.key==='head') ? 0 : 2;
+    html += `<div class="row" style="color:${c.color}">${c.icon} ${c.label}: <b>${(v==null||!isFinite(v))?'—':v.toFixed(dec)}${c.unit?' '+c.unit:''}</b></div>`;
+  });
+  cross.innerHTML = html;
+  cross.classList.add('show');
+});
+canvas.addEventListener('mouseleave', () => { $('cross').classList.remove('show'); drawChart(); });
+
+/* ───────── Buttons ───────── */
+$('rateSlider').addEventListener('input', e => {
+  state.rateHz = +e.target.value;
+  $('rateVal').textContent = state.rateHz + ' Hz';
+  startSampler();
+});
+$('btnRec').addEventListener('click', () => {
+  if (state.recording) return;
+  state.recording = true;
+  state.recStart = performance.now();
+  state.samples = [];
+  state.events = [];
+  $('btnRec').disabled = true;
+  $('btnStop').disabled = false;
+  const b = $('recBadge'); b.classList.remove('idle'); b.classList.add('live');
+  $('recTxt').textContent = 'REC';
+  if (window.LabLogger) LabLogger.addLogLine('· recording started @ ' + state.rateHz + ' Hz', 'success');
+});
+$('btnStop').addEventListener('click', () => {
+  if (!state.recording) return;
+  state.recording = false;
+  $('btnRec').disabled = false;
+  $('btnStop').disabled = true;
+  const b = $('recBadge'); b.classList.remove('live'); b.classList.add('idle');
+  $('recTxt').textContent = 'IDLE';
+  if (window.LabLogger) LabLogger.addLogLine('· recording stopped · ' + state.samples.length + ' samples', 'info');
+});
+$('btnClear').addEventListener('click', () => {
+  state.recording = false;
+  state.samples = [];
+  state.events = [];
+  $('sampCount').textContent = '0';
+  $('elapsed').textContent = '00:00.0';
+  $('btnRec').disabled = false; $('btnStop').disabled = true;
+  const b = $('recBadge'); b.classList.remove('live'); b.classList.add('idle');
+  $('recTxt').textContent = 'IDLE';
+  renderEvents();
+  updateLatest();
+  drawChart();
+});
+
+$('optShared').addEventListener('change', e => { state.sharedY = e.target.checked; drawChart(); });
+$('optAll').addEventListener('change',    e => { state.showAll = e.target.checked; drawChart(); });
+
+$('btnEvt').addEventListener('click', () => {
+  const name = ($('evtName').value || '').trim() || ('event ' + (state.events.length+1));
+  const t = state.recording ? (performance.now() - state.recStart) : (state.samples.length ? state.samples[state.samples.length-1].t : 0);
+  state.events.push({ t, name });
+  $('evtName').value = '';
+  renderEvents();
+  drawChart();
+});
+function renderEvents(){
+  const el = $('evtList');
+  if (state.events.length===0){ el.innerHTML = '<span style="color:var(--muted);font-size:.7rem">(no events)</span>'; return; }
+  el.innerHTML = state.events.map((e,i) =>
+    `<div class="e">[${(e.t/1000).toFixed(2)}s] 🚩 ${escapeHtml(e.name)}</div>`
+  ).join('');
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ───────── CSV / PNG / Clipboard / Save ───────── */
+function buildCSV(){
+  const cols = ['t_ms', ...CHANNELS.map(c=>c.key)];
+  const header = ['# Logger Lab CSV',
+    '# rate_hz=' + state.rateHz,
+    '# samples=' + state.samples.length,
+    '# notes=' + ($('notes').value || '').replace(/\r?\n/g,' \\n '),
+    '# events=' + state.events.map(e => `${e.t.toFixed(0)}:${e.name}`).join(';'),
+    cols.join(',')
+  ].join('\n');
+  const body = state.samples.map(s =>
+    cols.map(k => {
+      if (k==='t_ms') return s.t.toFixed(1);
+      const v = s[k]; return (v==null||!isFinite(v)) ? '' : (+v).toFixed(3);
+    }).join(',')
+  ).join('\n');
+  return header + '\n' + body + '\n';
+}
+function downloadBlob(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ document.body.removeChild(a); URL.revokeObjectURL(url); }, 250);
+}
+$('btnCsv').addEventListener('click', () => {
+  if (state.samples.length===0){ toast('No samples to export.','warn'); return; }
+  const stamp = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+  downloadBlob(new Blob([buildCSV()], {type:'text/csv'}), 'logger_lab_'+stamp+'.csv');
+  toast('CSV exported · '+state.samples.length+' rows', 'success');
+});
+$('btnPng').addEventListener('click', () => {
+  drawChart();
+  canvas.toBlob(blob => {
+    if (!blob){ toast('PNG capture failed','error'); return; }
+    const stamp = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+    downloadBlob(blob, 'logger_lab_chart_'+stamp+'.png');
+    toast('PNG exported', 'success');
+  }, 'image/png');
+});
+$('btnCopy').addEventListener('click', async () => {
+  if (state.samples.length===0){ toast('No samples to copy.','warn'); return; }
+  const csv = buildCSV();
+  try {
+    await navigator.clipboard.writeText(csv);
+    toast('Copied '+state.samples.length+' rows to clipboard','success');
+  } catch(e) { toast('Clipboard blocked','error'); }
+});
+
+/* ───────── Persistence (localStorage, last 5 sessions, quota guarded) ───────── */
+const STORE_KEY = 'logger-lab.sessions';
+function loadSessions(){
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch(e) { return []; }
+}
+function saveSessionsArr(arr){
+  // Quota guard: try, on failure trim from oldest end and retry
+  let attempts = 0;
+  while (attempts < 6) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); return true; }
+    catch(e) {
+      attempts++;
+      if (arr.length === 0) return false;
+      arr.shift(); // drop oldest
+    }
+  }
+  return false;
+}
+$('btnSave').addEventListener('click', () => {
+  if (state.samples.length===0){ toast('Nothing to save.','warn'); return; }
+  const sess = {
+    id: 'sess_' + Date.now(),
+    saved_at: new Date().toISOString(),
+    rate_hz: state.rateHz,
+    enabled: { ...state.enabled },
+    notes: ($('notes').value || '').slice(0, 2000),
+    events: state.events.slice(),
+    samples: state.samples.slice(),  // full sample array
+  };
+  const arr = loadSessions();
+  arr.push(sess);
+  while (arr.length > 5) arr.shift();   // last 5 only
+  if (!saveSessionsArr(arr)){ toast('localStorage full — try Clear first', 'error'); return; }
+  toast('Saved · '+sess.samples.length+' samples', 'success');
+  renderSessions();
+});
+function renderSessions(){
+  const arr = loadSessions();
+  const el = $('sessionList');
+  if (arr.length===0){ el.innerHTML = '<span style="color:var(--muted);font-size:.78rem">(none)</span>'; return; }
+  el.innerHTML = arr.slice().reverse().map(s => {
+    const dur = s.samples.length ? (s.samples[s.samples.length-1].t/1000).toFixed(1) : '0.0';
+    return `<div class="s">
+      <span class="meta">${s.saved_at.slice(0,16).replace('T',' ')} · ${s.samples.length}pts · ${dur}s · ${s.rate_hz}Hz</span>
+      <span class="actions">
+        <button data-load="${s.id}">↻ Load</button>
+        <button data-csv="${s.id}">CSV</button>
+        <button class="del" data-del="${s.id}">✕</button>
+      </span>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('button').forEach(b => {
+    b.addEventListener('click', () => {
+      const arr2 = loadSessions();
+      if (b.dataset.load){
+        const s = arr2.find(x=>x.id===b.dataset.load); if (!s) return;
+        state.samples = s.samples.slice();
+        state.events  = s.events.slice();
+        state.rateHz  = s.rate_hz;
+        if (s.enabled) state.enabled = { ...state.enabled, ...s.enabled };
+        $('rateSlider').value = state.rateHz;
+        $('rateVal').textContent = state.rateHz + ' Hz';
+        $('notes').value = s.notes || '';
+        $('sampCount').textContent = state.samples.length;
+        $('elapsed').textContent = state.samples.length ? fmtMs(state.samples[state.samples.length-1].t) : '00:00.0';
+        renderEvents(); updateLatest(); drawChart();
+        toast('Loaded session', 'success');
+      } else if (b.dataset.csv){
+        const s = arr2.find(x=>x.id===b.dataset.csv); if (!s) return;
+        // temporarily swap state for CSV build
+        const keep = { samples: state.samples, events: state.events, rateHz: state.rateHz };
+        state.samples = s.samples; state.events = s.events; state.rateHz = s.rate_hz;
+        downloadBlob(new Blob([buildCSV()],{type:'text/csv'}), 'logger_lab_'+s.id+'.csv');
+        state.samples = keep.samples; state.events = keep.events; state.rateHz = keep.rateHz;
+      } else if (b.dataset.del){
+        const idx = arr2.findIndex(x=>x.id===b.dataset.del);
+        if (idx>=0){ arr2.splice(idx,1); saveSessionsArr(arr2); renderSessions(); }
+      }
+    });
+  });
+}
+
+/* ───────── Toast (uses LabLogger if mounted) ───────── */
+function toast(msg, level){
+  if (window.LabLogger && LabLogger.addLogLine) LabLogger.addLogLine('· '+msg, level||'info');
+  else console.log('['+(level||'info')+']', msg);
+}
+
+/* ───────── Connect button (defers to ble.js if present) ───────── */
+$('connectBtn').addEventListener('click', () => {
+  if (typeof isConnected !== 'undefined' && isConnected) {
+    if (typeof disconnect === 'function') disconnect();
+  } else if (typeof connect === 'function') {
+    try { connect(); } catch(e) { toast('connect() failed: '+e.message,'error'); }
+  } else {
+    toast('ble.js not loaded — staying in DEMO mode', 'warn');
+  }
+});
+
+/* ───────── Theme select ───────── */
+$('themeSelect').addEventListener('change', e => {
+  document.documentElement.setAttribute('data-theme', e.target.value);
+});
+(function initTheme(){
+  const saved = (function(){ try{return localStorage.getItem('robi.theme');}catch(e){return null;} })();
+  if (saved) { document.documentElement.setAttribute('data-theme', saved); $('themeSelect').value = saved; }
+})();
+$('themeSelect').addEventListener('change', e => {
+  try { localStorage.setItem('robi.theme', e.target.value); } catch(_){}
+});
+
+/* ───────── Boot ───────── */
+fitCanvas();
+startSampler();
+renderSessions();
+drawChart();
+updateLatest();
+
+/* DEMO chip — visible until ANY real channel reports in */
+setInterval(() => {
+  const real = Object.values(state.realSeen).some(Boolean);
+  $('demoChip').classList.toggle('hidden', real);
+}, 500);
+
+/* Mount lab-logger panel after DOM */
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.LabLogger && LabLogger.mount) {
+    LabLogger.mount('#labLogger', { surface: 'Logger Lab' });
+  }
+});
+setTimeout(() => {
+  if (window.LabLogger && LabLogger.mount && !document.querySelector('#labLogger .ll-body')) {
+    try { LabLogger.mount('#labLogger', { surface: 'Logger Lab' }); } catch(e){}
+  }
+}, 350);
+</script>
+</body>
+</html>

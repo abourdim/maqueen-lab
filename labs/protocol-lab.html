@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Protocol Lab · Maqueen Lab</title>
+<meta name="description" content="Invent your own command verbs. Define WIGGLE = motors L=100, R=-100 for 200 ms. Compiles and runs over BLE UART." />
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  :root {
+    --cyan:#22d3ee; --amber:#fbbf24; --neon:#a3e635; --red:#ef4444;
+    --bg2:var(--bg-soft,#0c1822); --panel:var(--bg-card,#0f1f2c);
+    --line:var(--border,#19354a); --ink:var(--text,#eaf6ff);
+    --muted:var(--steel,#7d96ad);
+    --mono:'JetBrains Mono', ui-monospace, Consolas, monospace;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh}
+
+  /* Header */
+  .wd-header{display:flex;gap:.6rem;align-items:center;padding:.55rem 1rem;
+    background:var(--panel);border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:50;flex-wrap:wrap}
+  .wd-header .brand{display:flex;align-items:center;gap:.5rem;font-weight:700}
+  .wd-header .brand img{width:32px;height:32px}
+  .wd-header .spacer{flex:1}
+  .wd-header .btn{background:var(--bg2);color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:.4rem .7rem;font-size:.85rem;cursor:pointer;
+    text-decoration:none;display:inline-block}
+  .wd-header .btn:hover{border-color:var(--cyan)}
+  .wd-header .btn.primary{background:var(--neon);color:#0a1018;border-color:var(--neon);font-weight:700}
+  .wd-header .btn.primary:hover{filter:brightness(1.08)}
+  .conn-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .65rem;
+    border-radius:999px;background:var(--bg2);border:1px solid var(--red);font-size:.78rem}
+  .conn-pill.on{border-color:var(--neon);color:var(--neon)}
+  .conn-dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .conn-pill.on .conn-dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+
+  /* HERO */
+  .lab-hero{text-align:center;padding:18px 16px 4px;max-width:980px;margin:0 auto}
+  .lab-hero h1{font-family:var(--font-display,inherit);color:var(--cyan);
+    font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 4px}
+  .lab-hero p{color:var(--muted);margin:0 auto 8px;max-width:720px;line-height:1.5;font-size:.92rem}
+
+  /* 3-pane layout */
+  .lab{display:grid;grid-template-columns:1fr 320px 360px;gap:0;
+    height:calc(100vh - 60px - 76px);min-height:560px}
+  @media (max-width:1180px){.lab{grid-template-columns:1fr 300px 320px}}
+  @media (max-width:980px){.lab{grid-template-columns:1fr;height:auto}}
+
+  .pane{padding:.7rem .9rem;overflow:auto;border-right:1px solid var(--line)}
+  .pane:last-child{border-right:none;border-left:1px solid var(--line)}
+  .pane h3{margin:.1rem 0 .55rem;font-size:.78rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--amber);
+    border-bottom:1px dashed var(--line);padding-bottom:.3rem}
+  .pane h4{margin:.7rem 0 .35rem;font-size:.7rem;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted)}
+
+  /* Verb editor */
+  .ed-row{display:flex;gap:.4rem;align-items:center;margin-bottom:.45rem;flex-wrap:wrap}
+  .ed-row label{font-size:.74rem;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  .ed-row input[type=text]{background:var(--bg2);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;padding:.4rem .55rem;
+    font-family:var(--mono);font-size:.92rem;font-weight:700;letter-spacing:.04em;
+    min-width:140px;text-transform:uppercase}
+  .ed-row input[type=text]:focus{border-color:var(--cyan);outline:none}
+
+  .params-list{display:flex;flex-direction:column;gap:.25rem;margin:.25rem 0 .55rem}
+  .param-row{display:flex;gap:.3rem;align-items:center}
+  .param-row input{background:var(--bg2);color:var(--ink);border:1px solid var(--line);
+    border-radius:6px;padding:.25rem .4rem;font-family:var(--mono);font-size:.78rem}
+  .param-row input.pname{width:100px;text-transform:lowercase}
+  .param-row input.pdef{width:70px}
+  .param-row .x{background:transparent;border:1px solid var(--line);color:var(--muted);
+    border-radius:6px;padding:.15rem .45rem;cursor:pointer;font-size:.75rem}
+  .param-row .x:hover{color:var(--red);border-color:var(--red)}
+  .add-mini{background:var(--bg2);color:var(--cyan);border:1px dashed var(--cyan);
+    border-radius:8px;padding:.3rem .55rem;font-size:.78rem;cursor:pointer}
+  .add-mini:hover{background:color-mix(in srgb,var(--cyan) 10%,var(--bg2))}
+
+  /* Op rows (body editor) */
+  .body-list{display:flex;flex-direction:column;gap:.3rem;margin:.3rem 0 .5rem}
+  .op-row{display:flex;align-items:center;gap:.3rem;padding:.4rem .5rem;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;flex-wrap:wrap;
+    border-left:4px solid var(--cyan)}
+  .op-row[data-op="beep"]{border-left-color:var(--amber)}
+  .op-row[data-op="led"]{border-left-color:var(--neon)}
+  .op-row[data-op="wait"]{border-left-color:var(--muted)}
+  .op-row[data-op="if"]{border-left-color:var(--red)}
+  .op-row.nested{margin-left:1.4rem;background:var(--bg2)}
+  .op-row select,.op-row input{background:transparent;color:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:.2rem .35rem;
+    font-family:var(--mono);font-size:.8rem}
+  .op-row select{cursor:pointer}
+  .op-row input[type=number]{width:64px;text-align:right}
+  .op-row input[type=color]{width:34px;height:24px;padding:0;cursor:pointer}
+  .op-row .lab{font-size:.78rem;color:var(--muted)}
+  .op-row .grip{cursor:grab;color:var(--muted);font-size:.95rem;padding:0 .15rem}
+  .op-row .del{margin-left:auto;background:transparent;border:1px solid var(--line);
+    color:var(--muted);border-radius:6px;padding:.15rem .45rem;cursor:pointer;font-size:.75rem}
+  .op-row .del:hover{color:var(--red);border-color:var(--red)}
+
+  .add-row{display:block;width:100%;padding:.5rem;background:var(--bg2);
+    color:var(--cyan);border:1px dashed var(--cyan);border-radius:var(--radius);
+    cursor:pointer;font-weight:700;font-size:.84rem;margin-top:.2rem}
+  .add-row:hover{background:color-mix(in srgb,var(--cyan) 10%,var(--bg2))}
+
+  .editor-actions{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.55rem}
+  .editor-actions button{flex:1;padding:.5rem .55rem;background:var(--bg2);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:.82rem;font-weight:600}
+  .editor-actions .compile{background:var(--cyan);color:#0a1018;border-color:var(--cyan)}
+  .editor-actions .save{background:var(--neon);color:#0a1018;border-color:var(--neon)}
+  .editor-actions .delete{background:transparent;color:var(--red);border-color:var(--red)}
+  .editor-actions button:hover{filter:brightness(1.08)}
+
+  .codeview{background:#020a12;border:1px solid var(--line);border-radius:10px;
+    padding:.6rem .7rem;font-family:var(--mono);font-size:.78rem;line-height:1.45;
+    color:#cfe7ff;white-space:pre;overflow:auto;max-height:180px;margin-top:.4rem}
+  .codeview .tk-kw{color:#79c0ff;font-weight:700}
+  .codeview .tk-fn{color:var(--amber)}
+  .codeview .tk-num{color:#7ee787}
+  .codeview .tk-cmt{color:var(--muted);font-style:italic}
+  .codeview .tk-verb{color:var(--cyan);font-weight:700}
+
+  /* Library cards */
+  .lib-search{width:100%;background:var(--bg2);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;padding:.4rem .55rem;
+    font-size:.82rem;margin-bottom:.5rem;font-family:inherit}
+  .lib-search:focus{border-color:var(--cyan);outline:none}
+  .verb-card{background:var(--panel);border:1px solid var(--line);
+    border-left:4px solid var(--cyan);border-radius:10px;
+    padding:.5rem .6rem;margin-bottom:.45rem;cursor:pointer;transition:all .12s}
+  .verb-card:hover{border-color:var(--cyan);transform:translateX(2px)}
+  .verb-card.active{box-shadow:0 0 0 2px color-mix(in srgb,var(--cyan) 35%,transparent)}
+  .verb-card.builtin{border-left-color:var(--amber)}
+  .verb-card .vc-head{display:flex;align-items:center;gap:.4rem;margin-bottom:.2rem}
+  .verb-card .vc-name{font-family:var(--mono);font-weight:800;color:var(--cyan);
+    font-size:.92rem;letter-spacing:.04em}
+  .verb-card.builtin .vc-name{color:var(--amber)}
+  .verb-card .vc-tag{font-size:.65rem;padding:1px 6px;border-radius:4px;
+    background:var(--bg2);color:var(--muted);border:1px solid var(--line);text-transform:uppercase;letter-spacing:.05em}
+  .verb-card .vc-tag.builtin{color:var(--amber);border-color:var(--amber)}
+  .verb-card .vc-summary{font-family:var(--mono);font-size:.72rem;color:var(--muted);
+    line-height:1.35;margin:.15rem 0 .35rem;display:-webkit-box;-webkit-line-clamp:3;
+    -webkit-box-orient:vertical;overflow:hidden}
+  .verb-card .vc-actions{display:flex;gap:.3rem}
+  .verb-card .vc-actions button{flex:1;padding:.25rem .45rem;border-radius:6px;
+    border:1px solid var(--line);background:var(--bg2);color:var(--ink);
+    cursor:pointer;font-size:.74rem;font-weight:600}
+  .verb-card .vc-actions .run{background:var(--neon);color:#0a1018;border-color:var(--neon)}
+  .verb-card .vc-actions .run:hover{filter:brightness(1.08)}
+
+  /* Test console */
+  .console-mode{display:flex;align-items:center;gap:.4rem;margin-bottom:.5rem;
+    padding:.4rem .55rem;background:var(--bg2);border:1px solid var(--line);
+    border-radius:10px}
+  .mode-chip{display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .55rem;
+    border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;border:1px solid var(--amber);color:var(--amber)}
+  .mode-chip.real{border-color:var(--neon);color:var(--neon)}
+  .mode-chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+
+  .console-pick{width:100%;background:var(--bg2);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;padding:.45rem .55rem;
+    font-family:var(--mono);font-size:.85rem;margin-bottom:.45rem}
+  .console-pick:focus{border-color:var(--cyan);outline:none}
+
+  .arg-list{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.5rem}
+  .arg-row{display:flex;align-items:center;gap:.4rem;padding:.3rem .5rem;
+    background:var(--bg2);border:1px solid var(--line);border-radius:8px}
+  .arg-row label{flex:0 0 70px;font-family:var(--mono);font-size:.78rem;color:var(--cyan)}
+  .arg-row input[type=range]{flex:1;accent-color:var(--cyan)}
+  .arg-row .arg-val{font-family:var(--mono);font-size:.78rem;color:var(--ink);min-width:42px;text-align:right}
+
+  .console-actions{display:flex;gap:.4rem;margin-bottom:.5rem}
+  .console-actions button{flex:1;padding:.55rem;border-radius:8px;border:1px solid var(--line);
+    background:var(--bg2);color:var(--ink);cursor:pointer;font-weight:700;font-size:.85rem}
+  .console-actions .run{background:var(--neon);color:#0a1018;border-color:var(--neon)}
+  .console-actions .stop{background:var(--red);color:white;border-color:var(--red)}
+  .console-actions button:hover{filter:brightness(1.08)}
+  .console-actions button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+
+  .console-log{background:#020a12;border:1px solid var(--line);border-radius:10px;
+    padding:.5rem .6rem;font-family:var(--mono);font-size:.74rem;line-height:1.5;
+    color:#cfe7ff;height:240px;overflow:auto}
+  .console-log .ln{white-space:pre-wrap;word-break:break-all}
+  .console-log .tx{color:var(--neon)}
+  .console-log .mock{color:var(--amber)}
+  .console-log .info{color:var(--muted)}
+  .console-log .err{color:var(--red)}
+
+  .empty-state{color:var(--muted);font-style:italic;font-size:.84rem;padding:.5rem .2rem}
+
+  /* Mobile compaction */
+  @media (max-width:980px){
+    .pane{border-right:none!important;border-left:none!important;
+      border-bottom:1px solid var(--line)}
+    .console-log{height:180px}
+  }
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <a class="brand" href="index.html"><img src="../assets/logo.svg" alt=""/><span>Maqueen Lab</span></a>
+  <span class="spacer"></span>
+  <a class="btn" href="index.html">← Labs</a>
+  <button class="btn primary" id="connectBtn" type="button">Connect</button>
+  <button class="btn" id="disconnectBtn" type="button" style="display:none">Disconnect</button>
+  <span class="conn-pill" id="connPill"><span class="conn-dot"></span><span id="connText">offline</span></span>
+</header>
+
+<section class="lab-hero">
+  <h1>Protocol Lab</h1>
+  <p>Invent your own command verbs. Define <code style="color:var(--cyan);font-family:var(--mono)">WIGGLE = motors L=100, R=−100 for 200 ms</code>. Compiles to a UART stream and runs on the Maqueen.</p>
+</section>
+
+<main class="lab">
+
+  <!-- LEFT — VERB EDITOR -->
+  <section class="pane" id="paneEditor">
+    <h3>Verb Editor</h3>
+
+    <div class="ed-row">
+      <label for="verbName">Name</label>
+      <input type="text" id="verbName" placeholder="WIGGLE" maxlength="20" autocomplete="off" spellcheck="false"/>
+    </div>
+
+    <h4>Parameters <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></h4>
+    <div class="params-list" id="paramsList"></div>
+    <button class="add-mini" id="addParamBtn" type="button">＋ add param</button>
+
+    <h4>Body</h4>
+    <div class="body-list" id="bodyList"></div>
+    <div style="display:flex;gap:.3rem;flex-wrap:wrap">
+      <button class="add-row" id="addOpBtn" type="button" style="flex:1">＋ add op</button>
+    </div>
+
+    <div class="editor-actions">
+      <button class="compile" id="compileBtn" type="button">Compile ▾</button>
+      <button class="save" id="saveBtn" type="button">Save</button>
+      <button id="newBtn" type="button">New</button>
+      <button class="delete" id="deleteBtn" type="button">Delete</button>
+    </div>
+
+    <h4>Compiled stream</h4>
+    <pre class="codeview" id="codeView"><span class="tk-cmt">// Compile to preview the UART verbs.</span></pre>
+  </section>
+
+  <!-- CENTER — VERB LIBRARY -->
+  <section class="pane" id="paneLibrary">
+    <h3>Verb Library</h3>
+    <input type="text" class="lib-search" id="libSearch" placeholder="Search verbs…" autocomplete="off" spellcheck="false"/>
+    <div id="libList"></div>
+  </section>
+
+  <!-- RIGHT — TEST CONSOLE -->
+  <section class="pane" id="paneConsole">
+    <h3>Test Console</h3>
+
+    <div class="console-mode">
+      <span class="mode-chip" id="modeChip"><span class="dot"></span><span id="modeText">DEMO</span></span>
+      <span style="font-size:.72rem;color:var(--muted)" id="modeNote">Preview only — connect to run on hardware.</span>
+    </div>
+
+    <select class="console-pick" id="consolePick"><option value="">— pick a verb —</option></select>
+
+    <div class="arg-list" id="argList"></div>
+
+    <div class="console-actions">
+      <button class="run" id="runBtn" type="button">▶ Execute</button>
+      <button class="stop" id="stopBtn" type="button">■ Stop</button>
+    </div>
+
+    <div class="console-log" id="consoleLog"><div class="ln info">[idle] Pick a verb and press Execute.</div></div>
+  </section>
+
+</main>
+
+<script>
+/* ============================================================
+ * Protocol Lab — custom verb authoring + execution
+ *
+ * Wire protocol (matches the rest of the app):
+ *   M:L,R          motor (-255..255 each)
+ *   STOP           stop both motors
+ *   BUZZ:freq,dur  beep
+ *   LM:hex         5-byte LED matrix (used for RGB LED color encoding)
+ *
+ * A "verb" compiles to a sequence of these primitives plus client-side
+ * delays. Execution is a small interpreter that schedules txSend(...)
+ * calls over time, honoring `wait` and per-op durations.
+ * ============================================================ */
+(function(){
+  'use strict';
+
+  const STORAGE_KEY = 'protocol-lab.verbs';
+  const $ = id => document.getElementById(id);
+
+  // ------- Op catalogue -------
+  // Each op declares a `kind` and the params it carries. Compilation
+  // turns them into UART lines + client-side delay chunks.
+  const OP_DEFS = {
+    motor: { label:'motor',  defaults:{ L:120, R:120, ms:300 } },
+    beep:  { label:'beep',   defaults:{ freq:440, ms:200 } },
+    led:   { label:'LED',    defaults:{ color:'#a3e635' } },
+    wait:  { label:'wait',   defaults:{ ms:200 } },
+    if:    { label:'if',     defaults:{ cond:'lineLost', body:[] } },
+  };
+  const COND_OPTS = [
+    { id:'lineLost',  label:'line lost' },
+    { id:'wallClose', label:'wall close' },
+    { id:'timer',     label:'timer (>500ms)' },
+  ];
+
+  // ------- Default verb library -------
+  // Six showcase verbs. Each `body` is a list of op nodes.
+  function defaultLibrary(){
+    return [
+      { id:'WIGGLE', name:'WIGGLE', builtin:true,
+        params:[{name:'intensity', def:100}, {name:'beat', def:200}],
+        body:[
+          { kind:'motor', L:'intensity', R:-100, ms:'beat' },
+          { kind:'motor', L:-100, R:'intensity', ms:'beat' },
+          { kind:'motor', L:'intensity', R:-100, ms:'beat' },
+          { kind:'motor', L:0, R:0, ms:0 },
+        ] },
+      { id:'DANCE', name:'DANCE', builtin:true, params:[],
+        body:[
+          { kind:'led',   color:'#22d3ee' },
+          { kind:'motor', L:160,  R:-160, ms:300 },
+          { kind:'beep',  freq:660, ms:120 },
+          { kind:'led',   color:'#fbbf24' },
+          { kind:'motor', L:-160, R:160,  ms:300 },
+          { kind:'beep',  freq:880, ms:120 },
+          { kind:'led',   color:'#a3e635' },
+          { kind:'motor', L:200,  R:200,  ms:200 },
+          { kind:'motor', L:0, R:0, ms:0 },
+        ] },
+      { id:'PIROUETTE', name:'PIROUETTE', builtin:true,
+        params:[{name:'speed', def:200}],
+        body:[
+          { kind:'led',   color:'#22d3ee' },
+          { kind:'motor', L:'speed', R:-200, ms:900 },
+          { kind:'motor', L:0, R:0, ms:0 },
+          { kind:'beep',  freq:990, ms:180 },
+        ] },
+      { id:'SOS', name:'SOS', builtin:true, params:[],
+        body:[
+          // S
+          { kind:'beep',freq:880,ms:150 },{ kind:'wait',ms:120 },
+          { kind:'beep',freq:880,ms:150 },{ kind:'wait',ms:120 },
+          { kind:'beep',freq:880,ms:150 },{ kind:'wait',ms:280 },
+          // O
+          { kind:'beep',freq:660,ms:400 },{ kind:'wait',ms:120 },
+          { kind:'beep',freq:660,ms:400 },{ kind:'wait',ms:120 },
+          { kind:'beep',freq:660,ms:400 },{ kind:'wait',ms:280 },
+          // S
+          { kind:'beep',freq:880,ms:150 },{ kind:'wait',ms:120 },
+          { kind:'beep',freq:880,ms:150 },{ kind:'wait',ms:120 },
+          { kind:'beep',freq:880,ms:150 },
+        ] },
+      { id:'HEARTBEAT', name:'HEARTBEAT', builtin:true,
+        params:[{name:'bpm', def:60}],
+        body:[
+          { kind:'led',  color:'#ef4444' },
+          { kind:'beep', freq:120, ms:80 },
+          { kind:'wait', ms:80 },
+          { kind:'beep', freq:90,  ms:120 },
+          { kind:'led',  color:'#0a1018' },
+          { kind:'wait', ms:600 },
+        ] },
+      { id:'ZIGZAG', name:'ZIGZAG', builtin:true,
+        params:[{name:'speed', def:160}, {name:'leg', def:250}],
+        body:[
+          { kind:'motor', L:'speed', R:80,       ms:'leg' },
+          { kind:'motor', L:80,      R:'speed',  ms:'leg' },
+          { kind:'motor', L:'speed', R:80,       ms:'leg' },
+          { kind:'motor', L:80,      R:'speed',  ms:'leg' },
+          { kind:'motor', L:0, R:0, ms:0 },
+        ] },
+    ];
+  }
+
+  // ------- State -------
+  let library = [];          // [{id,name,builtin?,params:[{name,def}], body:[...]}]
+  let editing = null;        // currently-edited verb (object reference, not ID)
+  let mode = 'DEMO';         // 'REAL' | 'DEMO'
+  let exec = { cancel:null, running:false };
+
+  // ------- Persistence -------
+  function loadLibrary(){
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch(e){ saved = null; }
+    if(saved && Array.isArray(saved.verbs)){
+      library = saved.verbs;
+      // Ensure built-ins always present (re-add any missing by id).
+      const ids = new Set(library.map(v=>v.id));
+      defaultLibrary().forEach(v=>{ if(!ids.has(v.id)) library.push(v); });
+    } else {
+      library = defaultLibrary();
+      saveLibrary();
+    }
+  }
+  function saveLibrary(){
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v:1, verbs:library }));
+    } catch(e){ console.warn('persist failed', e); }
+  }
+
+  // ------- Helpers -------
+  function uid(){ return 'V'+Math.random().toString(36).slice(2,8).toUpperCase(); }
+  function clampInt(n, lo, hi){ n = +n|0; if(isNaN(n)) n = 0; return Math.max(lo, Math.min(hi, n)); }
+  function isParamRef(v){ return typeof v === 'string' && /^[a-z_][a-zA-Z0-9_]*$/.test(v); }
+  function resolveVal(v, args){
+    if(typeof v === 'number') return v;
+    if(typeof v === 'string'){
+      if(args && Object.prototype.hasOwnProperty.call(args, v)) return +args[v]|0;
+      const n = parseFloat(v);
+      return isNaN(n) ? 0 : n;
+    }
+    return 0;
+  }
+  function hexToLM(hex){
+    // Map a #rrggbb to one of the canonical Maqueen LM codes.
+    // We pick the dominant channel and scale a fixed 5-byte pattern.
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+    if(!m) return '0000000000';
+    const r = parseInt(m[1].slice(0,2),16);
+    const g = parseInt(m[1].slice(2,4),16);
+    const b = parseInt(m[1].slice(4,6),16);
+    if(r+g+b < 24) return '0000000000';
+    if(r > g && r > b)  return g > 90 ? '1f1f000000' : '1f00000000';   // red / amber
+    if(g >= r && g > b) return r > 90 ? '1f1f000000' : '001f000000';   // amber / green
+    if(b > r && b > g)  return g > 90 ? '001f1f0000' : '0000001f00';   // cyan / blue
+    return '001f000000';
+  }
+  function safeName(s){
+    return (s||'').toUpperCase().replace(/[^A-Z0-9_]/g,'_').slice(0,20) || 'VERB';
+  }
+
+  // ------- Compilation -------
+  // Returns an array of { line:'M:1,2', delayAfter:300 } OR
+  //                     { wait: ms } for pure waits.
+  // Also returns the human preview text.
+  function compile(verb, args){
+    const out = [];
+    function walk(body, scopedArgs){
+      for(const op of body){
+        switch(op.kind){
+          case 'motor': {
+            const L = clampInt(resolveVal(op.L, scopedArgs), -255, 255);
+            const R = clampInt(resolveVal(op.R, scopedArgs), -255, 255);
+            const ms = clampInt(resolveVal(op.ms, scopedArgs), 0, 60000);
+            out.push({ line:'M:'+L+','+R, delayAfter:ms });
+            if(ms > 0 && (L !== 0 || R !== 0)) out.push({ line:'STOP', delayAfter:0 });
+            break;
+          }
+          case 'beep': {
+            const f = clampInt(resolveVal(op.freq, scopedArgs), 50, 4000);
+            const m = clampInt(resolveVal(op.ms,   scopedArgs), 20, 4000);
+            out.push({ line:'BUZZ:'+f+','+m, delayAfter:m });
+            break;
+          }
+          case 'led': {
+            out.push({ line:'LM:'+hexToLM(op.color), delayAfter:0 });
+            break;
+          }
+          case 'wait': {
+            const m = clampInt(resolveVal(op.ms, scopedArgs), 0, 60000);
+            out.push({ wait:m });
+            break;
+          }
+          case 'if': {
+            // Static compilation: emit a comment. Runtime evaluates.
+            out.push({ branch:true, cond: op.cond || 'lineLost', body: op.body || [] });
+            break;
+          }
+        }
+      }
+    }
+    walk(verb.body || [], args || defaultArgs(verb));
+    return out;
+  }
+
+  function streamToText(stream, verb, args){
+    const lines = [];
+    const argsLabel = (verb.params && verb.params.length)
+      ? '('+verb.params.map(p => p.name+'='+(args[p.name] ?? p.def)).join(', ')+')'
+      : '';
+    lines.push('// '+verb.name+argsLabel);
+    function emitStream(s, indent){
+      const pad = '  '.repeat(indent);
+      for(const item of s){
+        if(item.line){
+          lines.push(pad+item.line + (item.delayAfter ? ('   // +'+item.delayAfter+'ms') : ''));
+        } else if(item.wait != null){
+          lines.push(pad+'WAIT '+item.wait+'ms');
+        } else if(item.branch){
+          lines.push(pad+'IF '+item.cond+':');
+          emitStream(compile({body:item.body}, args), indent+1);
+          lines.push(pad+'ENDIF');
+        }
+      }
+    }
+    emitStream(stream, 0);
+    return lines.join('\n');
+  }
+
+  function highlightCode(src){
+    const esc = src.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return esc
+      .replace(/(\/\/[^\n]*)/g, '<span class="tk-cmt">$1</span>')
+      .replace(/\b(M|STOP|BUZZ|LM|WAIT|IF|ENDIF)\b/g, '<span class="tk-kw">$1</span>')
+      .replace(/\b(\d+)\b/g, '<span class="tk-num">$1</span>');
+  }
+
+  // ------- BLE / log bridge -------
+  function setMode(connected){
+    mode = connected ? 'REAL' : 'DEMO';
+    const chip = $('modeChip');
+    chip.classList.toggle('real', connected);
+    $('modeText').textContent = connected ? 'REAL BOT' : 'DEMO';
+    $('modeNote').textContent = connected
+      ? 'Hardware connected — verbs run on the Maqueen.'
+      : 'Preview only — connect to run on hardware.';
+    $('connPill').classList.toggle('on', connected);
+    $('connText').textContent = connected ? 'connected' : 'offline';
+  }
+  // RobiBle hooks — chained AFTER lab-logger.js installs its own (lab-logger
+  // uses defineProperty getters so our late assignment is preserved).
+  document.addEventListener('DOMContentLoaded', function(){
+    const prev = window.RobiBle && window.RobiBle.onStatus;
+    window.RobiBle.onStatus = function(state, name){
+      try { if(typeof prev === 'function') prev(state, name); } catch(e){}
+      setMode(!!state);
+    };
+  });
+
+  function txSend(line){
+    logCons('→ '+line, mode === 'REAL' ? 'tx' : 'mock');
+    if(typeof window.LabLogger?.log === 'function'){
+      try { LabLogger.log('→ '+line, mode === 'REAL' ? 'tx' : 'mock'); } catch(e){}
+    }
+    if(mode === 'REAL' && typeof sendLine === 'function' && typeof isConnected !== 'undefined' && isConnected){
+      try { sendLine(line); } catch(e){ console.warn('sendLine failed', e); }
+    }
+  }
+
+  function logCons(text, kind){
+    const el = $('consoleLog'); if(!el) return;
+    const div = document.createElement('div');
+    div.className = 'ln '+(kind||'info');
+    div.textContent = text;
+    el.appendChild(div);
+    el.scrollTop = el.scrollHeight;
+    while(el.children.length > 200) el.removeChild(el.firstChild);
+  }
+
+  // ------- Editor: parameters -------
+  function renderParams(){
+    const host = $('paramsList'); host.innerHTML = '';
+    if(!editing) return;
+    const params = editing.params || (editing.params = []);
+    if(params.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'No params (verb takes no arguments).';
+      host.appendChild(empty);
+      return;
+    }
+    params.forEach((p, idx) => {
+      const row = document.createElement('div');
+      row.className = 'param-row';
+      row.innerHTML =
+        '<input class="pname" type="text" placeholder="name" value="'+escAttr(p.name)+'"/>'+
+        '<span style="color:var(--muted);font-size:.78rem">=</span>'+
+        '<input class="pdef" type="number" value="'+(+p.def||0)+'"/>'+
+        '<button class="x" type="button" title="remove">×</button>';
+      const [ni, di, x] = row.querySelectorAll('input,button');
+      ni.addEventListener('input', () => {
+        p.name = ni.value.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);
+        if(p.name !== ni.value) ni.value = p.name;
+      });
+      di.addEventListener('input', () => { p.def = +di.value || 0; });
+      x.addEventListener('click', () => { params.splice(idx,1); renderParams(); renderBody(); });
+      host.appendChild(row);
+    });
+  }
+
+  // ------- Editor: body ops -------
+  function renderBody(){
+    const host = $('bodyList'); host.innerHTML = '';
+    if(!editing) return;
+    const body = editing.body || (editing.body = []);
+    if(body.length === 0){
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = 'Empty body — add ops to define the verb.';
+      host.appendChild(empty);
+      return;
+    }
+    body.forEach((op, idx) => host.appendChild(buildOpRow(op, idx, body)));
+  }
+
+  function paramOptions(){
+    const ps = (editing && editing.params) || [];
+    return ps.map(p => '<option value="'+escAttr(p.name)+'">'+escAttr(p.name)+'</option>').join('');
+  }
+
+  function valueInput(op, key, lo, hi){
+    // Returns an HTML fragment: a "param-or-number" picker.
+    const cur = op[key];
+    const isRef = typeof cur === 'string' && (editing.params||[]).some(p => p.name === cur);
+    const opts = paramOptions();
+    return (
+      '<select data-bind="'+key+'-mode">'+
+        '<option value="num"'+(isRef?'':' selected')+'>#</option>'+
+        (opts ? '<option value="ref"'+(isRef?' selected':'')+'>param</option>' : '')+
+      '</select>'+
+      (isRef
+        ? '<select data-bind="'+key+'-ref">'+opts.replace('value="'+escAttr(cur)+'"','value="'+escAttr(cur)+'" selected')+'</select>'
+        : '<input type="number" data-bind="'+key+'-num" value="'+((+cur)||0)+'" min="'+lo+'" max="'+hi+'"/>')
+    );
+  }
+
+  function buildOpRow(op, idx, parentArr){
+    const row = document.createElement('div');
+    row.className = 'op-row';
+    row.dataset.op = op.kind;
+    let inner = '<span class="grip">≡</span>';
+    inner += '<select class="op-kind">'+
+      Object.keys(OP_DEFS).map(k => '<option value="'+k+'"'+(op.kind===k?' selected':'')+'>'+OP_DEFS[k].label+'</option>').join('')+
+      '</select>';
+
+    if(op.kind === 'motor'){
+      inner += ' <span class="lab">L=</span>'+valueInput(op,'L',-255,255);
+      inner += ' <span class="lab">R=</span>'+valueInput(op,'R',-255,255);
+      inner += ' <span class="lab">for</span>'+valueInput(op,'ms',0,60000)+'<span class="lab">ms</span>';
+    } else if(op.kind === 'beep'){
+      inner += ' <span class="lab">freq</span>'+valueInput(op,'freq',50,4000);
+      inner += ' <span class="lab">for</span>'+valueInput(op,'ms',20,4000)+'<span class="lab">ms</span>';
+    } else if(op.kind === 'led'){
+      inner += ' <span class="lab">color</span><input type="color" data-bind="color" value="'+escAttr(op.color||'#a3e635')+'"/>';
+    } else if(op.kind === 'wait'){
+      inner += ' '+valueInput(op,'ms',0,60000)+'<span class="lab">ms</span>';
+    } else if(op.kind === 'if'){
+      inner += ' <span class="lab">cond</span><select data-bind="cond">'+
+        COND_OPTS.map(c => '<option value="'+c.id+'"'+(op.cond===c.id?' selected':'')+'>'+c.label+'</option>').join('')+
+        '</select>';
+      inner += ' <button class="add-mini" data-act="add-nested" type="button">＋ nested op</button>';
+    }
+    inner += '<button class="del" type="button">×</button>';
+    row.innerHTML = inner;
+
+    // Wire change handlers
+    row.querySelector('.op-kind').addEventListener('change', (e) => {
+      const k = e.target.value;
+      const def = OP_DEFS[k].defaults;
+      // Replace op in place, preserving identity in array.
+      const fresh = Object.assign({ kind:k }, def);
+      if(k === 'if') fresh.body = [];
+      Object.keys(op).forEach(key => delete op[key]);
+      Object.assign(op, fresh);
+      renderBody(); renderCodePreview();
+    });
+    row.querySelectorAll('[data-bind]').forEach(el => {
+      el.addEventListener('input', () => onOpFieldChange(op, row));
+      el.addEventListener('change', () => onOpFieldChange(op, row));
+    });
+    row.querySelector('.del').addEventListener('click', () => {
+      parentArr.splice(idx,1); renderBody(); renderCodePreview();
+    });
+    const nested = row.querySelector('[data-act="add-nested"]');
+    if(nested){
+      nested.addEventListener('click', () => {
+        op.body = op.body || [];
+        op.body.push({ kind:'motor', L:120, R:120, ms:200 });
+        renderBody(); renderCodePreview();
+      });
+    }
+
+    // Append nested rows for IF
+    if(op.kind === 'if' && Array.isArray(op.body)){
+      const wrap = document.createDocumentFragment();
+      wrap.appendChild(row);
+      op.body.forEach((sub, sidx) => {
+        const sr = buildOpRow(sub, sidx, op.body);
+        sr.classList.add('nested');
+        wrap.appendChild(sr);
+      });
+      const frag = document.createElement('div');
+      frag.style.display = 'contents';
+      frag.appendChild(wrap);
+      return frag;
+    }
+    return row;
+  }
+
+  function onOpFieldChange(op, row){
+    // Re-read every bound field on this row.
+    row.querySelectorAll('[data-bind]').forEach(el => {
+      const tag = el.dataset.bind;
+      if(tag === 'color')      op.color = el.value;
+      else if(tag === 'cond')  op.cond  = el.value;
+      else if(/-mode$/.test(tag)){
+        const key = tag.replace(/-mode$/,'');
+        const wantRef = el.value === 'ref';
+        if(wantRef){
+          const ps = (editing.params||[]); op[key] = ps[0] ? ps[0].name : 0;
+        } else {
+          op[key] = (typeof op[key] === 'number') ? op[key] : 0;
+        }
+        renderBody(); renderCodePreview();
+      } else if(/-num$/.test(tag)){
+        const key = tag.replace(/-num$/,''); op[key] = +el.value || 0;
+      } else if(/-ref$/.test(tag)){
+        const key = tag.replace(/-ref$/,''); op[key] = el.value;
+      }
+    });
+    renderCodePreview();
+  }
+
+  // ------- Editor: header / actions -------
+  function loadIntoEditor(verb){
+    editing = verb;
+    $('verbName').value = verb.name || '';
+    $('deleteBtn').disabled = !!verb.builtin;
+    $('deleteBtn').style.opacity = verb.builtin ? .4 : 1;
+    renderParams(); renderBody(); renderCodePreview();
+    renderLibrary();
+  }
+  function newVerb(){
+    const v = { id: uid(), name:'NEW_VERB', params:[], body:[
+      { kind:'motor', L:120, R:120, ms:300 },
+      { kind:'motor', L:0,   R:0,   ms:0 },
+    ]};
+    library.push(v); saveLibrary(); loadIntoEditor(v);
+  }
+  function saveCurrent(){
+    if(!editing) return;
+    const nm = safeName($('verbName').value);
+    editing.name = nm;
+    editing.id   = editing.id || uid();
+    saveLibrary(); renderLibrary();
+    logCons('saved verb '+nm, 'info');
+  }
+  function deleteCurrent(){
+    if(!editing || editing.builtin) return;
+    library = library.filter(v => v !== editing);
+    saveLibrary();
+    editing = library[0] || null;
+    if(editing) loadIntoEditor(editing); else { $('verbName').value=''; renderParams(); renderBody(); }
+    renderLibrary();
+  }
+
+  function renderCodePreview(){
+    if(!editing){ $('codeView').innerHTML = '<span class="tk-cmt">// No verb selected.</span>'; return; }
+    const args = defaultArgs(editing);
+    const stream = compile(editing, args);
+    const text = streamToText(stream, editing, args);
+    $('codeView').innerHTML = highlightCode(text);
+  }
+
+  function defaultArgs(v){
+    const a = {};
+    (v.params || []).forEach(p => { a[p.name] = +p.def || 0; });
+    return a;
+  }
+
+  // ------- Library pane -------
+  function bodySummary(verb){
+    const parts = [];
+    (verb.body || []).slice(0, 6).forEach(op => {
+      if(op.kind === 'motor')      parts.push('M '+fmt(op.L)+','+fmt(op.R)+' '+fmt(op.ms)+'ms');
+      else if(op.kind === 'beep')  parts.push('beep '+fmt(op.freq)+'Hz '+fmt(op.ms)+'ms');
+      else if(op.kind === 'led')   parts.push('LED '+(op.color||''));
+      else if(op.kind === 'wait')  parts.push('wait '+fmt(op.ms));
+      else if(op.kind === 'if')    parts.push('if '+op.cond);
+    });
+    if((verb.body || []).length > 6) parts.push('…');
+    return parts.join(' · ') || '(empty)';
+  }
+  function fmt(v){ return typeof v === 'string' ? '<'+v+'>' : v; }
+
+  function renderLibrary(){
+    const host = $('libList'); host.innerHTML = '';
+    const q = ($('libSearch').value || '').toUpperCase().trim();
+    const filtered = library.filter(v => !q || v.name.includes(q));
+    if(filtered.length === 0){
+      host.innerHTML = '<div class="empty-state">No verbs match.</div>';
+    }
+    filtered.forEach(v => {
+      const card = document.createElement('div');
+      card.className = 'verb-card' + (v.builtin?' builtin':'') + (editing && editing.id === v.id ? ' active':'');
+      const sig = (v.params && v.params.length)
+        ? '('+v.params.map(p=>p.name+'='+p.def).join(', ')+')'
+        : '';
+      card.innerHTML =
+        '<div class="vc-head"><span class="vc-name">'+escHtml(v.name)+escHtml(sig)+'</span>'+
+          (v.builtin ? '<span class="vc-tag builtin">built-in</span>' : '<span class="vc-tag">custom</span>')+
+        '</div>'+
+        '<div class="vc-summary">'+escHtml(bodySummary(v))+'</div>'+
+        '<div class="vc-actions">'+
+          '<button class="edit" type="button">Edit</button>'+
+          '<button class="run" type="button">▶ Run</button>'+
+        '</div>';
+      card.querySelector('.edit').addEventListener('click', e => { e.stopPropagation(); loadIntoEditor(v); });
+      card.querySelector('.run').addEventListener('click', e => { e.stopPropagation(); runVerb(v, defaultArgs(v)); });
+      card.addEventListener('click', () => loadIntoEditor(v));
+      host.appendChild(card);
+    });
+    refreshConsolePicker();
+  }
+
+  // ------- Console -------
+  function refreshConsolePicker(){
+    const sel = $('consolePick');
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">— pick a verb —</option>' +
+      library.map(v => '<option value="'+escAttr(v.id)+'">'+escHtml(v.name)+'</option>').join('');
+    if(library.find(v => v.id === prev)) sel.value = prev;
+    else if(editing) sel.value = editing.id;
+    renderConsoleArgs();
+  }
+  function renderConsoleArgs(){
+    const id = $('consolePick').value;
+    const verb = library.find(v => v.id === id);
+    const host = $('argList'); host.innerHTML = '';
+    if(!verb) return;
+    if(!verb.params || verb.params.length === 0){
+      host.innerHTML = '<div class="empty-state" style="padding:.3rem .5rem">no params — Execute will run as-is.</div>';
+      return;
+    }
+    verb.params.forEach(p => {
+      const row = document.createElement('div'); row.className = 'arg-row';
+      const min = -255, max = 1000;
+      row.innerHTML =
+        '<label>'+escHtml(p.name)+'</label>'+
+        '<input type="range" min="'+min+'" max="'+max+'" value="'+(+p.def||0)+'"/>'+
+        '<span class="arg-val">'+(+p.def||0)+'</span>';
+      const r = row.querySelector('input'), v = row.querySelector('.arg-val');
+      r.addEventListener('input', () => { v.textContent = r.value; });
+      row.dataset.name = p.name;
+      host.appendChild(row);
+    });
+  }
+  function readConsoleArgs(verb){
+    const a = defaultArgs(verb);
+    document.querySelectorAll('#argList .arg-row').forEach(row => {
+      const nm = row.dataset.name;
+      const r = row.querySelector('input[type=range]');
+      if(nm && r) a[nm] = +r.value || 0;
+    });
+    return a;
+  }
+
+  // ------- Execution -------
+  // Walks the compiled stream, sending lines and honoring delays.
+  // Cancel-able via stopExec().
+  function runVerb(verb, args){
+    if(!verb) return;
+    stopExec(true);
+    const stream = compile(verb, args);
+    logCons('▶ '+verb.name+' '+JSON.stringify(args)+' ['+mode+']', 'info');
+
+    let cancelled = false;
+    let timer = null;
+    exec.cancel = () => {
+      cancelled = true;
+      if(timer){ clearTimeout(timer); timer = null; }
+    };
+    exec.running = true;
+    setRunButtons(true);
+
+    let i = 0;
+    function step(){
+      if(cancelled){ logCons('■ stopped', 'info'); finish(); return; }
+      if(i >= stream.length){ logCons('✓ '+verb.name+' done', 'info'); finish(); return; }
+      const item = stream[i++];
+      if(item.line){
+        txSend(item.line);
+        timer = setTimeout(step, item.delayAfter || 5);
+      } else if(item.wait != null){
+        logCons('… wait '+item.wait+'ms', 'info');
+        timer = setTimeout(step, item.wait);
+      } else if(item.branch){
+        // DEMO: cond never observed without sensor stream, so we evaluate
+        // false by default. Hardware mode would need RX hooks — out of MVP.
+        const truthy = false;
+        logCons('? if '+item.cond+' → '+(truthy?'TAKEN':'skipped'), 'info');
+        if(truthy){
+          // Inline-expand body
+          const sub = compile({ body:item.body }, args);
+          stream.splice(i, 0, ...sub);
+        }
+        timer = setTimeout(step, 5);
+      } else {
+        timer = setTimeout(step, 5);
+      }
+    }
+    function finish(){
+      exec.running = false; exec.cancel = null; setRunButtons(false);
+      // Always emit a final stop so motors don't keep spinning if a verb forgot.
+      txSend('STOP');
+    }
+    step();
+  }
+  function stopExec(silent){
+    if(exec.cancel){
+      try { exec.cancel(); } catch(e){}
+    }
+    if(!silent) txSend('STOP');
+    exec.running = false; exec.cancel = null; setRunButtons(false);
+  }
+  function setRunButtons(running){
+    $('runBtn').disabled = running;
+    $('stopBtn').disabled = !running;
+  }
+
+  // ------- escape helpers -------
+  function escHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function escAttr(s){ return escHtml(s).replace(/"/g,'&quot;'); }
+
+  // ------- Wire UI -------
+  function wire(){
+    $('verbName').addEventListener('input', () => {
+      if(!editing) return;
+      editing.name = safeName($('verbName').value);
+      // Don't re-render everything on each keystroke — just the library/preview.
+      renderLibrary(); renderCodePreview();
+    });
+    $('addParamBtn').addEventListener('click', () => {
+      if(!editing) return;
+      editing.params = editing.params || [];
+      const used = new Set(editing.params.map(p=>p.name));
+      let nm = 'p'; let i=1; while(used.has(nm)) nm = 'p'+(++i);
+      editing.params.push({ name:nm, def:100 });
+      renderParams(); renderBody(); renderCodePreview();
+    });
+    $('addOpBtn').addEventListener('click', () => {
+      if(!editing) return;
+      editing.body = editing.body || [];
+      editing.body.push({ kind:'motor', L:120, R:120, ms:300 });
+      renderBody(); renderCodePreview();
+    });
+    $('compileBtn').addEventListener('click', renderCodePreview);
+    $('saveBtn').addEventListener('click', saveCurrent);
+    $('newBtn').addEventListener('click', newVerb);
+    $('deleteBtn').addEventListener('click', deleteCurrent);
+
+    $('libSearch').addEventListener('input', renderLibrary);
+
+    $('consolePick').addEventListener('change', renderConsoleArgs);
+    $('runBtn').addEventListener('click', () => {
+      const id = $('consolePick').value;
+      const verb = library.find(v => v.id === id);
+      if(!verb){ logCons('pick a verb first', 'err'); return; }
+      runVerb(verb, readConsoleArgs(verb));
+    });
+    $('stopBtn').addEventListener('click', () => stopExec(false));
+    setRunButtons(false);
+  }
+
+  // ------- Boot -------
+  document.addEventListener('DOMContentLoaded', function(){
+    loadLibrary();
+    wire();
+    // Open the first built-in by default.
+    loadIntoEditor(library[0]);
+    setMode(false);
+  });
+})();
+</script>
+</body>
+</html>

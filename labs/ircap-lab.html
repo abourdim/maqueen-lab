@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IR Capture Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css" />
+<link rel="stylesheet" href="../docs/doc-shell.css" />
+<link rel="stylesheet" href="lab-logger.css?v=6" />
+<script src="../workshops/newtab.js" defer></script>
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  :root {
+    --panel:  #121821;
+    --panel2: #1a2230;
+    --ink:    #e8eef6;
+    --muted:  #90a0b3;
+    --line:   #26313f;
+    --cyan:   #22d3ee;
+    --amber:  #f59e0b;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+    --white:  #ffffff;
+    --accent: var(--cyan);
+  }
+  /* Theme bridge */
+  :root {
+    --panel:  var(--bg-card, #121821);
+    --panel2: var(--bg-soft, #1a2230);
+    --line:   var(--border,  #26313f);
+    --muted:  var(--steel,   #90a0b3);
+    --ink:    var(--text,    #e8eef6);
+    --accent: var(--cyan,    #22d3ee);
+  }
+  html[data-theme="forest"] { --accent: var(--neon, #a3e635); }
+  html[data-theme="paper"]  { --accent: var(--amber, #f59e0b); }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg,#0a1018);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+  a{color:var(--accent);text-decoration:none}
+
+  .wd-header{display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  .wd-header h1{font-size:16px;margin:0 8px 0 0;color:var(--accent)}
+  .wd-header .grow{flex:1}
+  .wd-header select,.wd-header button,.lang-pill,.theme-link{
+    background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;text-decoration:none
+  }
+  .lang-pills{display:inline-flex;gap:4px}
+  .lang-pill.active{background:var(--accent);color:#000;border-color:var(--accent)}
+
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 72px}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--panel2)}
+  .pill.ok{background:color-mix(in srgb,var(--neon) 28%,var(--panel2));border-color:var(--neon)}
+  .pill.bad{background:color-mix(in srgb,var(--red) 28%,var(--panel2));border-color:var(--red)}
+  .pill.warn{background:color-mix(in srgb,var(--amber) 28%,var(--panel2));border-color:var(--amber)}
+  .pill.demo{background:color-mix(in srgb,var(--amber) 28%,var(--panel2));border-color:var(--amber);color:var(--ink);font-weight:700;letter-spacing:.06em}
+  .pill.stub{background:color-mix(in srgb,var(--red) 18%,var(--panel2));border-color:var(--red);color:var(--ink);font-size:11px;letter-spacing:.06em}
+
+  .btn{background:var(--accent);color:#000;border:none;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;font:inherit}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:500}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn.big{padding:14px 22px;font-size:16px}
+  .btn.huge{padding:22px 28px;font-size:22px;border-radius:12px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  .card h2{margin:0 0 6px;font-size:18px;color:var(--accent)}
+  .card .sub{color:var(--muted);margin-bottom:12px;font-size:13px}
+
+  /* Stepper */
+  .stepper{display:flex;gap:6px;align-items:stretch;margin:6px 0 18px;flex-wrap:wrap}
+  .stepper .step{flex:1 1 140px;min-width:120px;padding:10px 12px;border:1px solid var(--line);background:var(--panel2);
+    border-radius:10px;display:flex;gap:8px;align-items:center;cursor:pointer;color:var(--muted)}
+  .stepper .step .num{width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--ink);
+    display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+  .stepper .step.active{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,var(--panel2))}
+  .stepper .step.active .num{background:var(--accent);color:#000}
+  .stepper .step.done .num{background:var(--neon);color:#000}
+
+  .pane{display:none}
+  .pane.active{display:block}
+
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+
+  input[type=text],input[type=search]{background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:9px 12px;font:inherit;width:100%}
+  input[type=text]:focus,input[type=search]:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+  /* Animated SVG aim scene */
+  .aim-stage{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .aim-stage svg{max-width:100%;height:auto}
+  @keyframes pulseRing { 0%{opacity:.7;r:6} 70%{opacity:0;r:48} 100%{opacity:0;r:48} }
+  @keyframes blinkLed   { 0%,55%{fill:var(--amber)} 65%,100%{fill:var(--line)} }
+  .ir-ring{transform-origin:center;animation:pulseRing 1.6s ease-out infinite}
+  .ir-ring.b{animation-delay:.5s}
+  .ir-ring.c{animation-delay:1.0s}
+  .ir-led{animation:blinkLed 1.6s linear infinite}
+
+  /* Pulse-train chart */
+  .pulses{display:flex;align-items:flex-end;height:90px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:8px;padding:8px;gap:1px;overflow-x:auto}
+  .pulses .seg{flex:0 0 auto;border-radius:1px}
+  .pulses .seg.hi{background:var(--cyan)}
+  .pulses .seg.lo{background:var(--line)}
+  .pulse-meta{color:var(--muted);font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}
+
+  /* Icon picker */
+  .icon-picker{display:flex;gap:6px;flex-wrap:wrap}
+  .icon-pick{font-size:24px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    padding:8px 12px;cursor:pointer;line-height:1}
+  .icon-pick.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,var(--panel2));outline:2px solid var(--accent)}
+
+  /* Library */
+  .lib-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .lib-toolbar input[type=search]{flex:1;min-width:180px}
+  .lib-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+  .code-card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .code-card .head{display:flex;gap:10px;align-items:center}
+  .code-card .ic{font-size:26px;line-height:1}
+  .code-card .nm{font-weight:700;font-size:15px;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .code-card .meta{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+  .code-card .actions{display:flex;gap:6px;flex-wrap:wrap}
+  .code-card .actions .btn{padding:6px 10px;font-size:13px}
+  .code-card.fav{border-color:var(--amber)}
+  .empty{color:var(--muted);text-align:center;padding:24px;font-style:italic}
+
+  /* Universal remote */
+  .universal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:560px){.universal{grid-template-columns:repeat(2,1fr)}}
+  .uni-slot{background:var(--panel2);border:1px dashed var(--line);border-radius:12px;padding:14px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-height:90px;justify-content:center}
+  .uni-slot.filled{border-style:solid;border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--panel2))}
+  .uni-slot .ic{font-size:32px;line-height:1}
+  .uni-slot .nm{font-weight:700;font-size:14px;text-align:center}
+  .uni-slot .empty-lbl{color:var(--muted);font-size:12px}
+  .uni-slot.filled:hover{filter:brightness(1.1)}
+
+  /* Mischief mode */
+  body.mischief .uni-slot.filled .ic{font-size:48px}
+  body.mischief .uni-slot.filled{padding:22px;min-height:140px}
+  body.mischief .code-card .actions .btn[data-act="send"]{font-size:18px;padding:12px 18px;background:var(--red);color:#fff}
+  .mischief-disclaimer{color:var(--muted);font-size:12px;font-style:italic;margin-left:6px}
+
+  /* Modal-ish edit row */
+  .edit-row{background:var(--panel2);border:1px solid var(--accent);border-radius:8px;padding:10px;margin-top:6px}
+  .hide{display:none !important}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <h1 data-i18n="title">IR Capture Lab</h1>
+  <span class="pill" id="connPill" data-i18n="disconnected">Disconnected</span>
+  <span class="pill demo hide" id="demoPill">DEMO</span>
+  <span class="pill stub" id="stubPill" title="IR_CAPTURE / IR_SEND verbs are not yet in firmware">FIRMWARE STUB</span>
+  <span class="grow"></span>
+  <select id="themeSelect" aria-label="Theme">
+    <option value="carbon">▣ Carbon</option>
+    <option value="forest">▣ Forest</option>
+    <option value="steel">▣ Steel</option>
+    <option value="paper">☼ Paper</option>
+    <option value="pearl">☼ Pearl</option>
+  </select>
+  <div class="lang-pills" role="radiogroup" aria-label="Language">
+    <button type="button" class="lang-pill active" data-lang="en">EN</button>
+    <button type="button" class="lang-pill"        data-lang="fr">FR</button>
+    <button type="button" class="lang-pill"        data-lang="ar">AR</button>
+  </div>
+  <a class="theme-link" href="../index.html">🤖 Robot App</a>
+  <a class="theme-link" href="index.html">🧪 Labs</a>
+  <a class="theme-link" href="../workshops/hub.html">🏠 Hub</a>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2 data-i18n="pitchTitle">📡 Clone any TV / AC remote</h2>
+    <div class="sub" data-i18n="pitchSub">Point a remote at the bot, capture the code, name it, replay it. Your Maqueen becomes a universal remote. Mischief mode included — only at home, please.</div>
+    <div class="row">
+      <button class="btn" id="connectBtn">🔌 Connect</button>
+      <label class="row" style="gap:6px"><input type="checkbox" id="demoChk" /> <span data-i18n="demoMode">Demo mode</span></label>
+      <label class="row" style="gap:6px"><input type="checkbox" id="mischiefChk" /> <span data-i18n="mischief">😈 Mischief mode</span></label>
+      <span class="mischief-disclaimer hide" id="mischiefNote" data-i18n="mischiefNote">(only at home, please)</span>
+    </div>
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper" role="tablist">
+    <div class="step active" data-step="point" role="tab"><span class="num">1</span><span data-i18n="stPoint">Point</span></div>
+    <div class="step" data-step="capture" role="tab"><span class="num">2</span><span data-i18n="stCapture">Capture</span></div>
+    <div class="step" data-step="save" role="tab"><span class="num">3</span><span data-i18n="stSave">Name &amp; Save</span></div>
+    <div class="step" data-step="replay" role="tab"><span class="num">4</span><span data-i18n="stReplay">Replay</span></div>
+  </div>
+
+  <!-- 1. POINT -->
+  <section class="pane active" id="pane-point">
+    <div class="card">
+      <h2 data-i18n="pointTitle">1. Point at the bot</h2>
+      <div class="sub" data-i18n="pointSub">Hold a TV/AC remote roughly 30 cm from the bot's IR receiver. Aim straight at the dome. Press any button when capture starts.</div>
+      <div class="aim-stage">
+        <svg viewBox="0 0 480 220" width="100%" height="220" aria-label="Aim diagram">
+          <!-- remote -->
+          <g transform="translate(20,60)">
+            <rect x="0" y="0" width="90" height="150" rx="14" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+            <circle cx="45" cy="22" r="8" class="ir-led" fill="var(--amber)"/>
+            <rect x="18" y="46" width="54" height="14" rx="4" fill="var(--line)"/>
+            <circle cx="30" cy="80" r="6" fill="var(--line)"/>
+            <circle cx="60" cy="80" r="6" fill="var(--line)"/>
+            <circle cx="30" cy="104" r="6" fill="var(--line)"/>
+            <circle cx="60" cy="104" r="6" fill="var(--line)"/>
+            <circle cx="45" cy="128" r="6" fill="var(--line)"/>
+          </g>
+          <!-- IR cone -->
+          <g>
+            <circle cx="120" cy="80" r="10" class="ir-ring"   fill="none" stroke="var(--amber)" stroke-width="2"/>
+            <circle cx="120" cy="80" r="10" class="ir-ring b" fill="none" stroke="var(--amber)" stroke-width="2"/>
+            <circle cx="120" cy="80" r="10" class="ir-ring c" fill="none" stroke="var(--amber)" stroke-width="2"/>
+            <line x1="125" y1="82" x2="320" y2="130" stroke="var(--amber)" stroke-width="1" stroke-dasharray="4 4" opacity=".5"/>
+          </g>
+          <!-- bot -->
+          <g transform="translate(320,80)">
+            <rect x="0" y="20" width="120" height="80" rx="14" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
+            <circle cx="60" cy="60" r="14" fill="var(--panel2)" stroke="var(--cyan)" stroke-width="2"/>
+            <circle cx="60" cy="60" r="6"  fill="var(--cyan)"/>
+            <text x="60" y="115" text-anchor="middle" fill="var(--muted)" font-size="11">Maqueen IR rx</text>
+            <!-- wheels -->
+            <rect x="-6" y="36" width="10" height="48" rx="3" fill="var(--line)"/>
+            <rect x="116" y="36" width="10" height="48" rx="3" fill="var(--line)"/>
+          </g>
+          <text x="20" y="36" fill="var(--muted)" font-size="12" data-i18n="aimRemote">Your remote</text>
+          <text x="320" y="74" fill="var(--muted)" font-size="12" data-i18n="aimBot">Bot receiver</text>
+        </svg>
+      </div>
+      <div class="row" style="margin-top:12px;justify-content:flex-end">
+        <button class="btn" id="goCapture" data-i18n="ready">I'm ready →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CAPTURE -->
+  <section class="pane" id="pane-capture">
+    <div class="card">
+      <h2 data-i18n="capTitle">2. Capture</h2>
+      <div class="sub" data-i18n="capSub">Tap Capture, then press a button on your remote. Bot returns the IR pulse train (microseconds, alternating high/low).</div>
+      <div class="row">
+        <button class="btn big" id="capBtn" data-i18n="capture">📸 Capture</button>
+        <span class="pill" id="capState" data-i18n="capIdle">Idle</span>
+      </div>
+      <div style="margin-top:14px">
+        <div class="pulses" id="pulses" aria-label="Captured IR pulse train"></div>
+        <div class="pulse-meta" id="pulseMeta">—</div>
+      </div>
+      <div class="row" style="margin-top:12px;justify-content:space-between">
+        <button class="btn ghost" data-goto="point" data-i18n="back">← Back</button>
+        <button class="btn" id="goSave" disabled data-i18n="next">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. NAME & SAVE -->
+  <section class="pane" id="pane-save">
+    <div class="card">
+      <h2 data-i18n="saveTitle">3. Name &amp; Save</h2>
+      <div class="sub" data-i18n="saveSub">Give it a friendly name and pick a device icon.</div>
+      <div class="grid2">
+        <div>
+          <label data-i18n="codeName">Name</label>
+          <input type="text" id="codeName" placeholder="Living room TV — power" />
+        </div>
+        <div>
+          <label data-i18n="codeIcon">Device type</label>
+          <div class="icon-picker" id="iconPicker">
+            <button class="icon-pick active" data-icon="📺" title="TV">📺</button>
+            <button class="icon-pick" data-icon="❄"  title="AC">❄</button>
+            <button class="icon-pick" data-icon="🎵" title="Stereo">🎵</button>
+            <button class="icon-pick" data-icon="🚪" title="Garage">🚪</button>
+            <button class="icon-pick" data-icon="💡" title="Light">💡</button>
+            <button class="icon-pick" data-icon="🎮" title="Console">🎮</button>
+            <button class="icon-pick" data-icon="🎲" title="Other">🎲</button>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px;justify-content:space-between">
+        <button class="btn ghost" data-goto="capture" data-i18n="back">← Back</button>
+        <div class="row">
+          <button class="btn ghost" id="discardBtn" data-i18n="discard">Discard</button>
+          <button class="btn" id="saveBtn" data-i18n="saveCode">💾 Save code</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. REPLAY -->
+  <section class="pane" id="pane-replay">
+    <div class="card">
+      <h2 data-i18n="uniTitle">⭐ Universal Remote</h2>
+      <div class="sub" data-i18n="uniSub">Pin up to 6 favorite codes for one-tap replay. Click an empty slot to assign.</div>
+      <div class="universal" id="universal"></div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="libTitle">📚 Code Library</h2>
+      <div class="lib-toolbar">
+        <input type="search" id="libSearch" placeholder="Search by name…" />
+        <span class="pill" id="libCount">0</span>
+        <button class="btn ghost" id="exportBtn" data-i18n="export">⤓ Export</button>
+        <button class="btn ghost" id="importBtn" data-i18n="import">⤒ Import</button>
+        <input type="file" id="importFile" accept="application/json" class="hide" />
+      </div>
+      <div class="lib-list" id="libList"></div>
+    </div>
+  </section>
+
+</div>
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<script>
+/* ===================================================================
+ *  IR Capture Lab — clone, save, replay IR remote codes.
+ *  Verbs IR_CAPTURE / IR_SEND are firmware stubs — falls through
+ *  to demo/log when verbs aren't honored.
+ * =================================================================== */
+
+const LS_CODES = 'ircap-lab.codes';
+const LS_FAVS  = 'ircap-lab.favorites';
+const LS_LANG  = 'robi.lang';
+const LS_THEME = 'robi.theme';
+const LS_MISCH = 'ircap-lab.mischief';
+
+/* ---------- i18n ---------- */
+const T = {
+  en:{
+    title:"IR Capture Lab", disconnected:"Disconnected", connected:"Connected",
+    demoMode:"Demo mode", mischief:"😈 Mischief mode", mischiefNote:"(only at home, please)",
+    pitchTitle:"📡 Clone any TV / AC remote",
+    pitchSub:"Point a remote at the bot, capture the code, name it, replay it. Your Maqueen becomes a universal remote. Mischief mode included — only at home, please.",
+    stPoint:"Point", stCapture:"Capture", stSave:"Name & Save", stReplay:"Replay",
+    pointTitle:"1. Point at the bot",
+    pointSub:"Hold a TV/AC remote roughly 30 cm from the bot's IR receiver. Aim straight at the dome. Press any button when capture starts.",
+    aimRemote:"Your remote", aimBot:"Bot receiver", ready:"I'm ready →",
+    capTitle:"2. Capture",
+    capSub:"Tap Capture, then press a button on your remote. Bot returns the IR pulse train (microseconds, alternating high/low).",
+    capture:"📸 Capture", capIdle:"Idle", capWait:"Waiting for IR pulse…", capDone:"Captured!", capFail:"No pulse — try again",
+    back:"← Back", next:"Next →",
+    saveTitle:"3. Name & Save", saveSub:"Give it a friendly name and pick a device icon.",
+    codeName:"Name", codeIcon:"Device type", saveCode:"💾 Save code", discard:"Discard",
+    uniTitle:"⭐ Universal Remote",
+    uniSub:"Pin up to 6 favorite codes for one-tap replay. Click an empty slot to assign.",
+    libTitle:"📚 Code Library",
+    export:"⤓ Export", import:"⤒ Import",
+    send:"Send", edit:"Edit", del:"Delete", save:"Save", cancel:"Cancel",
+    pinHere:"Click to pin a code",
+    sentOk:"Sent ✓", sentStub:"Sent (stub log)",
+    confirmDel:"Delete this code?",
+    pickPin:"Pick a code to pin here",
+    ll_title:"Message Log", ll_subtitle:"Raw UART messages", ll_clear:"Clear", ll_export:"Export", ll_copy:"Copy", ll_pin:"Pin"
+  },
+  fr:{
+    title:"Labo Capture IR", disconnected:"Déconnecté", connected:"Connecté",
+    demoMode:"Mode démo", mischief:"😈 Mode espiègle", mischiefNote:"(à la maison seulement, svp)",
+    pitchTitle:"📡 Clone n'importe quelle télécommande",
+    pitchSub:"Pointez une télécommande vers le bot, capturez le code, nommez-le, rejouez-le. Votre Maqueen devient universel. Le mode espiègle est inclus — à la maison seulement.",
+    stPoint:"Pointer", stCapture:"Capturer", stSave:"Nommer & Enregistrer", stReplay:"Rejouer",
+    pointTitle:"1. Pointez vers le bot",
+    pointSub:"Tenez la télécommande à environ 30 cm du récepteur IR. Visez le dôme. Appuyez sur un bouton quand la capture démarre.",
+    aimRemote:"Votre télécommande", aimBot:"Récepteur du bot", ready:"Je suis prêt →",
+    capTitle:"2. Capturer",
+    capSub:"Touchez Capturer, puis appuyez sur un bouton de la télécommande. Le bot renvoie le train d'impulsions (microsecondes).",
+    capture:"📸 Capturer", capIdle:"En attente", capWait:"En attente d'une impulsion IR…", capDone:"Capturé !", capFail:"Aucune impulsion — réessayez",
+    back:"← Retour", next:"Suivant →",
+    saveTitle:"3. Nommer & Enregistrer", saveSub:"Donnez un nom et choisissez une icône d'appareil.",
+    codeName:"Nom", codeIcon:"Type d'appareil", saveCode:"💾 Enregistrer", discard:"Abandonner",
+    uniTitle:"⭐ Télécommande universelle",
+    uniSub:"Épinglez jusqu'à 6 codes favoris pour une lecture en un clic. Cliquez une case vide pour assigner.",
+    libTitle:"📚 Bibliothèque de codes",
+    export:"⤓ Exporter", import:"⤒ Importer",
+    send:"Envoyer", edit:"Modifier", del:"Supprimer", save:"Enregistrer", cancel:"Annuler",
+    pinHere:"Cliquer pour épingler",
+    sentOk:"Envoyé ✓", sentStub:"Envoyé (journal stub)",
+    confirmDel:"Supprimer ce code ?",
+    pickPin:"Choisissez un code à épingler",
+    ll_title:"Journal", ll_subtitle:"Messages UART bruts", ll_clear:"Effacer", ll_export:"Exporter", ll_copy:"Copier", ll_pin:"Épingler"
+  },
+  ar:{
+    title:"مختبر التقاط IR", disconnected:"غير متصل", connected:"متصل",
+    demoMode:"وضع تجريبي", mischief:"😈 وضع المشاغبة", mischiefNote:"(في المنزل فقط من فضلك)",
+    pitchTitle:"📡 استنسخ أي جهاز تحكم",
+    pitchSub:"وجّه جهاز تحكم نحو الروبوت، التقط الرمز، سمّه، ثم أعد إرساله. الماكوين يصبح جهاز تحكم عالمي. وضع المشاغبة مرفق — في المنزل فقط.",
+    stPoint:"وجّه", stCapture:"التقط", stSave:"سمِّ واحفظ", stReplay:"إعادة",
+    pointTitle:"1. وجّه نحو الروبوت",
+    pointSub:"احمل جهاز التحكم على بعد ~30 سم من مستقبل IR. وجّه نحو القبة. اضغط زرًا عند بدء الالتقاط.",
+    aimRemote:"جهاز التحكم", aimBot:"مستقبل الروبوت", ready:"جاهز →",
+    capTitle:"2. التقط",
+    capSub:"اضغط التقط ثم زرّ التحكم. يعيد الروبوت قطار النبضات بالميكروثانية.",
+    capture:"📸 التقط", capIdle:"خامل", capWait:"بانتظار نبضة IR…", capDone:"تم!", capFail:"لا توجد نبضة — أعد المحاولة",
+    back:"← رجوع", next:"التالي →",
+    saveTitle:"3. سمِّ واحفظ", saveSub:"أعطه اسمًا واختر أيقونة الجهاز.",
+    codeName:"الاسم", codeIcon:"نوع الجهاز", saveCode:"💾 احفظ", discard:"تجاهل",
+    uniTitle:"⭐ جهاز تحكم عالمي",
+    uniSub:"ثبّت حتى 6 رموز مفضّلة. انقر مكانًا فارغًا للإسناد.",
+    libTitle:"📚 مكتبة الرموز",
+    export:"⤓ تصدير", import:"⤒ استيراد",
+    send:"إرسال", edit:"تعديل", del:"حذف", save:"احفظ", cancel:"إلغاء",
+    pinHere:"انقر للتثبيت",
+    sentOk:"أُرسل ✓", sentStub:"أُرسل (سجل افتراضي)",
+    confirmDel:"حذف هذا الرمز؟",
+    pickPin:"اختر رمزًا للتثبيت",
+    ll_title:"السجل", ll_subtitle:"رسائل UART", ll_clear:"مسح", ll_export:"تصدير", ll_copy:"نسخ", ll_pin:"تثبيت"
+  }
+};
+function curLang(){ return localStorage.getItem(LS_LANG) || 'en'; }
+function tr(k){ return (T[curLang()] && T[curLang()][k]) || (T.en[k] || k); }
+function setL(lang){
+  if(!T[lang]) lang='en';
+  localStorage.setItem(LS_LANG, lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang==='ar') ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k = el.getAttribute('data-i18n');
+    if(T[lang][k]) el.textContent = T[lang][k];
+  });
+  document.querySelectorAll('.lang-pill').forEach(p=>{
+    p.classList.toggle('active', p.dataset.lang===lang);
+  });
+  // Refresh dynamic lists (their text is i18n-driven)
+  renderLib(); renderUniversal();
+}
+function applyTheme(t){
+  const ok = ['carbon','forest','steel','paper','pearl'];
+  if(!ok.includes(t)) t = 'carbon';
+  try{ localStorage.setItem(LS_THEME, t); }catch(e){}
+  document.documentElement.setAttribute('data-theme', t);
+  const sel = document.getElementById('themeSelect');
+  if(sel) sel.value = t;
+}
+
+/* ---------- BLE plumbing (shim-friendly) ---------- */
+function isBleConnected(){
+  try { return (typeof isConnected !== 'undefined') && !!isConnected; } catch(e){ return false; }
+}
+function sendVerb(verb){
+  try {
+    if(window.bleScheduler && typeof bleScheduler.send==='function'){ bleScheduler.send(verb); return true; }
+    if(typeof sendLine === 'function' && isBleConnected()){ sendLine(verb); return true; }
+  } catch(e){ console.warn('sendVerb failed', e); }
+  return false;
+}
+function subscribeRx(cb){
+  window.RobiBle = window.RobiBle || {};
+  const prev = window.RobiBle.onRxLine;
+  window.RobiBle.onRxLine = function(line){
+    try { cb(line); } catch(e) {}
+    if(typeof prev==='function') { try { prev(line); } catch(e){} }
+  };
+}
+
+/* ---------- State ---------- */
+const state = {
+  step:'point',
+  connected:false,
+  demo:false,
+  mischief:false,
+  capturing:false,
+  pendingCapture:null,    // { pulses:[us,...], length, capturedAt }
+  selectedIcon:'📺',
+  editingId:null,         // when an inline edit is active
+  pinPickFor:null,        // slot index awaiting a pin pick
+  rxBuf:''
+};
+
+/* ---------- Persistence ---------- */
+function loadCodes(){
+  try { return JSON.parse(localStorage.getItem(LS_CODES) || '[]'); }
+  catch(e){ return []; }
+}
+function saveCodes(codes){
+  localStorage.setItem(LS_CODES, JSON.stringify(codes));
+}
+function loadFavs(){
+  try { return JSON.parse(localStorage.getItem(LS_FAVS) || '[null,null,null,null,null,null]'); }
+  catch(e){ return [null,null,null,null,null,null]; }
+}
+function saveFavs(f){
+  localStorage.setItem(LS_FAVS, JSON.stringify(f));
+}
+function uid(){ return 'c_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7); }
+
+/* ---------- Demo capture (deterministic from seed) ---------- */
+function seededRand(seed){
+  let s = seed >>> 0;
+  return function(){
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 0xFFFFFFFF;
+  };
+}
+function fakePulses(seed){
+  // NEC-ish: 9000 leader, 4500 space, ~32 bits of ~560us mark + 560/1690us space, trailer.
+  const r = seededRand(seed);
+  const out = [9000, 4500];
+  const bits = 32;
+  for(let i=0;i<bits;i++){
+    out.push(560);
+    out.push(r() > 0.5 ? 1690 : 560);
+  }
+  out.push(560); // trailer mark
+  return out;
+}
+
+/* ---------- Pulse-train rendering ---------- */
+function renderPulses(pulses){
+  const host = document.getElementById('pulses');
+  host.innerHTML = '';
+  if(!pulses || !pulses.length){
+    document.getElementById('pulseMeta').textContent = '—';
+    return;
+  }
+  const total = pulses.reduce((a,b)=>a+b,0);
+  // Each pulse is one segment; alternating hi/lo. Width proportional to duration.
+  pulses.forEach((us,i)=>{
+    const seg = document.createElement('div');
+    seg.className = 'seg ' + (i%2===0 ? 'hi' : 'lo');
+    const pct = (us/total)*100;
+    seg.style.width = Math.max(0.3, pct) + '%';
+    seg.style.height = (i%2===0 ? '100%' : '12%');
+    seg.title = (i%2===0?'mark ':'space ') + us + ' µs';
+    host.appendChild(seg);
+  });
+  document.getElementById('pulseMeta').textContent =
+    pulses.length + ' edges · ' + total + ' µs total';
+}
+
+/* ---------- Capture flow ---------- */
+function setCapState(text, cls){
+  const el = document.getElementById('capState');
+  el.textContent = text;
+  el.className = 'pill' + (cls?(' '+cls):'');
+}
+function startCapture(){
+  if(state.capturing) return;
+  state.capturing = true;
+  setCapState(tr('capWait'), 'warn');
+  document.getElementById('capBtn').disabled = true;
+  document.getElementById('goSave').disabled = true;
+
+  const fallbackToDemo = () => {
+    const seed = (Date.now() & 0xFFFFFFFF);
+    const pulses = fakePulses(seed);
+    finishCapture(pulses, /*demo*/true);
+  };
+
+  const sent = !state.demo && sendVerb('IR_CAPTURE');
+  if(state.demo || !sent){
+    // Demo or not-connected — fake it after a short delay
+    setTimeout(fallbackToDemo, 900);
+  } else {
+    // Real path: wait for IRCAP:... or timeout
+    state._capTimeout = setTimeout(()=>{
+      // Firmware probably doesn't support the verb yet — log + fall through
+      try { window.RobiBle && window.RobiBle.onLog &&
+            window.RobiBle.onLog('[ircap] no IRCAP response in 2.5s — using demo pulse', 'warn'); } catch(e){}
+      fallbackToDemo();
+    }, 2500);
+  }
+}
+function finishCapture(pulses, isDemo){
+  state.capturing = false;
+  if(state._capTimeout){ clearTimeout(state._capTimeout); state._capTimeout = null; }
+  state.pendingCapture = {
+    pulses: pulses.slice(),
+    length: pulses.length,
+    capturedAt: Date.now(),
+    fromDemo: !!isDemo
+  };
+  renderPulses(pulses);
+  setCapState(tr('capDone') + (isDemo?' (demo)':''), 'ok');
+  document.getElementById('capBtn').disabled = false;
+  document.getElementById('goSave').disabled = false;
+}
+
+/* ---------- Library / Universal ---------- */
+function fmtDate(ms){
+  const d = new Date(ms);
+  return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+function renderLib(){
+  const list = document.getElementById('libList');
+  const q = (document.getElementById('libSearch').value || '').toLowerCase().trim();
+  const codes = loadCodes()
+    .filter(c => !q || c.name.toLowerCase().includes(q))
+    .sort((a,b)=> b.capturedAt - a.capturedAt);
+
+  document.getElementById('libCount').textContent = codes.length;
+  if(!codes.length){
+    list.innerHTML = '<div class="empty">'+ (q? '∅' : tr('libTitle')+'…') +'</div>';
+    return;
+  }
+  list.innerHTML = '';
+  const favs = loadFavs();
+  codes.forEach(c=>{
+    const isFav = favs.includes(c.id);
+    const card = document.createElement('div');
+    card.className = 'code-card' + (isFav?' fav':'');
+    card.dataset.id = c.id;
+    card.innerHTML = `
+      <div class="head">
+        <div class="ic">${c.icon||'🎲'}</div>
+        <div class="nm" title="${escapeAttr(c.name)}">${escapeHtml(c.name)}</div>
+        ${isFav?'<span class="pill warn" title="Pinned">★</span>':''}
+        ${c.fromDemo?'<span class="pill demo">DEMO</span>':''}
+      </div>
+      <div class="meta">${c.length} edges · ${fmtDate(c.capturedAt)}</div>
+      <div class="actions">
+        <button class="btn" data-act="send" data-i18n-text="send">${tr('send')}</button>
+        <button class="btn ghost" data-act="pin">${isFav?'★':'☆'}</button>
+        <button class="btn ghost" data-act="edit">${tr('edit')}</button>
+        <button class="btn danger" data-act="del">${tr('del')}</button>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+  // Wire actions
+  list.querySelectorAll('.code-card').forEach(card=>{
+    const id = card.dataset.id;
+    card.querySelectorAll('button[data-act]').forEach(btn=>{
+      btn.addEventListener('click', ()=> handleCardAction(id, btn.dataset.act, card));
+    });
+  });
+}
+function renderUniversal(){
+  const codes = loadCodes();
+  const favs  = loadFavs();
+  const host  = document.getElementById('universal');
+  host.innerHTML = '';
+  for(let i=0;i<6;i++){
+    const cid = favs[i];
+    const c = cid ? codes.find(x=>x.id===cid) : null;
+    const slot = document.createElement('div');
+    slot.className = 'uni-slot' + (c?' filled':'');
+    slot.dataset.slot = i;
+    if(c){
+      slot.innerHTML = `<div class="ic">${c.icon||'🎲'}</div>
+                       <div class="nm">${escapeHtml(c.name)}</div>`;
+      slot.title = tr('send') + ' · ' + c.name;
+      slot.addEventListener('click', ()=> sendCode(c));
+      slot.addEventListener('contextmenu', (e)=>{
+        e.preventDefault();
+        // right-click clears the slot
+        const f = loadFavs(); f[i] = null; saveFavs(f);
+        renderUniversal(); renderLib();
+      });
+    } else {
+      slot.innerHTML = `<div class="ic">＋</div><div class="empty-lbl">${tr('pinHere')}</div>`;
+      slot.addEventListener('click', ()=>{
+        // Enter "pick mode": next library Pin click fills this slot
+        state.pinPickFor = i;
+        alert(tr('pickPin'));
+      });
+    }
+    host.appendChild(slot);
+  }
+}
+function handleCardAction(id, act, card){
+  const codes = loadCodes();
+  const idx = codes.findIndex(c=>c.id===id);
+  if(idx<0) return;
+  const c = codes[idx];
+  if(act==='send'){
+    sendCode(c);
+  } else if(act==='del'){
+    if(!confirm(tr('confirmDel'))) return;
+    codes.splice(idx,1);
+    saveCodes(codes);
+    // also clean favs
+    const favs = loadFavs().map(x=> x===id ? null : x);
+    saveFavs(favs);
+    renderLib(); renderUniversal();
+  } else if(act==='pin'){
+    const favs = loadFavs();
+    const at = favs.indexOf(id);
+    if(at>=0){
+      favs[at] = null;
+    } else if(state.pinPickFor!=null){
+      favs[state.pinPickFor] = id;
+      state.pinPickFor = null;
+    } else {
+      const empty = favs.indexOf(null);
+      if(empty>=0) favs[empty] = id;
+      else { alert('No empty pin slot. Right-click a pinned slot to clear.'); return; }
+    }
+    saveFavs(favs);
+    renderLib(); renderUniversal();
+  } else if(act==='edit'){
+    openInlineEdit(card, c);
+  }
+}
+function openInlineEdit(card, c){
+  // Avoid re-opening
+  if(card.querySelector('.edit-row')) return;
+  const row = document.createElement('div');
+  row.className = 'edit-row';
+  row.innerHTML = `
+    <div class="row" style="gap:6px;flex-wrap:wrap">
+      <input type="text" id="ed-${c.id}" value="${escapeAttr(c.name)}" style="flex:1;min-width:140px"/>
+      <div class="icon-picker" style="gap:4px">
+        ${['📺','❄','🎵','🚪','💡','🎮','🎲'].map(ic=>
+          `<button class="icon-pick ${ic===c.icon?'active':''}" data-ic="${ic}">${ic}</button>`
+        ).join('')}
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px;justify-content:flex-end">
+      <button class="btn ghost" data-edit="cancel">${tr('cancel')}</button>
+      <button class="btn" data-edit="save">${tr('save')}</button>
+    </div>
+  `;
+  card.appendChild(row);
+  let chosen = c.icon;
+  row.querySelectorAll('.icon-pick').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      row.querySelectorAll('.icon-pick').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      chosen = b.dataset.ic;
+    });
+  });
+  row.querySelector('[data-edit="cancel"]').addEventListener('click', ()=> row.remove());
+  row.querySelector('[data-edit="save"]').addEventListener('click', ()=>{
+    const nm = (document.getElementById('ed-'+c.id).value || '').trim() || c.name;
+    const codes = loadCodes();
+    const i = codes.findIndex(x=>x.id===c.id);
+    if(i>=0){
+      codes[i].name = nm;
+      codes[i].icon = chosen || c.icon;
+      saveCodes(codes);
+    }
+    renderLib(); renderUniversal();
+  });
+}
+
+/* ---------- Send (replay) ---------- */
+function sendCode(c){
+  // Encode: IR_SEND:<count>:us1,us2,...
+  const payload = 'IR_SEND:' + c.length + ':' + c.pulses.join(',');
+  const sent = !state.demo && sendVerb(payload);
+  if(sent){
+    flash(c.id, tr('sentOk'), 'ok');
+  } else {
+    // demo or no firmware support — log as stub
+    try {
+      window.RobiBle && window.RobiBle.onLog &&
+        window.RobiBle.onLog('[ircap] (stub) ' + payload.slice(0,80) + (payload.length>80?'…':''), 'info');
+    } catch(e){}
+    flash(c.id, tr('sentStub'), 'warn');
+  }
+}
+function flash(id, msg, level){
+  // Brief inline pill on the card
+  const card = document.querySelector('.code-card[data-id="'+id+'"]');
+  if(card){
+    const tag = document.createElement('span');
+    tag.className = 'pill ' + (level==='ok'?'ok':'warn');
+    tag.style.marginLeft = '6px';
+    tag.textContent = msg;
+    card.querySelector('.head').appendChild(tag);
+    setTimeout(()=> tag.remove(), 1400);
+  } else {
+    // universal slot send — toast-ish
+    try {
+      window.RobiBle && window.RobiBle.onToast &&
+        window.RobiBle.onToast(msg, level || 'info');
+    } catch(e){}
+  }
+}
+
+/* ---------- Step navigation ---------- */
+function goStep(name){
+  state.step = name;
+  document.querySelectorAll('.pane').forEach(p=> p.classList.toggle('active', p.id==='pane-'+name));
+  document.querySelectorAll('.stepper .step').forEach(s=>{
+    s.classList.toggle('active', s.dataset.step===name);
+  });
+  // mark earlier steps as done
+  const order = ['point','capture','save','replay'];
+  const idx = order.indexOf(name);
+  document.querySelectorAll('.stepper .step').forEach(s=>{
+    const i = order.indexOf(s.dataset.step);
+    s.classList.toggle('done', i < idx);
+  });
+}
+
+/* ---------- Helpers ---------- */
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function escapeAttr(s){ return escapeHtml(s); }
+
+/* ---------- BOOT ---------- */
+window.addEventListener('DOMContentLoaded', ()=>{
+  applyTheme(localStorage.getItem(LS_THEME) || 'carbon');
+  setL(localStorage.getItem(LS_LANG) || 'en');
+
+  document.getElementById('themeSelect').addEventListener('change', e=> applyTheme(e.target.value));
+  document.querySelectorAll('.lang-pill').forEach(p=>{
+    p.addEventListener('click', ()=> setL(p.dataset.lang));
+  });
+
+  // Stepper clicks
+  document.querySelectorAll('.stepper .step').forEach(s=>{
+    s.addEventListener('click', ()=> goStep(s.dataset.step));
+  });
+  document.querySelectorAll('[data-goto]').forEach(b=>{
+    b.addEventListener('click', ()=> goStep(b.dataset.goto));
+  });
+  document.getElementById('goCapture').addEventListener('click', ()=> goStep('capture'));
+  document.getElementById('goSave').addEventListener('click', ()=>{
+    if(!state.pendingCapture) return;
+    document.getElementById('codeName').value = '';
+    goStep('save');
+  });
+
+  // Connect button (uses ble.js bare-name globals via shim)
+  document.getElementById('connectBtn').addEventListener('click', async ()=>{
+    try{
+      if(typeof isConnected !== 'undefined' && isConnected){
+        if(typeof disconnect === 'function') disconnect();
+      } else if(typeof connect === 'function'){
+        await connect();
+      } else {
+        alert('BLE driver not available — try Demo mode.');
+      }
+    }catch(e){ alert('Connect failed: '+e.message); }
+  });
+
+  // Status hook
+  window.RobiBle = window.RobiBle || {};
+  window.RobiBle.onStatus = (c) => {
+    state.connected = !!c;
+    const pill = document.getElementById('connPill');
+    if(!pill) return;
+    pill.textContent = c ? tr('connected') : tr('disconnected');
+    pill.classList.toggle('ok', !!c);
+  };
+
+  // Demo toggle
+  const demoChk = document.getElementById('demoChk');
+  demoChk.addEventListener('change', ()=>{
+    state.demo = demoChk.checked;
+    document.getElementById('demoPill').classList.toggle('hide', !state.demo);
+  });
+
+  // Mischief toggle
+  const mischiefChk = document.getElementById('mischiefChk');
+  if(localStorage.getItem(LS_MISCH)==='1'){ mischiefChk.checked = true; }
+  const applyMischief = ()=>{
+    state.mischief = mischiefChk.checked;
+    document.body.classList.toggle('mischief', state.mischief);
+    document.getElementById('mischiefNote').classList.toggle('hide', !state.mischief);
+    localStorage.setItem(LS_MISCH, state.mischief ? '1' : '0');
+  };
+  mischiefChk.addEventListener('change', applyMischief);
+  applyMischief();
+
+  // Capture
+  document.getElementById('capBtn').addEventListener('click', startCapture);
+
+  // Subscribe to RX for IRCAP responses (best-effort: firmware may emit "IRCAP:us,us,...")
+  subscribeRx(line=>{
+    const s = String(line||'').trim();
+    // Accept either "IRCAP:9000,4500,560,..." or "IR:RAW:..."
+    const m = /^(?:IRCAP|IR_RAW|IR:RAW)\s*[:=]\s*(.+)$/.exec(s);
+    if(m && state.capturing){
+      const nums = m[1].split(/[,\s]+/).map(x=>parseInt(x,10)).filter(n=>Number.isFinite(n) && n>0);
+      if(nums.length >= 4){
+        finishCapture(nums, /*demo*/false);
+      }
+    }
+  });
+
+  // Icon picker
+  document.getElementById('iconPicker').addEventListener('click', e=>{
+    const b = e.target.closest('.icon-pick');
+    if(!b) return;
+    document.querySelectorAll('#iconPicker .icon-pick').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    state.selectedIcon = b.dataset.icon;
+  });
+
+  // Save code
+  document.getElementById('saveBtn').addEventListener('click', ()=>{
+    if(!state.pendingCapture) return;
+    const name = (document.getElementById('codeName').value || '').trim();
+    if(!name){
+      document.getElementById('codeName').focus();
+      return;
+    }
+    const codes = loadCodes();
+    codes.push({
+      id: uid(),
+      name,
+      icon: state.selectedIcon,
+      pulses: state.pendingCapture.pulses,
+      length: state.pendingCapture.length,
+      capturedAt: state.pendingCapture.capturedAt,
+      fromDemo: state.pendingCapture.fromDemo
+    });
+    saveCodes(codes);
+    state.pendingCapture = null;
+    renderPulses([]);
+    setCapState(tr('capIdle'));
+    goStep('replay');
+    renderLib(); renderUniversal();
+  });
+  document.getElementById('discardBtn').addEventListener('click', ()=>{
+    state.pendingCapture = null;
+    renderPulses([]);
+    setCapState(tr('capIdle'));
+    goStep('point');
+  });
+
+  // Library search
+  document.getElementById('libSearch').addEventListener('input', renderLib);
+
+  // Export / Import
+  document.getElementById('exportBtn').addEventListener('click', ()=>{
+    const data = { codes: loadCodes(), favorites: loadFavs(), exportedAt: Date.now() };
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ircap-codes.json';
+    a.click();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 5000);
+  });
+  document.getElementById('importBtn').addEventListener('click', ()=>{
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', e=>{
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const obj = JSON.parse(r.result);
+        if(Array.isArray(obj.codes)){
+          const merged = loadCodes().concat(obj.codes.filter(c=>c && c.id && Array.isArray(c.pulses)));
+          // dedupe by id
+          const seen = new Set();
+          const unique = [];
+          for(const c of merged){ if(!seen.has(c.id)){ seen.add(c.id); unique.push(c); } }
+          saveCodes(unique);
+        }
+        if(Array.isArray(obj.favorites) && obj.favorites.length===6){
+          saveFavs(obj.favorites);
+        }
+        renderLib(); renderUniversal();
+      } catch(err){ alert('Invalid JSON: ' + err.message); }
+    };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+
+  // Initial render
+  renderPulses([]);
+  renderLib();
+  renderUniversal();
+  goStep('point');
+
+  if(window.LabLogger) LabLogger.mount('#labLogger', { surface: 'IR Capture Lab' });
+});
+</script>
+
+</body>
+</html>

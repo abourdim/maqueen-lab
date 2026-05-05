@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Identity Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<!-- Reuse the main app's BLE module via the lab shim. ble.js is LOCKED. -->
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  /* ── palette: cyan / amber / neon / red ── */
+  :root {
+    --panel:  var(--bg-card, #0f1620);
+    --panel2: var(--bg-soft, #0a1018);
+    --bd:     var(--border, #1f2a3a);
+    --txt:    var(--text, #e6edf3);
+    --mut:    var(--steel, #94a3b8);
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+  }
+
+  body { margin: 0; min-height: 100vh; background: var(--bg, #0a1018); color: var(--txt); font-family: var(--font-body, system-ui, sans-serif); }
+  .lab-wrap { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  /* HERO */
+  .lab-hero { text-align: center; padding: 14px 12px 10px; }
+  .lab-hero h1 { font-family: var(--font-display, inherit); color: var(--cyan); font-size: clamp(1.7rem, 4.5vw, 2.4rem); margin: 0 0 6px; }
+  .lab-hero p { color: var(--mut); margin: 0 auto 10px; max-width: 720px; line-height: 1.45; font-size: 0.95rem; }
+
+  /* CONNECT BAR */
+  .conn-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding: 10px 16px; background: var(--panel); border: 2px solid var(--bd); border-radius: 14px; }
+  .conn-bar.connected { border-color: var(--neon); }
+  .conn-bar .status { font-family: var(--font-tech, monospace); font-size: 0.82rem; letter-spacing: 0.08em; }
+  .conn-bar .status .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--mut); margin-right: 8px; box-shadow: 0 0 8px transparent; }
+  .conn-bar.connected .status .dot { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+  .conn-bar button { padding: 8px 18px; border-radius: 10px; border: none; background: var(--neon); color: #0a1018; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.9rem; }
+  .conn-bar button:hover { filter: brightness(1.08); }
+  .conn-bar button.disconnect { background: var(--red); color: white; }
+  .conn-bar .stub-pill { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; padding: 4px 10px; background: var(--panel2); border: 1px solid var(--amber); border-radius: 999px; color: var(--amber); letter-spacing: 0.06em; }
+
+  /* TOP — CURRENT IDENTITY CARD */
+  .current-card {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cyan) 8%, var(--panel)), var(--panel));
+    border: 1.5px solid var(--bd);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: 16px;
+    align-items: center;
+  }
+  .current-card.connected { border-color: var(--neon); box-shadow: 0 0 0 1px color-mix(in srgb, var(--neon) 25%, transparent); }
+  .current-card .avatar {
+    width: 96px; height: 96px;
+    background: var(--panel2);
+    border: 2px solid var(--bd);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 3.4rem;
+  }
+  .current-card .info .ble-name {
+    font-family: var(--font-display, inherit);
+    font-size: clamp(1.2rem, 3vw, 1.7rem);
+    color: var(--cyan);
+    margin: 0 0 4px;
+    letter-spacing: 0.02em;
+    word-break: break-word;
+  }
+  .current-card .info .mac {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--mut);
+    margin: 0 0 6px;
+  }
+  .current-card .info .greet {
+    background: var(--panel2);
+    border: 1px solid var(--bd);
+    border-radius: 12px 12px 12px 2px;
+    padding: 7px 11px;
+    font-size: 0.82rem;
+    color: var(--txt);
+    display: inline-block;
+    max-width: 520px;
+    position: relative;
+  }
+  .current-card .info .greet::before { content: '💬 '; opacity: 0.7; }
+  .current-card .actions { display: flex; flex-direction: column; gap: 6px; }
+  .current-card .actions button {
+    padding: 7px 14px; border-radius: 9px; border: 1px solid var(--bd);
+    background: var(--panel2); color: var(--txt); cursor: pointer;
+    font-family: inherit; font-size: 0.82rem;
+  }
+  .current-card .actions button:hover { border-color: var(--cyan); color: var(--cyan); }
+  @media (max-width: 720px) {
+    .current-card { grid-template-columns: 72px 1fr; }
+    .current-card .actions { grid-column: 1 / -1; flex-direction: row; }
+    .current-card .avatar { width: 72px; height: 72px; font-size: 2.6rem; }
+  }
+
+  /* MAIN GRID — library | apply */
+  .id-grid { display: grid; grid-template-columns: 1fr 320px; gap: 14px; align-items: start; }
+  @media (max-width: 880px) { .id-grid { grid-template-columns: 1fr; } }
+
+  .panel-card { background: var(--panel); border: 1.5px solid var(--bd); border-radius: 14px; padding: 14px; }
+  .panel-card h2 { margin: 0 0 10px; color: var(--cyan); font-family: var(--font-display, inherit); font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .panel-card .sub { color: var(--mut); font-size: 0.78rem; margin: -6px 0 12px; }
+
+  /* LEFT — IDENTITY LIBRARY */
+  .id-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .id-card {
+    background: var(--panel2);
+    border: 1.5px solid var(--bd);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+    cursor: pointer; transition: all 0.12s;
+    position: relative;
+  }
+  .id-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .id-card.selected { border-color: var(--neon); background: color-mix(in srgb, var(--neon) 10%, var(--panel2)); }
+  .id-card .av { font-size: 2rem; line-height: 1; }
+  .id-card .nm { font-weight: 700; font-size: 0.92rem; color: var(--txt); word-break: break-word; }
+  .id-card .tg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .id-card .tg span { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; padding: 2px 6px; background: var(--panel); border: 1px solid var(--bd); border-radius: 999px; color: var(--mut); }
+  .id-card .row {
+    display: flex; gap: 6px; margin-top: auto;
+  }
+  .id-card .row button {
+    flex: 1; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--bd);
+    background: var(--panel); color: var(--cyan); cursor: pointer; font-size: 0.78rem;
+    font-family: inherit;
+  }
+  .id-card .row button:hover { background: var(--cyan); color: #0a1018; }
+  .id-card .del {
+    position: absolute; top: 6px; right: 6px;
+    background: transparent; border: none; color: var(--mut);
+    cursor: pointer; padding: 2px 6px; font-size: 0.85rem; border-radius: 4px;
+  }
+  .id-card .del:hover { color: var(--red); background: color-mix(in srgb, var(--red) 15%, transparent); }
+  .id-card[data-locked="1"] .del { display: none; }
+  .id-card .lock { position: absolute; top: 6px; right: 8px; font-size: 0.7rem; color: var(--mut); }
+  .id-card[data-locked="0"] .lock { display: none; }
+
+  /* ADD-NEW row */
+  .add-row {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px dashed var(--bd);
+  }
+  .add-row .row-1 { display: flex; gap: 6px; margin-bottom: 8px; }
+  .add-row input {
+    flex: 1; min-width: 0; padding: 8px 10px;
+    background: var(--panel2); border: 1px solid var(--bd); border-radius: 8px;
+    color: var(--txt); font-family: inherit; font-size: 0.88rem;
+  }
+  .add-row input:focus { outline: none; border-color: var(--cyan); }
+  .add-row button.add {
+    padding: 8px 14px; border-radius: 8px; border: none;
+    background: var(--neon); color: #0a1018; font-weight: 700; cursor: pointer; font-size: 0.85rem;
+  }
+  .add-row button.add:hover { filter: brightness(1.08); }
+  .av-picker { display: flex; gap: 4px; flex-wrap: wrap; }
+  .av-picker button {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--panel2); border: 1.5px solid var(--bd);
+    cursor: pointer; font-size: 1.3rem; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .av-picker button.on { border-color: var(--neon); background: color-mix(in srgb, var(--neon) 18%, var(--panel2)); }
+
+  /* RIGHT — APPLY PANEL */
+  .apply-card .preview {
+    background: var(--panel2); border: 1px solid var(--bd); border-radius: 12px;
+    padding: 12px; display: flex; gap: 12px; align-items: center; margin-bottom: 12px;
+  }
+  .apply-card .preview .av { font-size: 2.4rem; }
+  .apply-card .preview .nm { font-weight: 700; color: var(--cyan); font-size: 1rem; word-break: break-word; }
+  .apply-card .preview .tg { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--mut); margin-top: 3px; }
+  .apply-card .preview.empty .nm { color: var(--mut); font-weight: 400; font-style: italic; }
+
+  .apply-card button.big {
+    width: 100%; padding: 10px 14px; border-radius: 10px; border: none;
+    margin-bottom: 8px; cursor: pointer;
+    font-family: inherit; font-size: 0.92rem; font-weight: 700;
+  }
+  .apply-card button.apply { background: var(--amber); color: #0a1018; }
+  .apply-card button.apply:hover { filter: brightness(1.08); }
+  .apply-card button.reboot { background: var(--panel2); color: var(--red); border: 1px solid var(--red); }
+  .apply-card button.reboot:hover { background: var(--red); color: #fff; }
+  .apply-card button.surprise { background: var(--cyan); color: #0a1018; }
+  .apply-card button.surprise:hover { filter: brightness(1.08); }
+  .apply-card button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .disclaimer {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: color-mix(in srgb, var(--amber) 8%, var(--panel2));
+    border: 1px dashed var(--amber);
+    border-radius: 10px;
+    color: var(--mut); font-size: 0.76rem; line-height: 1.5;
+  }
+  .disclaimer strong { color: var(--amber); }
+
+  /* footer */
+  .id-foot { color: var(--mut); font-size: 0.78rem; text-align: center; margin-top: 18px; }
+  .id-foot a { color: var(--cyan); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<div class="lab-wrap">
+  <div class="lab-hero">
+    <h1>🪪 Identity Lab</h1>
+    <p>Change the bot's BLE name. Pretend to be NotARobot. Save multiple identities. <em>Persistent BLE-name changes need firmware support — this lab applies in-memory or simulates if your firmware doesn't speak IDENT yet.</em></p>
+  </div>
+
+  <!-- CONNECT BAR -->
+  <div class="conn-bar" id="connBar">
+    <span class="status" id="connStatus"><span class="dot"></span>NOT CONNECTED</span>
+    <button id="connectBtn">▶ Connect to robot</button>
+    <span class="stub-pill" id="stubPill">STUB MODE</span>
+  </div>
+
+  <!-- TOP: CURRENT IDENTITY CARD -->
+  <div class="current-card" id="currentCard">
+    <div class="avatar" id="curAvatar">❓</div>
+    <div class="info">
+      <h2 class="ble-name" id="curName">— not connected —</h2>
+      <p class="mac" id="curMac">MAC: 🔒 not exposed by Web Bluetooth</p>
+      <span class="greet" id="curGreet">Connect a bot to read its current identity.</span>
+    </div>
+    <div class="actions">
+      <button id="btnRefresh" title="Re-read device name">🔄 Refresh</button>
+    </div>
+  </div>
+
+  <!-- MAIN 2-COL GRID -->
+  <div class="id-grid">
+
+    <!-- LEFT: LIBRARY -->
+    <div class="panel-card">
+      <h2>Identity Library</h2>
+      <div class="sub">Click a card to preview · 🔒 = built-in (cannot delete)</div>
+      <div class="id-list" id="idList"></div>
+
+      <div class="add-row">
+        <div class="row-1">
+          <input id="newName" placeholder="New identity name…" maxlength="24">
+          <button class="add" id="btnAdd">＋ Add</button>
+        </div>
+        <div class="av-picker" id="avPicker"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: APPLY -->
+    <div class="panel-card apply-card">
+      <h2>Apply</h2>
+      <div class="sub">Pick an identity, then push it to the bot</div>
+
+      <div class="preview empty" id="preview">
+        <div class="av" id="prevAv">❔</div>
+        <div>
+          <div class="nm" id="prevName">— pick from library —</div>
+          <div class="tg" id="prevTags"></div>
+        </div>
+      </div>
+
+      <button class="big surprise" id="btnSurprise">🎲 Surprise me</button>
+      <button class="big apply" id="btnApply" disabled>⚡ Apply identity</button>
+      <button class="big reboot" id="btnReboot" disabled>↻ Reboot bot</button>
+
+      <div class="disclaimer">
+        <strong>Heads up.</strong> The micro:bit's advertised BLE name is set at <em>flash time</em> and can't be changed at runtime without firmware support. This lab sends an <code>IDENT:&lt;name&gt;</code> verb your firmware can listen for; if it doesn't, the action is logged as a stub.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LAB LOGGER -->
+  <div id="labLogger" class="lab-logger-host" style="margin-top:14px;"></div>
+
+  <div class="id-foot">
+    Identity Lab · part of <a href="index.html">Maqueen Lab</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ============================================================
+  // STATE
+  // ============================================================
+  // localStorage shape:
+  //   "identity-lab.profiles" = { profiles: [ {id, name, av, tags:[], greet, custom:1} ] }
+  //   (built-ins are NOT stored.)
+  const STORE_KEY = 'identity-lab.profiles';
+
+  // 8 robot avatars used everywhere a deterministic avatar is needed.
+  const AVATARS = ['🤖','🦾','🛸','🪐','👽','🐙','📡','🎛️'];
+
+  // 8 default identities — locked, cannot be deleted.
+  const DEFAULT_PROFILES = [
+    { id:'d_notarobot', name:'NotARobot',              av:'👤', tags:['stealth'],   greet:"Hello fellow human. I, too, am breathing.", locked:1 },
+    { id:'d_broom',     name:'BroomCloset',            av:'🧹', tags:['furniture'], greet:"Nothing here. Just brooms. Move along.",     locked:1 },
+    { id:'d_garden',    name:'TheGardener',            av:'🌱', tags:['outdoor'],   greet:"I am tending the petunias. Definitely.",     locked:1 },
+    { id:'d_lamp',      name:'LampPost',               av:'💡', tags:['street'],    greet:"*flickers innocently*",                       locked:1 },
+    { id:'d_unknown',   name:'UnknownObject',          av:'❓', tags:['mystery'],   greet:"…",                                           locked:1 },
+    { id:'d_toaster',   name:'NormalToaster',          av:'🍞', tags:['kitchen'],   greet:"Bread inserted? Bread inserted.",            locked:1 },
+    { id:'d_petrock',   name:'MyPetRock',              av:'🪨', tags:['mineral'],   greet:"…",                                           locked:1 },
+    { id:'d_fax',       name:'DEFINITELY-A-FAX-MACHINE', av:'📠', tags:['office'], greet:"BRRRRR-EEEEEE-SHHHHKKKK. Please re-dial.",    locked:1 },
+  ];
+
+  // Pool used by "Surprise me" — extra absurd names to keep it fresh.
+  const SURPRISE_POOL = [
+    { name:'JustAChair',         av:'🪑', tags:['furniture'], greet:"I do not move. I never move." },
+    { name:'BackgroundProcess',  av:'⚙️', tags:['daemon'],    greet:"Running. Quietly. Forever." },
+    { name:'TaxAuditor',         av:'📎', tags:['scary'],     greet:"Section 4-B subsection 2. Do you have receipts?" },
+    { name:'LostUmbrella',       av:'☂️', tags:['object'],    greet:"Someone left me here." },
+    { name:'StealthVacuum',      av:'🌀', tags:['robotic'],   greet:"I have always been a vacuum. Do not check." },
+    { name:'A-Plant',            av:'🪴', tags:['flora'],     greet:"Photosynthesizing. Do not water." },
+    { name:'ParkingMeter',       av:'🅿️', tags:['urban'],     greet:"Fifty cents per fifteen minutes." },
+    { name:'JustVibes',          av:'✨', tags:['mood'],      greet:"vibing :)" },
+  ];
+
+  let userProfiles = loadProfiles();
+  let selectedId   = null;
+  let pickedAv     = AVATARS[0];
+  let bleConnected = false;
+
+  // ============================================================
+  // PERSISTENCE
+  // ============================================================
+  function loadProfiles() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return [];
+      const j = JSON.parse(raw);
+      if (j && Array.isArray(j.profiles)) return j.profiles;
+    } catch(e) {}
+    return [];
+  }
+  function saveProfiles() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify({ profiles: userProfiles })); } catch(e) {}
+  }
+  function allProfiles() { return DEFAULT_PROFILES.concat(userProfiles); }
+  function findProfile(id) { return allProfiles().find(p => p.id === id) || null; }
+
+  // ============================================================
+  // UTIL — escape, hash-seeded avatar pick
+  // ============================================================
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function hashString(s) {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+    return Math.abs(h);
+  }
+  function avatarFor(name) {
+    if (!name) return '❓';
+    return AVATARS[hashString(name) % AVATARS.length];
+  }
+
+  // ============================================================
+  // BLE BRIDGE — reuse the shim's bare-name globals from ble.js.
+  // We send IDENT:<name> and REBOOT verbs. Firmware support is
+  // optional — if the bot doesn't understand them they'll be NOPs
+  // or echoed back. We log "[stub]" when not actually delivered.
+  // ============================================================
+  function bleSendVerb(payload) {
+    try {
+      if (typeof sendLine === 'function' && typeof isConnected !== 'undefined' && isConnected) {
+        sendLine(payload);
+        if (window.LabLogger) LabLogger.tx(payload);
+        return true;
+      }
+    } catch(e) {}
+    if (window.LabLogger) LabLogger.addLogLine('[stub] would send: ' + payload, 'warn');
+    return false;
+  }
+
+  // ============================================================
+  // SHIM HOOKS — bridge ble-shim status into our UI
+  // ============================================================
+  window.RobiBle = window.RobiBle || {};
+  window.RobiBle.onStatus = function(state, name) {
+    bleConnected = !!state;
+    const bar = document.getElementById('connBar');
+    const stat = document.getElementById('connStatus');
+    const btn = document.getElementById('connectBtn');
+    bar.classList.toggle('connected', bleConnected);
+    if (bleConnected) {
+      stat.innerHTML = '<span class="dot"></span>CONNECTED · ' + escapeHtml(name || '');
+      btn.textContent = '⏏ Disconnect';
+      btn.classList.add('disconnect');
+    } else {
+      stat.innerHTML = '<span class="dot"></span>NOT CONNECTED';
+      btn.textContent = '▶ Connect to robot';
+      btn.classList.remove('disconnect');
+    }
+    refreshCurrent();
+    refreshButtons();
+  };
+
+  document.getElementById('connectBtn').addEventListener('click', async () => {
+    try {
+      if (bleConnected && typeof disconnect === 'function') { disconnect(); return; }
+      if (typeof connect === 'function') await connect();
+    } catch(e) { console.warn('connect', e); }
+  });
+
+  // ============================================================
+  // CURRENT IDENTITY CARD
+  // ============================================================
+  function refreshCurrent() {
+    const cardEl = document.getElementById('currentCard');
+    const avEl   = document.getElementById('curAvatar');
+    const nameEl = document.getElementById('curName');
+    const macEl  = document.getElementById('curMac');
+    const grEl   = document.getElementById('curGreet');
+
+    cardEl.classList.toggle('connected', bleConnected);
+
+    let name = null;
+    try { if (typeof btDevice !== 'undefined' && btDevice && btDevice.name) name = btDevice.name; } catch(e) {}
+
+    if (name) {
+      nameEl.textContent = name;
+      avEl.textContent = avatarFor(name);
+      macEl.innerHTML = 'MAC: <span style="color:var(--mut)">🔒 not exposed by Web Bluetooth</span>';
+      // If this name matches a saved profile, use its greeting.
+      const match = allProfiles().find(p => p.name === name);
+      grEl.textContent = match ? match.greet : ('Hi, I am ' + name + '. Apparently.');
+    } else {
+      nameEl.textContent = '— not connected —';
+      avEl.textContent = '❓';
+      macEl.innerHTML = 'MAC: <span style="color:var(--mut)">🔒 not exposed by Web Bluetooth</span>';
+      grEl.textContent = 'Connect a bot to read its current identity.';
+    }
+  }
+
+  document.getElementById('btnRefresh').addEventListener('click', () => {
+    refreshCurrent();
+    if (window.LabLogger) LabLogger.addLogLine('Refreshed current identity from BluetoothDevice.name', 'info');
+  });
+
+  // ============================================================
+  // LIBRARY RENDER
+  // ============================================================
+  function renderList() {
+    const host = document.getElementById('idList');
+    host.innerHTML = '';
+    allProfiles().forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'id-card' + (p.id === selectedId ? ' selected' : '');
+      card.dataset.locked = p.locked ? '1' : '0';
+      const tagHtml = (p.tags || []).map(t => '<span>' + escapeHtml(t) + '</span>').join('');
+      card.innerHTML =
+        (p.locked ? '<span class="lock" title="Built-in">🔒</span>'
+                  : '<button class="del" title="Delete" aria-label="Delete">✕</button>') +
+        '<div class="av">' + (p.av || avatarFor(p.name)) + '</div>' +
+        '<div class="nm">' + escapeHtml(p.name) + '</div>' +
+        '<div class="tg">' + tagHtml + '</div>' +
+        '<div class="row"><button class="act">Activate</button></div>';
+
+      card.addEventListener('click', (ev) => {
+        if (ev.target.classList.contains('del')) return;
+        selectedId = p.id;
+        renderList();
+        renderPreview();
+        refreshButtons();
+      });
+      const act = card.querySelector('.act');
+      if (act) act.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectedId = p.id;
+        renderList();
+        renderPreview();
+        applyIdentity();
+      });
+      const del = card.querySelector('.del');
+      if (del) del.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        userProfiles = userProfiles.filter(q => q.id !== p.id);
+        if (selectedId === p.id) selectedId = null;
+        saveProfiles();
+        renderList();
+        renderPreview();
+        refreshButtons();
+        if (window.LabLogger) LabLogger.addLogLine('Deleted identity: ' + p.name, 'warn');
+      });
+      host.appendChild(card);
+    });
+  }
+
+  function renderPreview() {
+    const p = findProfile(selectedId);
+    const wrap  = document.getElementById('preview');
+    const avEl  = document.getElementById('prevAv');
+    const nmEl  = document.getElementById('prevName');
+    const tgEl  = document.getElementById('prevTags');
+    if (!p) {
+      wrap.classList.add('empty');
+      avEl.textContent = '❔';
+      nmEl.textContent = '— pick from library —';
+      tgEl.textContent = '';
+    } else {
+      wrap.classList.remove('empty');
+      avEl.textContent = p.av || avatarFor(p.name);
+      nmEl.textContent = p.name;
+      tgEl.textContent = (p.tags || []).map(t => '#' + t).join('  ');
+    }
+  }
+
+  function refreshButtons() {
+    const ap = document.getElementById('btnApply');
+    const rb = document.getElementById('btnReboot');
+    ap.disabled = !selectedId;
+    rb.disabled = false; // reboot is always available (stubbed if disconnected)
+  }
+
+  // ============================================================
+  // ADD-NEW
+  // ============================================================
+  function renderAvPicker() {
+    const host = document.getElementById('avPicker');
+    host.innerHTML = '';
+    AVATARS.forEach(a => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = a;
+      if (a === pickedAv) b.classList.add('on');
+      b.addEventListener('click', () => {
+        pickedAv = a;
+        renderAvPicker();
+      });
+      host.appendChild(b);
+    });
+  }
+
+  document.getElementById('btnAdd').addEventListener('click', () => {
+    const inp = document.getElementById('newName');
+    const name = (inp.value || '').trim();
+    if (!name) { inp.focus(); return; }
+    // Reject duplicate names (case-insensitive) against any profile.
+    if (allProfiles().some(p => p.name.toLowerCase() === name.toLowerCase())) {
+      if (window.LabLogger) LabLogger.addLogLine('Name already exists: ' + name, 'warn');
+      inp.focus();
+      inp.select();
+      return;
+    }
+    const id = 'u_' + Date.now().toString(36);
+    const p = {
+      id, name,
+      av: pickedAv,
+      tags: ['custom'],
+      greet: 'Greetings. I am ' + name + '.',
+      custom: 1,
+    };
+    userProfiles.push(p);
+    saveProfiles();
+    selectedId = id;
+    inp.value = '';
+    renderList();
+    renderPreview();
+    refreshButtons();
+    if (window.LabLogger) LabLogger.addLogLine('Added identity: ' + name, 'success');
+  });
+  document.getElementById('newName').addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') document.getElementById('btnAdd').click();
+  });
+
+  // ============================================================
+  // APPLY / REBOOT / SURPRISE
+  // ============================================================
+  function applyIdentity() {
+    const p = findProfile(selectedId);
+    if (!p) return;
+    const verb = 'IDENT:' + p.name;
+    const sent = bleSendVerb(verb);
+    if (sent) {
+      if (window.LabLogger) LabLogger.addLogLine('Applied identity → bot acknowledged path: ' + p.name + ' (firmware decides if persistent)', 'success');
+    } else {
+      if (window.LabLogger) LabLogger.addLogLine('[stub] would set BLE name to: ' + p.name + '  (no connection or no firmware support)', 'warn');
+    }
+  }
+
+  document.getElementById('btnApply').addEventListener('click', applyIdentity);
+
+  document.getElementById('btnReboot').addEventListener('click', () => {
+    const sent = bleSendVerb('REBOOT');
+    if (!sent && window.LabLogger) LabLogger.addLogLine('[stub] would reboot bot', 'warn');
+  });
+
+  document.getElementById('btnSurprise').addEventListener('click', () => {
+    const pick = SURPRISE_POOL[Math.floor(Math.random() * SURPRISE_POOL.length)];
+    // Avoid name collisions with existing identities; suffix with #N if needed.
+    let name = pick.name;
+    let n = 2;
+    while (allProfiles().some(p => p.name.toLowerCase() === name.toLowerCase())) {
+      name = pick.name + '#' + n++;
+      if (n > 99) break;
+    }
+    const id = 'u_' + Date.now().toString(36);
+    const p = { id, name, av: pick.av, tags: pick.tags, greet: pick.greet, custom: 1 };
+    userProfiles.push(p);
+    saveProfiles();
+    selectedId = id;
+    renderList();
+    renderPreview();
+    refreshButtons();
+    if (window.LabLogger) LabLogger.addLogLine('Surprise! Added & selected: ' + name, 'info');
+  });
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  renderList();
+  renderPreview();
+  renderAvPicker();
+  refreshCurrent();
+  refreshButtons();
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.LabLogger) LabLogger.mount('#labLogger', { surface: 'Identity Lab' });
+  });
+
+})();
+</script>
+
+</body>
+</html>
