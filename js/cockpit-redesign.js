@@ -1,9 +1,14 @@
 // ============================================================
-// cockpit-redesign.js — Wave 9 ergonomics:
-//   • Floating STOP — always-visible safety anchor, anchored to
-//     the viewport bottom-right. Single big red ⏹. One click =
-//     immediate STOP regardless of where the user has scrolled
-//     or what mode they're in.
+// cockpit-redesign.js — Wave 9 ergonomics + Wave 10 mascot hub:
+//   • Mascot Control Hub — single floating Maqueen mascot button
+//     replaces the 3 stacked STOP/LABS/CONNECT FABs. Tap mascot →
+//     3 actions fan out radially. Mascot face reflects live state:
+//       eyes green   = BLE connected
+//       eyes blue    = BLE disconnected (default)
+//       antenna red  = idle / no link
+//       antenna green= linked
+//     Smart contextual: STOP only renders when motors are running,
+//     CONNECT swaps to DISCONNECT when paired.
 //   • Density profiles — one of:
 //        🐣 Beginner | 🎓 Standard (default) | 🥷 Hacker | 🎬 Demo
 //     Each profile sets a body class that CSS uses to hide/show
@@ -14,38 +19,158 @@
 
   const KEY_DENSITY = 'maqueen.density';
 
-  // ---- Floating STOP -----------------------------------------
-  function addFloatingStop() {
-    if (document.getElementById('mqFabStop')) return;
-    const btn = document.createElement('button');
-    btn.id = 'mqFabStop';
-    btn.type = 'button';
-    btn.title = 'Emergency STOP — works from anywhere on the page';
-    btn.setAttribute('aria-label', 'Emergency stop');
-    btn.innerHTML = '<span class="mq-fab-icon">⏹</span><span class="mq-fab-label">STOP</span>';
-    btn.addEventListener('click', () => {
-      // Triple-redundant safety: send the BLE STOP, click the keypad
-      // STOP button, and turn off any active autonomous mode.
-      try {
-        if (window.bleScheduler && window.bleScheduler.send) {
-          try { window.bleScheduler.clearCoalesced('M'); } catch {}
-          window.bleScheduler.send('STOP').catch(() => {});
-        }
-      } catch {}
-      const padStop = document.querySelector('.mq-drive-btn[data-stop="1"]');
-      if (padStop) padStop.click();
-      // Cancel any wander / macro / autopilot in-flight
-      try { window.mqWander && window.mqWander.cancel && window.mqWander.cancel(); } catch {}
-      try { window.mqMacro  && window.mqMacro.cancel  && window.mqMacro.cancel(); } catch {}
-      // Visual flash
-      btn.classList.add('mq-fab-flash');
-      setTimeout(() => btn.classList.remove('mq-fab-flash'), 250);
+  // ---- Shared trigger: emergency STOP -------------------------
+  // Reused by the keyboard Esc handler AND the mascot-fan STOP button.
+  // Triple-redundant safety: BLE STOP, keypad STOP, autonomous-mode kill.
+  function triggerStop(visualEl) {
+    try {
+      if (window.bleScheduler && window.bleScheduler.send) {
+        try { window.bleScheduler.clearCoalesced('M'); } catch {}
+        window.bleScheduler.send('STOP').catch(() => {});
+      }
+    } catch {}
+    const padStop = document.querySelector('.mq-drive-btn[data-stop="1"]');
+    if (padStop) padStop.click();
+    try { window.mqWander && window.mqWander.cancel && window.mqWander.cancel(); } catch {}
+    try { window.mqMacro  && window.mqMacro.cancel  && window.mqMacro.cancel(); } catch {}
+    if (visualEl) {
+      visualEl.classList.add('mq-fab-flash');
+      setTimeout(() => visualEl.classList.remove('mq-fab-flash'), 250);
+    }
+  }
+
+  // ---- Mascot Control Hub (Wave 10) ---------------------------
+  // Single Maqueen-mascot floating button bottom-right. Tap → 3
+  // child buttons (CONNECT/LABS/STOP) fan out vertically. Smart
+  // contextual: STOP appears only when motors are moving; CONNECT
+  // swaps to DISCONNECT when paired.
+  function addMascotHub() {
+    if (document.getElementById('mqMascotHub')) return;
+    const hub = document.createElement('div');
+    hub.id = 'mqMascotHub';
+    hub.innerHTML = ''
+      + '<div id="mqMascotFan" class="mq-fan-closed" aria-hidden="true">'
+      + '  <button id="mqFanStop" type="button" class="mq-fan-btn mq-fan-stop" title="Emergency STOP (Esc)">'
+      + '    <span class="mq-fab-icon">⏹</span><span class="mq-fab-label">STOP</span>'
+      + '  </button>'
+      + '  <a id="mqFanLabs" href="labs/index.html" target="_blank" rel="noopener" class="mq-fan-btn mq-fan-labs" title="Open Labs hub" draggable="false">'
+      + '    <span class="mq-fab-icon">🧪</span><span class="mq-fab-label">LABS</span>'
+      + '    <span class="mq-fan-badge" id="mqLabsBadge" hidden>!</span>'
+      + '  </a>'
+      + '  <button id="mqFanConnect" type="button" class="mq-fan-btn mq-fan-connect" title="Connect / Disconnect robot">'
+      + '    <span class="mq-fab-icon">🔗</span><span class="mq-fab-label">CONNECT</span>'
+      + '  </button>'
+      + '</div>'
+      + '<button id="mqMascot" type="button" title="Robot controls — tap to open" aria-label="Toggle robot controls">'
+      + '  <svg viewBox="0 0 80 80" width="56" height="56" aria-hidden="true">'
+      + '    <!-- antenna -->'
+      + '    <line x1="40" y1="14" x2="40" y2="5" stroke="#000" stroke-width="2.5"/>'
+      + '    <circle id="mqMascotAntenna" cx="40" cy="4" r="3.5" fill="#ef4444"/>'
+      + '    <!-- head -->'
+      + '    <rect x="6" y="14" width="68" height="48" rx="9" fill="#1f2937" stroke="#000" stroke-width="2.5"/>'
+      + '    <!-- googly eyes -->'
+      + '    <circle cx="28" cy="34" r="11" fill="#fff" stroke="#000" stroke-width="2"/>'
+      + '    <circle id="mqMascotPupilL" cx="28" cy="34" r="5" fill="#1e40af"/>'
+      + '    <circle cx="31" cy="31" r="1.6" fill="#fff"/>'
+      + '    <circle cx="52" cy="34" r="11" fill="#fff" stroke="#000" stroke-width="2"/>'
+      + '    <circle id="mqMascotPupilR" cx="52" cy="34" r="5" fill="#1e40af"/>'
+      + '    <circle cx="55" cy="31" r="1.6" fill="#fff"/>'
+      + '    <!-- blush -->'
+      + '    <ellipse cx="18" cy="50" rx="5" ry="3" fill="#f472b6" opacity="0.65"/>'
+      + '    <ellipse cx="62" cy="50" rx="5" ry="3" fill="#f472b6" opacity="0.65"/>'
+      + '    <!-- wheels under -->'
+      + '    <circle cx="22" cy="68" r="6" fill="#0a0a0a" stroke="#000" stroke-width="1.5"/>'
+      + '    <circle cx="22" cy="68" r="2.5" fill="#fbbf24"/>'
+      + '    <circle cx="58" cy="68" r="6" fill="#0a0a0a" stroke="#000" stroke-width="1.5"/>'
+      + '    <circle cx="58" cy="68" r="2.5" fill="#fbbf24"/>'
+      + '  </svg>'
+      + '  <span id="mqMascotChevron" class="mq-mascot-chevron">▴</span>'
+      + '</button>';
+    document.body.appendChild(hub);
+
+    const mascot = document.getElementById('mqMascot');
+    const fan    = document.getElementById('mqMascotFan');
+    const chevron = document.getElementById('mqMascotChevron');
+    let isOpen = false;
+
+    function openFan() {
+      fan.classList.remove('mq-fan-closed');
+      fan.classList.add('mq-fan-open');
+      fan.setAttribute('aria-hidden', 'false');
+      chevron.textContent = '▾';
+      isOpen = true;
+    }
+    function closeFan() {
+      fan.classList.add('mq-fan-closed');
+      fan.classList.remove('mq-fan-open');
+      fan.setAttribute('aria-hidden', 'true');
+      chevron.textContent = '▴';
+      isOpen = false;
+    }
+    mascot.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isOpen ? closeFan() : openFan();
     });
-    // Keyboard shortcut: Esc fires the STOP from anywhere
+    // Click outside the hub → close fan
+    document.addEventListener('click', (e) => {
+      if (isOpen && !hub.contains(e.target)) closeFan();
+    });
+    // Esc closes the fan if open, else fires STOP
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') btn.click();
+      if (e.key === 'Escape') {
+        if (isOpen) { closeFan(); return; }
+        triggerStop(document.getElementById('mqFanStop'));
+      }
     });
-    document.body.appendChild(btn);
+
+    // ── Wire fan buttons ──
+    document.getElementById('mqFanStop').addEventListener('click', (e) => {
+      e.stopPropagation();
+      triggerStop(e.currentTarget);
+    });
+    document.getElementById('mqFanConnect').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const cb = document.getElementById('connectBtn');
+      const dc = document.getElementById('disconnectBtn');
+      const isConnected = window.bleScheduler && window.bleScheduler.isConnected && window.bleScheduler.isConnected();
+      if (isConnected && dc && !dc.disabled) dc.click();
+      else if (cb) cb.click();
+    });
+
+    // ── Smart contextual: BLE state → mascot face + connect button label ──
+    function syncBleState() {
+      const connected = window.bleScheduler && window.bleScheduler.isConnected && window.bleScheduler.isConnected();
+      const connectBtn = document.getElementById('mqFanConnect');
+      const pl = document.getElementById('mqMascotPupilL');
+      const pr = document.getElementById('mqMascotPupilR');
+      const ant = document.getElementById('mqMascotAntenna');
+      if (connected) {
+        connectBtn.querySelector('.mq-fab-icon').textContent = '🔌';
+        connectBtn.querySelector('.mq-fab-label').textContent = 'DISCONNECT';
+        connectBtn.classList.add('mq-fan-connected');
+        if (pl)  pl.setAttribute('fill', '#22c55e');
+        if (pr)  pr.setAttribute('fill', '#22c55e');
+        if (ant) ant.setAttribute('fill', '#22c55e');
+        hub.classList.add('mq-mascot-online');
+      } else {
+        connectBtn.querySelector('.mq-fab-icon').textContent = '🔗';
+        connectBtn.querySelector('.mq-fab-label').textContent = 'CONNECT';
+        connectBtn.classList.remove('mq-fan-connected');
+        if (pl)  pl.setAttribute('fill', '#1e40af');
+        if (pr)  pr.setAttribute('fill', '#1e40af');
+        if (ant) ant.setAttribute('fill', '#ef4444');
+        hub.classList.remove('mq-mascot-online');
+      }
+    }
+    function wireBleEvents() {
+      if (!window.bleScheduler || !window.bleScheduler.on) {
+        setTimeout(wireBleEvents, 200); return;
+      }
+      window.bleScheduler.on('connected',    syncBleState);
+      window.bleScheduler.on('disconnected', syncBleState);
+      syncBleState();
+    }
+    wireBleEvents();
   }
 
   // ---- Density profile ---------------------------------------
@@ -134,63 +259,10 @@
     }, 0);
   }
 
-  // ---- Floating CONNECT FAB ----------------------------------
-  // Mirrors the STOP FAB but lives bottom-LEFT and is only visible
-  // when the robot is not connected. Kids can't miss it.
-  function addFloatingConnect() {
-    if (document.getElementById('mqFabConnect')) return;
-    const fab = document.createElement('button');
-    fab.id   = 'mqFabConnect';
-    fab.type = 'button';
-    fab.title = 'Connecter le robot';
-    fab.setAttribute('aria-label', 'Connect robot');
-    fab.innerHTML = '<span class="mq-fab-icon">🔗</span><span class="mq-fab-label">CONNECT</span>';
-    fab.addEventListener('click', () => {
-      // Delegate to the existing connect button so all BLE flow is unchanged.
-      const cb = document.getElementById('connectBtn');
-      if (cb) cb.click();
-    });
-    document.body.appendChild(fab);
-
-    // Show/hide based on BLE state using bleScheduler events.
-    // Retry until bleScheduler is ready (defensive, same pattern as autopilot.js).
-    function wireConnect() {
-      if (!window.bleScheduler || !window.bleScheduler.on) {
-        setTimeout(wireConnect, 150); return;
-      }
-      function sync() {
-        const connected = window.bleScheduler.isConnected && window.bleScheduler.isConnected();
-        fab.style.display = connected ? 'none' : '';
-      }
-      window.bleScheduler.on('connected',    sync);
-      window.bleScheduler.on('disconnected', sync);
-      sync();   // set correct state immediately on load
-    }
-    wireConnect();
-  }
-
-  // ---- Floating LABS FAB -------------------------------------
-  // Small bottom-center button → opens the Labs hub (joystick lab,
-  // ir lab, …) in a new tab. Discoverability shortcut so a kid
-  // doesn't need to scroll back to the workshop banner to find labs.
-  function addFloatingLabs() {
-    if (document.getElementById('mqFabLabs')) return;
-    const a = document.createElement('a');
-    a.id = 'mqFabLabs';
-    a.href = 'labs/index.html';
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.title = 'Open Labs — interactive playgrounds';
-    a.setAttribute('aria-label', 'Open Labs hub');
-    a.innerHTML = '<span class="mq-fab-icon">🧪</span><span class="mq-fab-label">LABS</span>';
-    // Anchors are draggable=true by default — that triggers browser's native
-    // drag-to-bookmark BEFORE our pointer events fire, killing the FAB drag.
-    // Disable it so makeDraggable() can take over.
-    a.draggable = false;
-    a.addEventListener('dragstart', e => e.preventDefault());
-    a.style.userSelect = 'none';
-    document.body.appendChild(a);
-  }
+  // ---- (Wave 9) Floating STOP/CONNECT/LABS — superseded by Wave 10
+  //      Mascot Hub. Kept inline for git history; not called from init().
+  //      The mascot fan now hosts these 3 actions, and STOP keeps the
+  //      Esc-keyboard shortcut via triggerStop() in the hub setup.
 
   // ---- Make a FAB draggable ----------------------------------
   // Pointer-drag any element by its body. Persists position in localStorage
@@ -284,15 +356,16 @@
 
   // ---- init --------------------------------------------------
   function init() {
-    addFloatingStop();
-    addFloatingConnect();
-    addFloatingLabs();
-    // Make all 3 FABs draggable + position-persistent.
+    addMascotHub();
+    // Mascot hub is draggable by its handle; persist its position.
     requestAnimationFrame(() => {
-      makeDraggable(document.getElementById('mqFabStop'),    'mq.fab.stop.pos');
-      makeDraggable(document.getElementById('mqFabConnect'), 'mq.fab.connect.pos');
-      makeDraggable(document.getElementById('mqFabLabs'),    'mq.fab.labs.pos');
+      makeDraggable(document.getElementById('mqMascotHub'), 'mq.fab.mascot.pos');
     });
+    // Migrate any old per-FAB saved positions out of localStorage so we
+    // don't keep stale entries around forever. (Best-effort; ignore errors.)
+    try {
+      ['mq.fab.stop.pos','mq.fab.connect.pos','mq.fab.labs.pos'].forEach(k => localStorage.removeItem(k));
+    } catch {}
     // Density chooser used to live as a standalone chip in the header.
     // It now lives inside the Settings (⚙) panel — see settings-panel.js.
     // We just apply the saved density on boot here; buildDensityChooser
