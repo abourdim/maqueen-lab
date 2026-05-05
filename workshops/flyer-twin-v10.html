@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🕹️ Atelier Maqueen — ARCADE / SYNTHWAVE (v10)</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Audiowide&display=swap');
+
+  @page { size: A4 portrait; margin: 0; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:#000;
+    font-family: 'VT323', 'Courier New', monospace;
+    color:#22d3ee;
+  }
+  body{display:grid;place-items:center;min-height:100vh;padding:14px;}
+
+  /* ─── ARCADE CRT PAGE ─── */
+  .page{
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    display:flex;
+    flex-direction: column;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 70% 35% at 50% 70%, #f472b6 0%, #be185d 30%, transparent 60%),
+      linear-gradient(180deg, #0c0428 0%, #1e1b4b 50%, #0a0820 100%);
+    border: 6px solid #22d3ee;
+    box-shadow:
+      0 0 60px rgba(34,211,238,0.5),
+      0 30px 80px rgba(0,0,0,0.9);
+    page-break-after: always;
+    color:#22d3ee;
+  }
+
+  /* Synthwave perspective grid */
+  .grid{
+    position:absolute;
+    bottom:0; left:50%;
+    transform: translateX(-50%) perspective(180px) rotateX(60deg);
+    transform-origin: bottom center;
+    width: 320mm;
+    height: 110mm;
+    background:
+      repeating-linear-gradient(0deg,
+        transparent 0 13mm,
+        #f472b6 13mm 13.4mm),
+      repeating-linear-gradient(90deg,
+        transparent 0 8mm,
+        #22d3ee 8mm 8.4mm);
+    opacity: 0.9;
+    z-index:1;
+    box-shadow: 0 0 40px #f472b6;
+  }
+
+  /* Synthwave sun */
+  .sun{
+    position:absolute;
+    top: 92mm;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110mm;
+    height: 110mm;
+    border-radius: 50%;
+    background:
+      linear-gradient(180deg,
+        #fde047 0%,
+        #f59e0b 30%,
+        #ec4899 60%,
+        #be185d 100%);
+    z-index:2;
+    box-shadow:
+      0 0 60px rgba(249,115,22,0.6),
+      0 0 120px rgba(236,72,153,0.5);
+    /* horizontal slits */
+    -webkit-mask: linear-gradient(180deg,
+      #000 0%, #000 50%,
+      #000 50%, transparent 53%,
+      #000 56%, transparent 59%,
+      #000 62%, transparent 65%,
+      #000 68%, transparent 71%,
+      #000 74%, transparent 77%,
+      #000 80%, transparent 83%,
+      #000 86%, transparent 89%,
+      #000 92%, transparent 95%,
+      #000 98%);
+            mask: linear-gradient(180deg,
+      #000 0%, #000 50%,
+      #000 50%, transparent 53%,
+      #000 56%, transparent 59%,
+      #000 62%, transparent 65%,
+      #000 68%, transparent 71%,
+      #000 74%, transparent 77%,
+      #000 80%, transparent 83%,
+      #000 86%, transparent 89%,
+      #000 92%, transparent 95%,
+      #000 98%);
+  }
+
+  /* CRT scanlines overlay */
+  .crt{
+    position:absolute; inset:0;
+    pointer-events:none;
+    z-index:8;
+    background: repeating-linear-gradient(0deg,
+      rgba(0,0,0,0.18) 0 2px,
+      transparent 2px 4px);
+    mix-blend-mode: multiply;
+  }
+  /* CRT vignette */
+  .crt::after{
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 100% 80% at 50% 50%, transparent 50%, rgba(0,0,0,0.6) 100%);
+  }
+
+  .content{
+    position:relative;
+    z-index:5;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding: 14mm 14mm 8mm;
+  }
+
+  /* Top: INSERT COIN + game name */
+  .insert{
+    text-align:center;
+    font-family:'Press Start 2P', monospace;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color:#fde047;
+    text-shadow: 0 0 10px #fde047, 0 0 4px #fff;
+    animation: blink 1.2s steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  .title{
+    text-align:center;
+    margin-top: 6mm;
+    font-family:'Audiowide', sans-serif;
+    font-size: 100px;
+    letter-spacing: 6px;
+    line-height:1;
+    background: linear-gradient(180deg, #fde047 0%, #fde047 45%, #ec4899 55%, #be185d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 2px #22d3ee;
+    text-shadow:
+      0 0 20px rgba(244,114,182,0.8),
+      0 0 40px rgba(34,211,238,0.6);
+    filter: drop-shadow(4px 4px 0 #be185d);
+  }
+  .subtitle{
+    text-align:center;
+    font-family:'VT323', monospace;
+    font-size: 32px;
+    color:#22d3ee;
+    letter-spacing: 3px;
+    text-shadow: 0 0 10px #22d3ee;
+    margin-top: -4px;
+  }
+
+  /* Mascot stage */
+  .stage{
+    flex:1;
+    display:grid; place-items:center;
+    margin-top: 6mm;
+    position:relative;
+  }
+  .stage img{
+    width: 130mm;
+    height: auto;
+    max-height: 105mm;
+    filter:
+      drop-shadow(0 0 16px #22d3ee)
+      drop-shadow(0 0 30px #f472b6)
+      drop-shadow(0 6px 0 #0a0820);
+    animation: arcadeBob 2.6s ease-in-out infinite;
+    position:relative;
+    z-index: 5;
+  }
+  @keyframes arcadeBob {
+    0%,100%{transform:translateY(0);}
+    50%   {transform:translateY(-8px);}
+  }
+
+  /* HI-SCORE table */
+  .hiscore{
+    margin-top: 6mm;
+    background: rgba(10,8,32,0.85);
+    border: 3px solid #22d3ee;
+    padding: 6px 14px;
+    box-shadow: 0 0 14px #22d3ee, inset 0 0 10px rgba(34,211,238,0.2);
+    font-family:'Press Start 2P', monospace;
+  }
+  .hiscore .lbl{
+    text-align:center;
+    font-size: 11px;
+    color:#fde047;
+    letter-spacing: 4px;
+    margin-bottom: 6px;
+    border-bottom: 2px dashed #22d3ee;
+    padding-bottom: 4px;
+  }
+  .hiscore table{
+    width:100%;
+    color:#22d3ee;
+    font-size: 12px;
+    font-family:'VT323', monospace;
+  }
+  .hiscore td{ padding: 3px 6px; letter-spacing: 1.5px; }
+  .hiscore .rank{ color:#fde047; width: 20px; }
+  .hiscore .name{ color:#f472b6; }
+  .hiscore .scr { text-align:right; color:#22d3ee; }
+  .hiscore tr.you{ background: rgba(244,114,182,0.15); }
+
+  /* Bottom: 1P / 2P / credits */
+  .bot{
+    margin-top: 5mm;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap: 10px;
+    font-family:'Press Start 2P', monospace;
+    font-size: 9px;
+    color:#22d3ee;
+    border-top: 2px dashed #22d3ee;
+    padding-top: 6px;
+  }
+  .bot .col{ flex:1; line-height: 1.6; letter-spacing: 1.5px; }
+  .bot .col.r{ text-align:right; }
+  .bot .col.c{ text-align:center; }
+  .bot .yellow{ color:#fde047; }
+  .bot .pink{ color:#f472b6; }
+
+  @media print {
+    body{background:#fff;padding:0;}
+    .page{box-shadow:none;}
+    .insert,.stage img{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="grid"></div>
+  <div class="sun"></div>
+
+  <div class="content">
+
+    <div class="insert">► INSERT COIN ◄ ► PRESS START ◄</div>
+
+    <div class="title">MAQUEEN</div>
+    <div class="subtitle">// ROBOT.EXE — V2.026 //</div>
+
+    <div class="stage">
+      <img src="../assets/svg/robot/twin/twin-01.svg" alt="MAQUEEN">
+    </div>
+
+    <div class="hiscore">
+      <div class="lbl">★ HI-SCORE — TOP 5 ★</div>
+      <table>
+        <tr><td class="rank">1.</td><td class="name">AAA</td><td class="scr">99,999</td></tr>
+        <tr><td class="rank">2.</td><td class="name">BOB</td><td class="scr">88,888</td></tr>
+        <tr><td class="rank">3.</td><td class="name">CYA</td><td class="scr">77,777</td></tr>
+        <tr class="you"><td class="rank">4.</td><td class="name">YOU</td><td class="scr">??,???</td></tr>
+        <tr><td class="rank">5.</td><td class="name">DIY</td><td class="scr">55,555</td></tr>
+      </table>
+    </div>
+
+    <div class="bot">
+      <div class="col">
+        <div class="yellow">► 1 PLAYER</div>
+        17 MAI 2026<br>
+        09:00 - 10:30
+      </div>
+      <div class="col c">
+        <div class="pink">► STAGE 01</div>
+        SALLE DU PARC<br>
+        DU SOUVENIR<br>
+        CHELLES 77500
+      </div>
+      <div class="col r">
+        <div class="yellow">CREDITS</div>
+        WORKSHOP-DIY<br>
+        AGE 8+ · ADH GRATUIT<br>
+        06 19 51 51 73
+      </div>
+    </div>
+
+  </div>
+
+  <div class="crt"></div>
+</div>
+
+</body>
+</html>

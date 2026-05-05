@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🕵️ Atelier Maqueen — TOP SECRET DOSSIER (v11)</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Black+Ops+One&family=Russo+One&display=swap');
+
+  @page { size: A4 portrait; margin: 0; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:#1a1106;
+    font-family: 'Special Elite', 'Courier New', monospace;
+    color:#1a1106;
+  }
+  body{display:grid;place-items:center;min-height:100vh;padding:14px;}
+
+  /* ─── MANILA FOLDER PAGE ─── */
+  .page{
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    display:flex;
+    flex-direction: column;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 100% 50% at 50% 100%, rgba(60,40,15,0.25) 0%, transparent 60%),
+      linear-gradient(180deg, #fde68a 0%, #fcd34d 100%);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+    color:#1a1106;
+    page-break-after: always;
+  }
+  /* Folder texture: faint horizontal lines */
+  .page::before{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background-image:
+      repeating-linear-gradient(0deg,
+        transparent 0 40px,
+        rgba(120,72,18,0.05) 40px 41px);
+    z-index:1;
+  }
+  /* Coffee stain */
+  .stain{
+    position:absolute;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, transparent 30%, rgba(120,72,18,0.25) 40%, transparent 70%);
+    z-index:2;
+  }
+  .stain.s1{ top: 50px; right: 80px; }
+  .stain.s2{ bottom: 80px; left: 60px; transform: scale(0.7); }
+
+  /* Top header band */
+  .header-band{
+    position:relative;
+    z-index:5;
+    background: #1a1106;
+    color: #fde68a;
+    padding: 6mm 12mm;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap: 20px;
+    border-bottom: 4px solid #b91c1c;
+  }
+  .header-band .left{
+    font-family:'Black Ops One', sans-serif;
+    font-size: 18px;
+    letter-spacing: 4px;
+  }
+  .header-band .right{
+    font-family:'Special Elite', monospace;
+    font-size: 12px;
+    text-align:right;
+    letter-spacing:1.5px;
+  }
+  .header-band .right .num{ color:#fde047; font-size:14px; letter-spacing:3px;}
+
+  /* TOP SECRET stamp (rotated) */
+  .stamp{
+    position:absolute;
+    top: 60mm;
+    right: -10mm;
+    background: rgba(220,38,38,0.0);
+    color:#b91c1c;
+    border: 6px solid #b91c1c;
+    padding: 8px 30px;
+    font-family:'Black Ops One', sans-serif;
+    font-size: 50px;
+    letter-spacing: 6px;
+    transform: rotate(15deg);
+    opacity: 0.85;
+    z-index: 10;
+    box-shadow: inset 0 0 0 2px #b91c1c;
+    text-shadow:
+      1px 0 0 #b91c1c,
+      -1px 0 0 #b91c1c,
+      0 1px 0 #b91c1c;
+  }
+  .stamp .small{ font-size: 14px; display:block; letter-spacing:8px; margin-bottom:-4px;}
+
+  /* CLASSIFIED border ribbon */
+  .classified-border{
+    position:absolute;
+    inset: 0;
+    pointer-events:none;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 18px, transparent 18px),
+      linear-gradient(0deg, transparent, transparent);
+    z-index:3;
+  }
+  .classified-border::before, .classified-border::after{
+    content: '★ CLASSIFIED ★ CLASSIFIED ★ CLASSIFIED ★ CLASSIFIED ★ CLASSIFIED ★ CLASSIFIED ★ CLASSIFIED ★';
+    position:absolute;
+    left:0; right:0;
+    background:#1a1106;
+    color:#fde047;
+    font-family:'Black Ops One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    padding: 4px 10px;
+    overflow:hidden;
+    white-space:nowrap;
+    text-align:center;
+    z-index:4;
+  }
+  .classified-border::before{ bottom: 0; }
+  .classified-border::after { top: auto; bottom: 18px; opacity:0;}
+
+  .body{
+    position:relative;
+    z-index:5;
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    padding: 8mm 12mm 0;
+  }
+
+  /* Specimen photo block */
+  .specimen{
+    display:grid;
+    grid-template-columns: 100mm 1fr;
+    gap: 8mm;
+    margin-top: 4mm;
+  }
+  .photo{
+    background:
+      radial-gradient(ellipse at 50% 50%, #fef3c7 0%, #fcd34d 60%, #b08840 100%);
+    border: 4px solid #1a1106;
+    height: 80mm;
+    position:relative;
+    display:grid; place-items:center;
+    overflow:hidden;
+    box-shadow: 4px 6px 0 rgba(26,17,6,0.4);
+  }
+  .photo img{
+    width: 95%; height: 95%; object-fit: contain;
+    filter: grayscale(0.4) contrast(1.1) drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+  }
+  /* Crosshairs */
+  .photo::before{
+    content:''; position:absolute; inset: 0;
+    background:
+      linear-gradient(90deg, transparent 49.5%, #b91c1c 49.5%, #b91c1c 50.5%, transparent 50.5%),
+      linear-gradient(0deg,  transparent 49.5%, #b91c1c 49.5%, #b91c1c 50.5%, transparent 50.5%);
+    opacity: 0.5;
+    pointer-events:none;
+  }
+  .photo .corner{
+    position:absolute;
+    width: 24px; height: 24px;
+    border: 3px solid #b91c1c;
+  }
+  .photo .corner.tl{ top: 6px; left: 6px;  border-right:none; border-bottom:none; }
+  .photo .corner.tr{ top: 6px; right: 6px; border-left:none;  border-bottom:none; }
+  .photo .corner.bl{ bottom: 6px; left: 6px;  border-right:none; border-top:none; }
+  .photo .corner.br{ bottom: 6px; right: 6px; border-left:none;  border-top:none; }
+
+  .photo .gps{
+    position:absolute;
+    bottom: 6px; left: 50%;
+    transform: translateX(-50%);
+    background:#1a1106;
+    color:#fde047;
+    font-family:'Special Elite', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    letter-spacing: 1.5px;
+    border: 1px solid #fde047;
+  }
+
+  .specimen .data{
+    font-family:'Special Elite', monospace;
+    font-size: 13px;
+    color:#1a1106;
+    line-height: 1.55;
+  }
+  .specimen .data .row{
+    border-bottom: 1px dashed rgba(26,17,6,0.4);
+    padding: 4px 0;
+    display:flex;
+    gap: 8px;
+  }
+  .specimen .data .lbl{
+    flex: 0 0 90px;
+    font-family:'Black Ops One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color:#7c2d12;
+  }
+  .redact{
+    display:inline-block;
+    background:#1a1106;
+    color:#1a1106;
+    height: 14px;
+    vertical-align: middle;
+    user-select: none;
+  }
+  .redact.r1{ width: 80px; }
+  .redact.r2{ width: 110px; }
+  .redact.r3{ width: 60px; }
+  .redact.r4{ width: 140px; }
+
+  /* Briefing block */
+  .briefing{
+    margin-top: 6mm;
+    background: rgba(254, 243, 199, 0.7);
+    border: 2px solid #1a1106;
+    padding: 5mm 7mm;
+    position:relative;
+  }
+  .briefing .lbl-head{
+    position:absolute;
+    top: -12px; left: 12px;
+    background:#1a1106;
+    color:#fde047;
+    padding: 3px 10px;
+    font-family:'Black Ops One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+  }
+  .briefing p{
+    font-family:'Special Elite', monospace;
+    font-size: 14px;
+    line-height: 1.5;
+    color:#1a1106;
+  }
+  .briefing p strong{
+    background:#fde047; padding: 1px 4px;
+  }
+
+  /* Mission objectives */
+  .objectives{
+    margin-top: 5mm;
+    border: 2px solid #1a1106;
+    padding: 5mm 7mm;
+    background: rgba(254, 243, 199, 0.5);
+    position:relative;
+  }
+  .objectives .lbl-head{
+    position:absolute;
+    top: -12px; left: 12px;
+    background:#1a1106;
+    color:#fde047;
+    padding: 3px 10px;
+    font-family:'Black Ops One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+  }
+  .objectives ul{
+    list-style: none;
+    font-family:'Special Elite', monospace;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .objectives li{
+    display:flex; gap: 10px; align-items:flex-start;
+  }
+  .objectives li::before{
+    content: '☐';
+    font-size: 18px;
+    color:#b91c1c;
+    line-height: 1;
+  }
+  .objectives li.done::before{
+    content: '☑';
+    color:#15803d;
+  }
+
+  /* Briefing footer */
+  .footer-bar{
+    position:relative;
+    z-index:5;
+    margin-top: auto;
+    background: #1a1106;
+    color: #fde68a;
+    padding: 6mm 12mm 8mm;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap: 20px;
+    border-top: 4px solid #b91c1c;
+  }
+  .footer-bar .left{
+    font-family:'Special Elite', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .footer-bar .left .when{
+    font-family:'Black Ops One', sans-serif;
+    font-size: 22px;
+    color: #fde047;
+    letter-spacing: 3px;
+    margin-bottom: 4px;
+  }
+  .footer-bar .right{
+    text-align:right;
+    font-family:'Black Ops One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color:#fde68a;
+    line-height: 1.6;
+  }
+  .footer-bar .right .level{
+    color: #fde047;
+    font-size: 13px;
+    border: 2px dashed #fde047;
+    padding: 4px 10px;
+    display:inline-block;
+    margin-bottom: 4px;
+  }
+
+  @media print {
+    body{background:#fff;padding:0;}
+    .page{box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="stain s1"></div>
+  <div class="stain s2"></div>
+
+  <div class="header-band">
+    <div class="left">⚠ DOSSIER #014-MAQUEEN</div>
+    <div class="right">
+      <div class="num">CLASSIFICATION : ROUGE</div>
+      AGENCE : WORKSHOP-DIY · BRANCHE 77500
+    </div>
+  </div>
+
+  <div class="stamp">
+    <span class="small">— OFFICIAL —</span>
+    TOP SECRET
+  </div>
+
+  <div class="body">
+
+    <!-- Specimen photo + data -->
+    <div class="specimen">
+      <div class="photo">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+        <img src="../assets/svg/robot/twin/twin-01.svg" alt="SUJET MAQUEEN">
+        <span class="gps">GPS : 48°52′55″N · 2°35′28″E</span>
+      </div>
+
+      <div class="data">
+        <div class="row"><span class="lbl">SUJET</span> MAQUEEN LITE v4</div>
+        <div class="row"><span class="lbl">TYPE</span> Robot mobile · Bluetooth LE</div>
+        <div class="row"><span class="lbl">ORIGINE</span> <span class="redact r2"></span></div>
+        <div class="row"><span class="lbl">CAPACITÉS</span> Moteurs · LEDs · Sonar · IR</div>
+        <div class="row"><span class="lbl">CONTRÔLE</span> Navigateur web (sans install)</div>
+        <div class="row"><span class="lbl">JUMEAU</span> Dessin animé synchronisé temps réel</div>
+        <div class="row"><span class="lbl">MENACE</span> <span class="redact r3"></span> élevée envers les non-codeurs</div>
+        <div class="row"><span class="lbl">STATUT</span> <strong style="color:#15803d;">ACTIF</strong> — disponible pour formation</div>
+      </div>
+    </div>
+
+    <!-- Briefing paragraph -->
+    <div class="briefing">
+      <div class="lbl-head">★ BRIEFING DE MISSION ★</div>
+      <p>
+        L'agence Workshop-DIY confie au recrue (8 ans+) la mission suivante :
+        <strong>établir un contact Bluetooth avec le sujet MAQUEEN</strong>, lui
+        transmettre des ordres codés depuis le navigateur, et observer le jumeau
+        animé miroir reproduire chaque mouvement en temps réel sur l'écran.
+        Aucune installation requise. Matériel fourni sur place.
+      </p>
+    </div>
+
+    <!-- Objectives -->
+    <div class="objectives">
+      <div class="lbl-head">▣ OBJECTIFS</div>
+      <ul>
+        <li class="done">Établir la connexion Bluetooth (1 clic)</li>
+        <li>Faire avancer / tourner le robot en direct</li>
+        <li>Allumer les LEDs en arc-en-ciel</li>
+        <li>Détecter un obstacle avec le sonar</li>
+        <li>Faire jouer une mélodie au robot</li>
+        <li class="done">Repartir avec un sourire</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="footer-bar">
+    <div class="left">
+      <div class="when">DIM. 17 MAI 2026 · 09:00 — 10:30</div>
+      Salle du Parc du Souvenir<br>
+      Stade Pierre Duport · 77500 Chelles<br>
+      ☎ 06 19 51 51 73 · workshop-diy.org
+    </div>
+    <div class="right">
+      <div class="level">★ HABILITATION : ENFANT 8+ ★</div><br>
+      ADHÉRENTS : GRATUIT<br>
+      NON-ADHÉRENTS : 7 €<br>
+      MATÉRIEL FOURNI
+    </div>
+  </div>
+
+  <div class="classified-border"></div>
+</div>
+
+</body>
+</html>

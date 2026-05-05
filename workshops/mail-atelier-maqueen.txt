@@ -1,0 +1,40 @@
+À : chellesmag@chelles.fr
+Objet : Inscription agenda & Chelles mag — Atelier Maqueen (Workshop-DIY)
+
+Bonjour,
+
+Nous souhaitons inscrire l'événement suivant sur l'agenda en ligne de la Ville ainsi que dans le bloc-notes du Chelles mag :
+
+Intitulé : Atelier Maqueen — Pilote ton vrai robot dans le navigateur !
+Association : Workshop-DIY
+
+Date : Dimanche 17 mai 2026
+Horaire : 9h – 10h30 (1h30)
+Lieu : Salle du Parc du Souvenir, Stade Pierre Duport, 77500 Chelles
+
+Tarif :
+  - Adhérents Workshop-DIY : Gratuit
+  - Non-adhérents : 7 € / personne
+
+Public concerné : Tout public à partir de 8 ans
+Prérequis : Aucun — PC recommandé, matériel pédagogique fourni sur place (robot Maqueen Lite + micro:bit, casque optionnel)
+
+Description :
+Pilote un vrai robot Maqueen depuis ton navigateur web grâce au
+Bluetooth ! Le robot avance, tourne, allume ses LEDs et joue des
+mélodies — pendant qu'un dessin animé miroir reproduit ses
+mouvements en temps réel à l'écran. Tout fonctionne sans
+installation : ouvre la page, connecte le robot, code et joue.
+
+Contact :
+  Web : workshop-diy.org
+  Email : contact@workshop-diy.org
+  Tél : 06 19 51 51 73
+
+L'affiche est jointe en pièce jointe.
+
+Cordialement,
+Workshop-DIY
+
+---
+Pièce jointe : atelier-maqueen.png

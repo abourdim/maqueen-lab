@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>💥 Atelier Maqueen — COMIC #1 (v9)</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Russo+One&display=swap');
+
+  @page { size: A4 portrait; margin: 0; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:#0b0b0b;
+    font-family: 'Russo One', sans-serif;
+    color:#0b0b0b;
+  }
+  body{display:grid;place-items:center;min-height:100vh;padding:14px;}
+
+  .page{
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    display:flex;
+    flex-direction: column;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 30%, #fde047 0%, #f59e0b 30%, #b91c1c 70%, #7f1d1d 100%);
+    border: 6px solid #0b0b0b;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.8), inset 0 0 0 4px #fff;
+    color:#0b0b0b;
+    page-break-after: always;
+  }
+  /* Halftone dots overlay */
+  .page::before{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background-image:
+      radial-gradient(circle at 50% 50%, #0b0b0b 0%, #0b0b0b 22%, transparent 28%);
+    background-size: 9px 9px;
+    opacity: 0.18;
+    mix-blend-mode: multiply;
+    z-index:1;
+  }
+  /* Action ray burst */
+  .page::after{
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background:
+      conic-gradient(from 0deg at 50% 52%,
+        rgba(255,255,255,0.0) 0deg, rgba(255,255,255,0.0) 8deg,
+        rgba(255,255,255,0.18) 9deg, rgba(255,255,255,0.18) 13deg,
+        rgba(255,255,255,0.0) 14deg, rgba(255,255,255,0.0) 22deg,
+        rgba(255,255,255,0.18) 23deg, rgba(255,255,255,0.18) 27deg,
+        rgba(255,255,255,0.0) 28deg);
+    background-repeat: repeat;
+    z-index:1;
+  }
+
+  /* Top banner: COMIC LOGO + price + issue */
+  .top{
+    position:relative;
+    z-index:5;
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    padding: 8mm 10mm 0;
+    gap: 10px;
+  }
+  .top .logo{
+    background:#0b0b0b;
+    color:#fde047;
+    padding: 4px 14px;
+    border: 4px solid #0b0b0b;
+    box-shadow:
+      6px 6px 0 #fff,
+      6px 6px 0 4px #0b0b0b;
+    transform: rotate(-3deg);
+    font-family:'Bangers', sans-serif;
+    font-size: 30px;
+    letter-spacing: 3px;
+  }
+  .top .logo .accent{ color:#22d3ee; }
+  .top .price{
+    background:#fff;
+    color:#0b0b0b;
+    border: 4px solid #0b0b0b;
+    padding: 6px 8px;
+    font-family:'Bangers', sans-serif;
+    font-size: 16px;
+    line-height: 1.05;
+    text-align:center;
+    transform: rotate(8deg);
+    box-shadow: 4px 4px 0 #0b0b0b;
+  }
+  .top .price .big{ font-size: 26px; color:#b91c1c; display:block; }
+  .top .price .lbl{ font-size: 9px; letter-spacing: 1px; }
+
+  /* Issue bubble */
+  .issue{
+    position:absolute;
+    top: 60px;
+    right: 30px;
+    width: 80px; height: 80px;
+    background: #fde047;
+    border: 5px solid #0b0b0b;
+    border-radius: 50%;
+    display:grid; place-items:center;
+    font-family:'Bangers', sans-serif;
+    font-size: 36px;
+    color:#0b0b0b;
+    transform: rotate(15deg);
+    box-shadow: 4px 4px 0 #0b0b0b;
+    z-index: 6;
+    line-height: 1;
+  }
+  .issue::before{ content:'#'; font-size:18px; vertical-align:top; }
+
+  /* Title arched */
+  .title-row{
+    text-align:center;
+    margin: 6mm 6mm 0;
+    z-index:5;
+    position:relative;
+  }
+  .title-row .small{
+    font-family:'Permanent Marker', cursive;
+    font-size: 22px;
+    color:#fff;
+    -webkit-text-stroke: 1px #0b0b0b;
+    transform: rotate(-2deg);
+    display:inline-block;
+  }
+  .title-row .big{
+    font-family:'Bangers', sans-serif;
+    font-size: 86px;
+    color:#fde047;
+    letter-spacing: 4px;
+    line-height: 0.95;
+    -webkit-text-stroke: 3px #0b0b0b;
+    text-shadow:
+      0 6px 0 #0b0b0b,
+      8px 10px 0 rgba(0,0,0,0.4);
+    margin-top: 4px;
+  }
+  .title-row .big .red{ color:#dc2626; }
+  .title-row .big .cyan{ color:#22d3ee; }
+
+  /* Hero stage */
+  .stage{
+    flex:1;
+    position:relative;
+    z-index:4;
+    display:grid; place-items:center;
+    margin: -6mm 0 0;
+  }
+  /* Big POW burst behind */
+  .pow-bg{
+    position:absolute;
+    top:50%; left:50%;
+    transform: translate(-50%,-50%);
+    width: 165mm; height: 165mm;
+    background: #fde047;
+    clip-path: polygon(
+      50% 0%, 61% 18%, 80% 8%, 75% 30%,
+      96% 30%, 78% 45%, 100% 55%, 78% 62%,
+      90% 82%, 70% 75%, 64% 96%, 50% 80%,
+      36% 96%, 30% 75%, 10% 82%, 22% 62%,
+      0% 55%, 22% 45%, 4% 30%, 25% 30%,
+      20% 8%, 39% 18%
+    );
+    box-shadow: 8px 8px 0 #0b0b0b;
+  }
+  .pow-bg2{
+    position:absolute;
+    top:50%; left:50%;
+    transform: translate(-50%,-50%) scale(0.82);
+    width: 165mm; height: 165mm;
+    background: #dc2626;
+    clip-path: polygon(
+      50% 0%, 61% 18%, 80% 8%, 75% 30%,
+      96% 30%, 78% 45%, 100% 55%, 78% 62%,
+      90% 82%, 70% 75%, 64% 96%, 50% 80%,
+      36% 96%, 30% 75%, 10% 82%, 22% 62%,
+      0% 55%, 22% 45%, 4% 30%, 25% 30%,
+      20% 8%, 39% 18%
+    );
+  }
+  .stage img.hero{
+    position:relative;
+    width: 130mm;
+    height: auto;
+    z-index: 5;
+    filter: drop-shadow(0 8px 0 #0b0b0b) drop-shadow(0 0 12px rgba(0,0,0,0.4));
+    animation: heroPunch 2.4s ease-in-out infinite;
+  }
+  @keyframes heroPunch {
+    0%,100%{ transform: rotate(-2deg) scale(1); }
+    50%   { transform: rotate( 3deg) scale(1.04); }
+  }
+
+  /* Speech bubbles (onomatopoeia) */
+  .ono{
+    position:absolute;
+    z-index:6;
+    font-family:'Bangers', sans-serif;
+    background:#fff;
+    color:#0b0b0b;
+    padding: 6px 14px;
+    border: 4px solid #0b0b0b;
+    border-radius: 50%;
+    box-shadow: 4px 4px 0 #0b0b0b;
+    font-size: 26px;
+    letter-spacing: 1px;
+  }
+  .ono.o1{ top: 30%; left: 8%;  transform: rotate(-12deg); color:#dc2626;}
+  .ono.o2{ top: 24%; right: 10%; transform: rotate(10deg);  color:#22d3ee;}
+  .ono.o3{ bottom: 30%; left: 7%;  transform: rotate(8deg);   color:#15803d; font-size:22px;}
+  .ono.o4{ bottom: 34%; right: 8%; transform: rotate(-8deg);  color:#7c3aed; font-size:30px;}
+
+  /* Cover lines bottom strip */
+  .cover-lines{
+    position:relative;
+    z-index:5;
+    background:#0b0b0b;
+    color:#fde047;
+    padding: 8px 14px;
+    margin: 8mm 8mm 0;
+    border: 4px solid #fff;
+    box-shadow: 4px 4px 0 #fff, 4px 4px 0 4px #0b0b0b;
+    font-family:'Bangers', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1.5px;
+    line-height: 1.3;
+    text-align:center;
+  }
+  .cover-lines .red{ color:#fca5a5; }
+  .cover-lines .cy{ color:#22d3ee; }
+
+  /* Bottom bar: barcode + workshop info */
+  .bot{
+    position:relative;
+    z-index:5;
+    margin: 4mm 8mm 8mm;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap: 10px;
+    background:#fff;
+    border: 4px solid #0b0b0b;
+    padding: 6px 10px;
+    box-shadow: 4px 4px 0 #0b0b0b;
+  }
+  .barcode{
+    width: 70px;
+    height: 38px;
+    background: repeating-linear-gradient(90deg,
+      #0b0b0b 0 1px, transparent 1px 3px,
+      #0b0b0b 3px 5px, transparent 5px 7px,
+      #0b0b0b 7px 8px, transparent 8px 11px,
+      #0b0b0b 11px 13px, transparent 13px 14px);
+  }
+  .barcode-num{
+    font-family:'Russo One', sans-serif;
+    font-size: 8px;
+    text-align:center;
+    margin-top: 2px;
+  }
+  .bot .info{
+    flex: 1;
+    text-align:right;
+    font-family:'Russo One', sans-serif;
+    color:#0b0b0b;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .bot .info .when{
+    font-family:'Bangers', sans-serif;
+    font-size: 22px;
+    color:#b91c1c;
+    letter-spacing: 1px;
+  }
+
+  @media print {
+    body{background:#fff;padding:0;}
+    .page{box-shadow:none;}
+    .stage img.hero{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Top: comic logo + price tag -->
+  <div class="top">
+    <div class="logo">MAQUEEN <span class="accent">COMICS</span></div>
+    <div class="price">
+      <span class="lbl">ÉDITION SPÉCIALE</span>
+      <span class="big">0€</span>
+      <span class="lbl">ATELIER GRATUIT</span>
+    </div>
+  </div>
+
+  <div class="issue">1</div>
+
+  <!-- Title -->
+  <div class="title-row">
+    <div class="small">★ FIRST ISSUE COLLECTOR ★</div>
+    <div class="big">L'ORIGINE<br>DU <span class="red">ROBOT</span> <span class="cyan">VIVANT !</span></div>
+  </div>
+
+  <!-- Hero stage with POW + onomatopoeia -->
+  <div class="stage">
+    <div class="pow-bg"></div>
+    <div class="pow-bg2"></div>
+    <span class="ono o1">VROUM!</span>
+    <span class="ono o2">BIIIP!</span>
+    <span class="ono o3">CLIC!</span>
+    <span class="ono o4">POW!</span>
+    <img class="hero" src="../assets/svg/robot/twin/twin-01.svg" alt="MAQUEEN">
+  </div>
+
+  <!-- Cover lines -->
+  <div class="cover-lines">
+    ★ EXCLUSIF — <span class="red">PILOTE UN VRAI ROBOT</span> DEPUIS TON NAVIGATEUR ! ★<br>
+    INCLUS — TUTORIEL PAS-À-PAS · BLUETOOTH · LEDS · SONS<br>
+    <span class="cy">+ DESSIN ANIMÉ MIROIR EN DIRECT À L'ÉCRAN</span>
+  </div>
+
+  <!-- Bottom barcode + workshop info -->
+  <div class="bot">
+    <div>
+      <div class="barcode"></div>
+      <div class="barcode-num">01477500-MAQ</div>
+    </div>
+    <div class="info">
+      <div class="when">DIM. 17 MAI 2026 · 9H–10H30</div>
+      Salle du Parc du Souvenir · Stade Pierre Duport · 77500 Chelles<br>
+      8 ans+ · Adh. gratuit / 7€ · workshop-diy.org · 06 19 51 51 73
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
