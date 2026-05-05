@@ -20,15 +20,29 @@ os.makedirs(OUT, exist_ok=True)
 
 SVG_HEADER = '<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
 
+def sanitize_xml_comments(s):
+    """XML rejects `--` inside comment bodies. The source HTML often has
+    comments like '<!-- vars --rl/--rr -->' which work in HTML but break
+    XML. Replace `--` inside comment bodies with `—` (em-dash) and
+    leave the closing `-->` intact. Also collapse triple-dash to double."""
+    import re
+    def fix(m):
+        body = m.group(1)
+        # Replace any '--' INSIDE the comment body (not the closing)
+        body = body.replace('--', '—')
+        return '<!--' + body + '-->'
+    return re.sub(r'<!--([\s\S]*?)-->', fix, s)
+
 def wrap_svg(svg_inner, viewBox=None, width=None, height=None):
     """Take the contents of an <svg>...</svg> tag (including the tag)
-    and wrap it as a standalone SVG file with xmlns + xml decl."""
+    and wrap it as a standalone SVG file with xmlns + xml decl. Also
+    sanitize any HTML comments that would break XML parsing."""
     if not svg_inner.strip().startswith('<svg'):
-        return SVG_HEADER + svg_inner
+        return SVG_HEADER + sanitize_xml_comments(svg_inner)
     # Ensure xmlns is present
     if 'xmlns=' not in svg_inner.split('>',1)[0]:
         svg_inner = svg_inner.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"', 1)
-    return SVG_HEADER + svg_inner
+    return SVG_HEADER + sanitize_xml_comments(svg_inner)
 
 def write(path, content):
     full = os.path.join(OUT, path)

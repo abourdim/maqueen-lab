@@ -6,7 +6,7 @@
                                             <stop offset="100%" stop-color="#1e3a8a"/>
                                         </linearGradient>
                                     </defs>
-                                    <!-- Wheels (Drive) — animation rate driven by JS via --rl/--rr CSS vars -->
+                                    <!-- Wheels (Drive) — animation rate driven by JS via —rl/—rr CSS vars -->
                                     <g class="mq-anat-part" data-mq-target="drive" style="cursor:pointer;">
                                         <rect x="6" y="38" width="20" height="60" rx="4" fill="#1e293b" stroke="#fb923c" stroke-width="1.2"/>
                                         <rect x="194" y="38" width="20" height="60" rx="4" fill="#1e293b" stroke="#fb923c" stroke-width="1.2"/>
