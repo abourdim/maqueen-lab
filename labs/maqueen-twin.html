@@ -255,20 +255,94 @@
       <!-- floor shadow -->
       <ellipse cx="400" cy="600" rx="280" ry="22" fill="#000" opacity="0.5"/>
 
-      <!-- LEFT wheel (decorative spin) -->
-      <g transform="translate(150, 460)" id="wheel-l">
-        <circle r="80" fill="#0a0a0a" stroke="#000" stroke-width="3"/>
-        <g style="transform-origin:150px 460px;animation:spin 1.6s linear infinite;">
-          <circle r="58" fill="url(#rim)" stroke="#000" stroke-width="3" transform="translate(-150,-460)"/>
+      <!-- LEFT wheel (chunky toy wheel — tread, 5-spoke star rim, hub, speed lines) -->
+      <g id="wheel-l">
+        <!-- speed lines (left of wheel, hinting motion) -->
+        <g opacity="0.5">
+          <line x1="55" y1="440" x2="85" y2="440" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <line x1="60" y1="460" x2="90" y2="460" stroke="#fff"    stroke-width="3" stroke-linecap="round"/>
+          <line x1="55" y1="480" x2="85" y2="480" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
         </g>
+        <!-- chunky black tire with rounded outline -->
+        <circle cx="150" cy="460" r="80" fill="#0a0a0a" stroke="#000" stroke-width="3"/>
+        <!-- tire tread blocks around perimeter -->
+        <g transform="translate(150 460)">
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(30)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(60)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(90)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(120)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(150)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(180)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(210)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(240)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(270)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(300)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(330)"/>
+        </g>
+        <!-- yellow rim with 5-spoke star, spins -->
+        <g transform="translate(150 460)" style="transform-origin:150px 460px;transform-box:fill-box;animation:spin 1.4s linear infinite;">
+          <circle cx="0" cy="0" r="58" fill="url(#rim)" stroke="#000" stroke-width="3"/>
+          <!-- 5-pointed star spokes -->
+          <g stroke="#000" stroke-width="3" fill="none" stroke-linecap="round">
+            <line x1="0" y1="0" x2="0"     y2="-50"/>
+            <line x1="0" y1="0" x2="47.6"  y2="-15.5"/>
+            <line x1="0" y1="0" x2="29.4"  y2="40.5"/>
+            <line x1="0" y1="0" x2="-29.4" y2="40.5"/>
+            <line x1="0" y1="0" x2="-47.6" y2="-15.5"/>
+          </g>
+          <!-- chrome center hub -->
+          <circle cx="0" cy="0" r="14" fill="#9ca3af" stroke="#000" stroke-width="2"/>
+          <circle cx="0" cy="0" r="6"  fill="#1f2937"/>
+          <!-- highlight reflection -->
+          <ellipse cx="-4" cy="-4" rx="3" ry="2" fill="#fff" opacity="0.6"/>
+        </g>
+        <!-- dust puff underneath -->
+        <ellipse cx="150" cy="552" rx="14" ry="5" fill="#fff" opacity="0.35">
+          <animate attributeName="rx" values="10;18;10" dur="0.9s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.5;0.1;0.5" dur="0.9s" repeatCount="indefinite"/>
+        </ellipse>
       </g>
 
-      <!-- RIGHT wheel (decorative spin) -->
-      <g transform="translate(650, 460)" id="wheel-r">
-        <circle r="80" fill="#0a0a0a" stroke="#000" stroke-width="3"/>
-        <g style="transform-origin:650px 460px;animation:spin 1.6s linear infinite;">
-          <circle r="58" fill="url(#rim)" stroke="#000" stroke-width="3" transform="translate(-650,-460)"/>
+      <!-- RIGHT wheel (mirror of left) -->
+      <g id="wheel-r">
+        <g opacity="0.5">
+          <line x1="715" y1="440" x2="745" y2="440" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
+          <line x1="710" y1="460" x2="740" y2="460" stroke="#fff"    stroke-width="3" stroke-linecap="round"/>
+          <line x1="715" y1="480" x2="745" y2="480" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
         </g>
+        <circle cx="650" cy="460" r="80" fill="#0a0a0a" stroke="#000" stroke-width="3"/>
+        <g transform="translate(650 460)">
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(30)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(60)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(90)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(120)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(150)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(180)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(210)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(240)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(270)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(300)"/>
+          <rect x="-7" y="-78" width="14" height="10" fill="#1f2937" rx="2" transform="rotate(330)"/>
+        </g>
+        <g transform="translate(650 460)" style="transform-origin:650px 460px;transform-box:fill-box;animation:spin 1.4s linear infinite;">
+          <circle cx="0" cy="0" r="58" fill="url(#rim)" stroke="#000" stroke-width="3"/>
+          <g stroke="#000" stroke-width="3" fill="none" stroke-linecap="round">
+            <line x1="0" y1="0" x2="0"     y2="-50"/>
+            <line x1="0" y1="0" x2="47.6"  y2="-15.5"/>
+            <line x1="0" y1="0" x2="29.4"  y2="40.5"/>
+            <line x1="0" y1="0" x2="-29.4" y2="40.5"/>
+            <line x1="0" y1="0" x2="-47.6" y2="-15.5"/>
+          </g>
+          <circle cx="0" cy="0" r="14" fill="#9ca3af" stroke="#000" stroke-width="2"/>
+          <circle cx="0" cy="0" r="6"  fill="#1f2937"/>
+          <ellipse cx="-4" cy="-4" rx="3" ry="2" fill="#fff" opacity="0.6"/>
+        </g>
+        <ellipse cx="650" cy="552" rx="14" ry="5" fill="#fff" opacity="0.35">
+          <animate attributeName="rx" values="10;18;10" dur="0.9s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.5;0.1;0.5" dur="0.9s" repeatCount="indefinite"/>
+        </ellipse>
       </g>
 
       <!-- Body (tilts via JS on accel) -->
