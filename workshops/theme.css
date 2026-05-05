@@ -412,3 +412,22 @@ body.rtl .wd-footer,
 
 /* Algeria — green/white vertical halves with red crescent + 5-pt star centered. */
 .flag-ar { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'><rect width='30' height='40' fill='%23006233'/><rect x='30' width='30' height='40' fill='%23fff'/><circle cx='30' cy='20' r='10' fill='%23D21034'/><circle cx='32' cy='20' r='8' fill='%23fff'/><polygon fill='%23D21034' points='30,16 30.9,18.7 33.8,18.8 31.5,20.5 32.4,23.2 30,21.6 27.6,23.2 28.5,20.5 26.2,18.8 29.1,18.7'/></svg>"); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   <select> dropdown options — readability fix
+   ═══════════════════════════════════════════════════════════════════
+   Native browsers paint the OPEN dropdown panel with OS-light
+   background regardless of the <select>'s own color. If the <select>
+   uses a theme color (e.g. var(--text-dim) which is a light sage on
+   the Forest theme), the inherited <option> text becomes invisible
+   on the OS-white panel.
+
+   Force black-on-white for every <option> so the text is always
+   readable in the open dropdown, regardless of theme. The closed
+   <select> still inherits its own color from the page CSS, so the
+   visual styling of the closed pill is unchanged. */
+select option {
+  color: #000;
+  background: #fff;
+  font-weight: normal;
+}
