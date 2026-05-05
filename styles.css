@@ -8178,32 +8178,32 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
   position: relative;
   display: grid;
   place-items: center;
-  /* Pill shape — the anatomy SVG is wider than tall (220:140 aspect),
-     so the FAB is now a rounded-rectangle pill instead of a circle.
-     Width:height ≈ 1.6:1 matches the SVG. */
   width: 110px;
   height: 80px;
-  border-radius: 22px;
-  /* Light disc behind the blue robot — preserves a 'tap me' affordance
-     via the bright outer ring while letting the blue robot pop. */
-  background: radial-gradient(ellipse at 30% 30%, #ffffff, #fef3c7 55%, #fbbf24);
-  border: 4px solid #fff;
-  box-shadow: 0 8px 28px rgba(251,191,36,0.55), 0 0 0 4px rgba(0,0,0,0.3);
+  /* No background, no border — the anatomy SVG floats freely.
+     'Tap me' affordance comes from the gentle bob animation +
+     a soft drop-shadow under the SVG so it doesn't melt into the page. */
+  background: transparent;
+  border: none;
+  box-shadow: none;
   cursor: pointer;
-  padding: 6px;
+  padding: 0;
   font-family: inherit;
-  transition: transform 0.12s, box-shadow 0.15s;
+  transition: transform 0.12s, filter 0.15s;
   animation: mqMascotBob 3.4s ease-in-out infinite;
   touch-action: none;
 }
-#mqMascot:hover  { transform: scale(1.06); box-shadow: 0 12px 36px rgba(251,191,36,0.75), 0 0 0 4px rgba(0,0,0,0.3); }
+#mqMascot:hover  { transform: scale(1.08); filter: drop-shadow(0 6px 14px rgba(59,130,246,0.5)); }
 #mqMascot:active { transform: scale(0.94); }
-#mqMascot svg    { display: block; pointer-events: none; }
-#mqMascotHub.mq-mascot-online #mqMascot {
-  /* When connected: green halo around the (still blue) robot head */
-  background: radial-gradient(circle at 30% 30%, #ffffff, #bbf7d0 50%, #22c55e);
-  box-shadow: 0 8px 28px rgba(34,197,94,0.55), 0 0 0 4px rgba(0,0,0,0.3),
-              0 0 0 10px rgba(34,197,94,0.20);
+#mqMascot svg    {
+  display: block;
+  pointer-events: none;
+  /* Subtle drop-shadow gives the robot a sense of depth without a frame */
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45));
+}
+#mqMascotHub.mq-mascot-online #mqMascot svg {
+  /* When connected: a green glow around the floating robot */
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45)) drop-shadow(0 0 14px rgba(34,197,94,0.7));
 }
 @keyframes mqMascotBob {
   0%, 100% { transform: translateY(0) rotate(-1.5deg); }
