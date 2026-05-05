@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🚛💥 Atelier Maqueen — ROBOT RAMPAGE (v12 monster rally)</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Anton&family=Bungee&family=Black+Ops+One&family=Russo+One&display=swap');
+
+  @page { size: A4 portrait; margin: 0; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:#000;
+    font-family: 'Russo One', sans-serif;
+    color:#fef9e7;
+  }
+  body{display:grid;place-items:center;min-height:100vh;padding:14px;}
+
+  /* ─── ARENA NIGHT PAGE ─── */
+  .page{
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    display:flex;
+    flex-direction: column;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 90% 50% at 50% 70%, #f97316 0%, #b91c1c 30%, transparent 60%),
+      radial-gradient(ellipse 70% 30% at 50% 0%, rgba(253,224,71,0.4) 0%, transparent 60%),
+      linear-gradient(180deg, #1a0a05 0%, #0a0408 50%, #000 100%);
+    border: 6px solid #fde047;
+    box-shadow:
+      0 0 60px rgba(249,115,22,0.6),
+      0 30px 80px rgba(0,0,0,0.95);
+    color:#fef9e7;
+    page-break-after: always;
+  }
+
+  /* Stadium spotlight beams */
+  .beam{
+    position:absolute;
+    width: 0; height: 0;
+    border-left: 70mm solid transparent;
+    border-right: 70mm solid transparent;
+    border-bottom: 200mm solid rgba(253, 224, 71, 0.16);
+    left: 50%;
+    top: -10mm;
+    transform-origin: top center;
+    z-index: 2;
+    filter: blur(8px);
+  }
+  .beam.left {  transform: translateX(-50%) rotate(-30deg); }
+  .beam.right{  transform: translateX(-50%) rotate( 30deg); }
+  .beam.mid  {  transform: translateX(-50%); border-bottom-color: rgba(253,224,71,0.22); }
+
+  /* Smoke clouds */
+  .smoke{
+    position:absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(120,120,120,0.55) 0%, rgba(40,40,40,0.0) 70%);
+    z-index:3;
+    pointer-events:none;
+  }
+  .smoke.s1{ width:160mm; height:90mm; bottom:25mm; left:-40mm; }
+  .smoke.s2{ width:140mm; height:80mm; bottom:35mm; right:-40mm; }
+  .smoke.s3{ width:100mm; height:60mm; bottom:60mm; left:50mm; opacity:0.7;}
+
+  /* Hazard tape strips */
+  .tape{
+    position:absolute;
+    background: repeating-linear-gradient(45deg, #fde047 0 18px, #050505 18px 36px);
+    z-index: 7;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.6), inset 0 0 0 2px rgba(0,0,0,0.4);
+  }
+  .tape.t-top   { top:18px;   left:-14px; right:-14px; height:18px; transform: rotate(-1.5deg); }
+  .tape.t-bot   { bottom:18px;left:-14px; right:-14px; height:18px; transform: rotate(1.5deg); }
+
+  /* TICKETS / promoter strip top */
+  .top-strip{
+    position:relative;
+    z-index:8;
+    margin-top: 50px;
+    padding: 6px 14mm;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'Black Ops One', sans-serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: #fde047;
+    text-transform: uppercase;
+  }
+  .top-strip .l, .top-strip .r{
+    border: 2px solid #fde047;
+    padding: 3px 10px;
+    background: rgba(0,0,0,0.5);
+  }
+
+  /* Screaming announcer (SUNDAY SUNDAY SUNDAY style) */
+  .scream{
+    position:relative;
+    z-index:9;
+    margin-top: 4mm;
+    text-align:center;
+    line-height: 0.85;
+  }
+  .scream .row{
+    font-family:'Bowlby One SC', sans-serif;
+    font-size: 70px;
+    letter-spacing: 4px;
+    color: #fde047;
+    -webkit-text-stroke: 3px #050505;
+    text-shadow:
+      0 5px 0 #050505,
+      0 0 18px rgba(249,115,22,0.7),
+      0 0 40px rgba(220,38,38,0.5);
+  }
+  .scream .row .x{ color:#dc2626; }
+  .scream .row.r2{ font-size: 64px; transform: rotate(-1deg); margin-top: -4px;}
+  .scream .row.r3{ font-size: 70px; transform: rotate(1deg);  margin-top: -4px;}
+
+  /* Big title */
+  .title-block{
+    position:relative;
+    z-index:9;
+    margin: 4mm 0 0;
+    text-align:center;
+  }
+  .title-block .feat{
+    font-family:'Black Ops One', sans-serif;
+    font-size: 18px;
+    letter-spacing: 6px;
+    color:#fff;
+    text-shadow: 0 0 8px #dc2626, 0 0 16px #dc2626;
+  }
+  .title-block .big{
+    font-family:'Bungee', sans-serif;
+    font-size: 88px;
+    line-height: 1;
+    letter-spacing: 2px;
+    color:#fff;
+    background: linear-gradient(180deg, #fff 0%, #fde047 35%, #f97316 70%, #dc2626 100%);
+    -webkit-background-clip: text;
+            background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 2px #050505;
+    filter: drop-shadow(4px 6px 0 #050505) drop-shadow(0 0 18px rgba(249,115,22,0.7));
+    margin-top: 2px;
+  }
+  .title-block .vs-line{
+    margin-top: 4px;
+    font-family:'Anton', sans-serif;
+    font-size: 26px;
+    letter-spacing: 4px;
+    color:#fde047;
+    text-shadow: 0 0 8px #f97316;
+  }
+  .title-block .vs-line .red{ color:#dc2626; }
+
+  /* Mascot stage with spotlight */
+  .arena{
+    position:relative;
+    z-index:9;
+    flex:1;
+    display:grid; place-items:center;
+    margin: 2mm 0;
+  }
+  .arena .spot{
+    position:absolute;
+    width: 170mm; height: 170mm;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, rgba(253,224,71,0.5) 0%, rgba(249,115,22,0.3) 30%, transparent 60%);
+    filter: blur(4px);
+    z-index: 1;
+  }
+  .arena img{
+    width: 130mm;
+    height: auto;
+    max-height: 110mm;
+    position:relative;
+    z-index: 5;
+    filter:
+      drop-shadow(0 0 20px rgba(253,224,71,0.9))
+      drop-shadow(0 0 40px rgba(249,115,22,0.7))
+      drop-shadow(0 8px 0 #050505);
+    animation: stomp 1.4s ease-in-out infinite;
+  }
+  @keyframes stomp {
+    0%,100%{transform: translateY(0) rotate(-1deg);}
+    50%   {transform: translateY(-6px) rotate(1deg);}
+  }
+
+  /* Explosion bursts */
+  .boom{
+    position:absolute;
+    z-index: 8;
+    font-family:'Bungee', sans-serif;
+    color: #fff;
+    background: #dc2626;
+    padding: 8px 16px;
+    border: 4px solid #050505;
+    box-shadow: 5px 5px 0 #050505, 0 0 20px #f97316;
+    font-size: 24px;
+    letter-spacing: 2px;
+  }
+  .boom.b1{ top: 28%; left: 6%;  transform: rotate(-12deg); background:#dc2626; }
+  .boom.b2{ top: 26%; right: 5%; transform: rotate(10deg);  background:#fde047; color:#050505; }
+  .boom.b3{ bottom: 35%; left: 4%; transform: rotate(8deg); background:#f97316; }
+  .boom.b4{ bottom: 38%; right: 6%; transform: rotate(-10deg); background:#fff; color:#dc2626; font-size:20px;}
+
+  /* FEATURING list / lineup */
+  .lineup{
+    position:relative;
+    z-index:9;
+    margin: 2mm 8mm 0;
+    background: rgba(5,5,5,0.85);
+    border: 4px solid #fde047;
+    padding: 8px 14px;
+    box-shadow: 0 0 14px rgba(253,224,71,0.6);
+  }
+  .lineup .lbl{
+    font-family:'Black Ops One', sans-serif;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: #fde047;
+    text-align:center;
+    border-bottom: 2px dashed #fde047;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+  }
+  .lineup ul{
+    list-style:none;
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 18px;
+    font-family:'Anton', sans-serif;
+    font-size: 19px;
+    letter-spacing: 2px;
+    color: #fff;
+  }
+  .lineup li::before{
+    content: '►';
+    color: #f97316;
+    margin-right: 6px;
+  }
+  .lineup li .yel{ color:#fde047; }
+  .lineup li .red{ color:#fca5a5; }
+
+  /* Bottom announcer block: tickets + age + brand */
+  .bot{
+    position:relative;
+    z-index:9;
+    margin: 4mm 8mm 6mm;
+    display:flex;
+    align-items:stretch;
+    gap: 8px;
+  }
+  .bot .ticket{
+    flex: 1;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 6px, rgba(0,0,0,0.1) 6px 7px),
+      linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color:#050505;
+    padding: 8px 14px;
+    border: 4px dashed #050505;
+    text-align:center;
+    transform: rotate(-2deg);
+  }
+  .bot .ticket .lbl{
+    font-family:'Black Ops One', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+  }
+  .bot .ticket .price{
+    font-family:'Bowlby One SC', sans-serif;
+    font-size: 36px;
+    line-height: 1;
+    letter-spacing: 1px;
+    color:#dc2626;
+    text-shadow: 2px 2px 0 #050505;
+  }
+  .bot .ticket .sub{
+    font-family:'Anton', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+  }
+  .bot .age{
+    background: #dc2626;
+    color: #fde047;
+    padding: 8px 14px;
+    border: 4px solid #fde047;
+    text-align:center;
+    box-shadow: 4px 4px 0 #050505, 0 0 14px rgba(220,38,38,0.7);
+    transform: rotate(2deg);
+  }
+  .bot .age .num{
+    font-family:'Bowlby One SC', sans-serif;
+    font-size: 38px;
+    line-height: 1;
+    color:#fff;
+    -webkit-text-stroke: 2px #050505;
+  }
+  .bot .age .lbl{
+    font-family:'Black Ops One';
+    font-size: 13px;
+    letter-spacing: 3px;
+  }
+  .bot .brand{
+    flex: 1;
+    background: #050505;
+    color: #fde047;
+    padding: 8px 14px;
+    border: 4px solid #fde047;
+    text-align:center;
+    transform: rotate(-1deg);
+  }
+  .bot .brand .nm{
+    font-family:'Bungee', sans-serif;
+    font-size: 22px;
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+  .bot .brand .url{
+    font-family:'Anton', sans-serif;
+    font-size: 18px;
+    letter-spacing: 2px;
+    color:#fff;
+    margin-top: 4px;
+  }
+  .bot .brand .tag{
+    font-size: 10px;
+    letter-spacing: 3px;
+    color:#f97316;
+    margin-top: 2px;
+    font-family:'Black Ops One';
+  }
+
+  /* Final small print */
+  .smallprint{
+    position:relative;
+    z-index:9;
+    margin: 0 8mm 4mm;
+    font-family:'Anton', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: #fde047;
+    text-align:center;
+    text-shadow: 0 0 6px #f97316;
+  }
+
+  @media print {
+    body{background:#fff;padding:0;}
+    .page{box-shadow:none;}
+    .arena img{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <!-- Spotlights -->
+  <div class="beam left"></div>
+  <div class="beam right"></div>
+  <div class="beam mid"></div>
+
+  <!-- Smoke -->
+  <div class="smoke s1"></div>
+  <div class="smoke s2"></div>
+  <div class="smoke s3"></div>
+
+  <!-- Hazard tape -->
+  <div class="tape t-top"></div>
+  <div class="tape t-bot"></div>
+
+  <!-- Promoter strip -->
+  <div class="top-strip">
+    <span class="l">★ EVENT OFFICIEL ★</span>
+    <span class="r">★ WORKSHOP-DIY PROMOTIONS ★</span>
+  </div>
+
+  <!-- Screaming announcer -->
+  <div class="scream">
+    <div class="row">ROBOT<span class="x"> ★ </span>RAMPAGE</div>
+    <div class="row r2">ROBOT<span class="x"> ★ </span>RAMPAGE</div>
+    <div class="row r3">ROBOT<span class="x"> ★ </span>RAMPAGE</div>
+  </div>
+
+  <!-- Title block -->
+  <div class="title-block">
+    <div class="feat">★ FEATURING THE ONE & ONLY ★</div>
+    <div class="big">MAQUEEN</div>
+    <div class="vs-line">CODE <span class="red">VS</span> ROBOT — <span class="red">EN DIRECT</span> DU NAVIGATEUR !</div>
+  </div>
+
+  <!-- Mascot arena -->
+  <div class="arena">
+    <div class="spot"></div>
+    <span class="boom b1">BOOM!</span>
+    <span class="boom b2">VROUM!</span>
+    <span class="boom b3">SMASH!</span>
+    <span class="boom b4">CRACK!</span>
+    <img src="../assets/svg/robot/twin/twin-01.svg" alt="MAQUEEN ROBOT">
+  </div>
+
+  <!-- Lineup -->
+  <div class="lineup">
+    <div class="lbl">★★★ AU PROGRAMME — LINEUP COMPLET ★★★</div>
+    <ul>
+      <li><span class="yel">PILOTAGE BLUETOOTH</span> direct</li>
+      <li><span class="red">EXPLOSION DE LEDS</span> RGB</li>
+      <li>MOTEURS À <span class="yel">PLEINE PUISSANCE</span></li>
+      <li>SONAR <span class="red">DÉTECTION OBSTACLES</span></li>
+      <li>JUMEAU ANIMÉ <span class="yel">MIROIR</span></li>
+      <li>CODE DANS LE <span class="red">NAVIGATEUR</span></li>
+    </ul>
+  </div>
+
+  <!-- Bottom: ticket + age + brand -->
+  <div class="bot">
+    <div class="ticket">
+      <div class="lbl">TICKETS</div>
+      <div class="price">0 €</div>
+      <div class="sub">100% GRATUIT</div>
+    </div>
+    <div class="age">
+      <div class="num">8+</div>
+      <div class="lbl">ANS</div>
+    </div>
+    <div class="brand">
+      <div class="nm">WORKSHOP-DIY</div>
+      <div class="url">workshop-diy.org</div>
+      <div class="tag">★ MATÉRIEL FOURNI ★</div>
+    </div>
+  </div>
+
+  <div class="smallprint">⚠ ATTENTION ⚠ ZONE DE CODE INTENSIF · CASQUES NON-OBLIGATOIRES</div>
+
+</div>
+
+</body>
+</html>
