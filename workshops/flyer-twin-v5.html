@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🤖 Atelier Maqueen — MISSION (v5 outstanding)</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Black+Ops+One&family=Bangers&display=swap');
+
+  /* ─── A4 frame ─── */
+  @page { size: A4 portrait; margin: 0; }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:#000;
+    font-family: 'Russo One', 'Arial Black', sans-serif;
+    color:#fef9e7;
+  }
+  body{display:grid;place-items:center;min-height:100vh;padding:14px;}
+
+  /* ─── PAGE: flex column → no overlaps possible ─── */
+  .page{
+    width: 210mm;
+    height: 297mm;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(ellipse 90% 50% at 50% 0%, rgba(34,211,238,0.5) 0%, transparent 65%),
+      radial-gradient(ellipse 70% 40% at 50% 100%, rgba(220,38,38,0.4) 0%, transparent 70%),
+      linear-gradient(180deg, #1e3a8a 0%, #0a0e1f 50%, #050810 100%);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.8);
+    overflow: hidden;
+    /* Stronger frame — gold inside, hazard around */
+    border: 6px solid #fbbf24;
+    outline: 6px solid #0a1428;
+    outline-offset: 0;
+    page-break-after: always;
+    color: #fef9e7;
+  }
+
+  /* Tech grid + circuit lines */
+  .grid-bg{
+    position:absolute;inset:0;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(34,211,238,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34,211,238,0.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Hazard tape on ALL FOUR sides */
+  .hazard{
+    position:absolute;
+    background: repeating-linear-gradient(45deg, #fbbf24 0 14px, #050810 14px 28px);
+    z-index:6;
+  }
+  .hazard.top    { top:0;  left:0; right:0;  height:12px; }
+  .hazard.bot    { bottom:0; left:0; right:0; height:12px; }
+  .hazard.left   { top:12px; bottom:12px; left:0;  width:12px;
+    background: repeating-linear-gradient(135deg, #fbbf24 0 14px, #050810 14px 28px); }
+  .hazard.right  { top:12px; bottom:12px; right:0; width:12px;
+    background: repeating-linear-gradient(135deg, #fbbf24 0 14px, #050810 14px 28px); }
+
+  /* ─── RANK badge top-right ─── */
+  .rank-badge{
+    position:absolute; top:24px; right:24px; z-index:7;
+    background: linear-gradient(135deg, #dc2626, #7f1d1d);
+    color: #fbbf24;
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    border: 4px solid #fbbf24;
+    display:grid; place-items:center;
+    text-align:center;
+    font-family:'Black Ops One', sans-serif;
+    box-shadow:
+      0 0 0 3px #050810,
+      0 0 24px rgba(220,38,38,0.7),
+      0 6px 0 rgba(0,0,0,0.5);
+    transform: rotate(15deg);
+    animation: rankSpin 4s ease-in-out infinite;
+  }
+  @keyframes rankSpin {
+    0%,100%{transform:rotate(12deg) scale(1);}
+    50%   {transform:rotate(20deg) scale(1.08);}
+  }
+  .rank-badge .rk{font-size:11px;letter-spacing:0.1em;line-height:1;}
+  .rank-badge .lv{font-size:24px;line-height:1;margin-top:2px;}
+
+  /* ─── HEADER ─── */
+  .header{
+    position:relative;z-index:5;
+    text-align:center;
+    padding: 20mm 8mm 4mm;
+    flex-shrink:0;
+  }
+  .header .badge{
+    display:inline-block;
+    background:#dc2626;
+    color:#fef9e7;
+    padding: 6px 22px;
+    border-radius: 4px;
+    font-family:'Black Ops One', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.18em;
+    border: 2px solid #fbbf24;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.6), 0 0 20px rgba(220,38,38,0.6);
+    margin-bottom: 8px;
+    transform: rotate(-1.5deg);
+  }
+  .header h1{
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 110px;
+    line-height: 0.85;
+    letter-spacing: 0.04em;
+    color: #fbbf24;
+    text-shadow:
+      4px 4px 0 #dc2626,
+      8px 8px 0 #050810,
+      0 0 40px rgba(251,191,36,0.7);
+    margin: 4px 0 4px;
+    transform: rotate(-1deg);
+    /* Subtle font-weight cheat for impact */
+    -webkit-text-stroke: 1px #050810;
+  }
+  .header h2{
+    font-family: 'Russo One', sans-serif;
+    font-size: 26px;
+    color: #22d3ee;
+    text-shadow: 2px 2px 0 #050810, 0 0 14px rgba(34,211,238,0.7);
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+  .header h2 .sans-payer{
+    color:#fbbf24;
+    background:#dc2626;
+    padding:2px 8px;
+    border-radius:4px;
+    border:2px solid #fbbf24;
+    box-shadow:0 3px 0 #050810;
+    display:inline-block;
+    margin-left:6px;
+  }
+
+  /* ─── HERO — fills middle ─── */
+  .hero{
+    position:relative;z-index:5;
+    text-align:center;
+    padding: 0 8mm;
+    flex: 1 1 auto;
+    display: grid;
+    place-items: center;
+  }
+  .hero img{
+    display:block;
+    margin: 0 auto;
+    width: 175mm;
+    max-width: 100%;
+    height: auto;
+    /* TRIPLE-color glow halo */
+    filter:
+      drop-shadow(0 0 24px #22d3ee)
+      drop-shadow(0 0 50px rgba(59,130,246,0.7))
+      drop-shadow(0 0 80px rgba(220,38,38,0.4))
+      drop-shadow(0 14px 28px rgba(0,0,0,0.7));
+    animation: heroBounce 2.4s ease-in-out infinite;
+  }
+  @keyframes heroBounce {
+    0%,100% { transform: translateY(0) scale(1); }
+    50%     { transform: translateY(-12px) scale(1.03); }
+  }
+
+  /* Comic action bursts — bigger, more dramatic */
+  .burst{
+    position:absolute;
+    font-family:'Black Ops One', sans-serif;
+    font-weight:900;
+    z-index:6;
+    text-shadow: 4px 4px 0 #050810, 8px 8px 0 rgba(0,0,0,0.6);
+    animation: burstPop 1.4s ease-in-out infinite;
+    -webkit-text-stroke: 2px #050810;
+  }
+  @keyframes burstPop {
+    0%,100% { transform: scale(1) rotate(var(--rot, -10deg)); }
+    50%     { transform: scale(1.22) rotate(var(--rot2, 10deg)); }
+  }
+  .burst.b1{top:8mm;left:8mm;font-size:54px;color:#dc2626;--rot:-22deg;--rot2:-10deg;}
+  .burst.b2{top:8mm;right:8mm;font-size:50px;color:#22d3ee;--rot:18deg;--rot2:8deg;animation-delay:0.4s;}
+  .burst.b3{bottom:6mm;left:14mm;font-size:46px;color:#22c55e;--rot:-12deg;--rot2:-2deg;animation-delay:0.8s;}
+  .burst.b4{bottom:4mm;right:14mm;font-size:50px;color:#fbbf24;text-shadow:4px 4px 0 #dc2626, 8px 8px 0 rgba(0,0,0,0.6);--rot:14deg;--rot2:4deg;animation-delay:1.2s;}
+
+  /* Lightning bolt accents on the mascot sides */
+  .bolt{
+    position:absolute;font-size:60px;z-index:5;
+    color:#fbbf24;
+    text-shadow:0 0 16px #fbbf24, 4px 4px 0 #dc2626;
+    animation: boltFlash 1.8s ease-in-out infinite;
+  }
+  .bolt.left { top:50%; left:6mm; transform: rotate(-10deg) translateY(-50%); }
+  .bolt.right{ top:50%; right:6mm; transform: rotate(10deg) translateY(-50%); animation-delay:0.6s;}
+  @keyframes boltFlash {
+    0%,100%{opacity:1;}50%{opacity:0.4;}
+  }
+
+  /* ─── PUNCH PITCH ─── */
+  .pitch{
+    position:relative;z-index:5;
+    text-align:center;
+    padding: 4mm 14mm 4mm;
+    flex-shrink:0;
+  }
+  .pitch .line1{
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 38px;
+    color: #fbbf24;
+    letter-spacing: 0.06em;
+    text-shadow:
+      3px 3px 0 #050810,
+      0 0 22px rgba(251,191,36,0.7);
+    line-height: 1;
+    margin-bottom: 4px;
+    transform: rotate(-0.5deg);
+  }
+  .pitch .line2{
+    font-family: 'Russo One', sans-serif;
+    font-size: 19px;
+    color: #fef9e7;
+    letter-spacing: 0.03em;
+    text-shadow: 2px 2px 0 #050810;
+    line-height: 1.2;
+  }
+  .pitch .line2 strong{ color:#22d3ee; }
+
+  /* ─── 4 mission tiles ─── */
+  .missions{
+    position:relative;z-index:5;
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6mm;
+    padding: 2mm 14mm 4mm;
+    flex-shrink:0;
+  }
+  .mtile{
+    background: rgba(15,29,61,0.92);
+    border: 3px solid #22d3ee;
+    border-radius: 6px;
+    padding: 10px 6px;
+    text-align:center;
+    box-shadow:
+      0 0 0 1px rgba(34,211,238,0.5) inset,
+      0 5px 0 #050810,
+      0 0 18px rgba(34,211,238,0.4);
+    transform: rotate(var(--tilt, 0deg));
+  }
+  .mtile:nth-child(1){--tilt:-1.5deg;border-color:#dc2626;box-shadow:0 0 0 1px rgba(220,38,38,0.5) inset,0 5px 0 #050810,0 0 18px rgba(220,38,38,0.4);}
+  .mtile:nth-child(2){--tilt:1.5deg;border-color:#22c55e;box-shadow:0 0 0 1px rgba(34,197,94,0.5) inset,0 5px 0 #050810,0 0 18px rgba(34,197,94,0.4);}
+  .mtile:nth-child(3){--tilt:-1deg;border-color:#22d3ee;}
+  .mtile:nth-child(4){--tilt:1deg;border-color:#fbbf24;box-shadow:0 0 0 1px rgba(251,191,36,0.5) inset,0 5px 0 #050810,0 0 18px rgba(251,191,36,0.4);}
+  .mtile .ico{font-size:38px;line-height:1;display:block;margin-bottom:6px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));}
+  .mtile .ttl{
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 17px;
+    color: #fbbf24;
+    letter-spacing: 0.06em;
+    text-shadow: 2px 2px 0 #050810;
+  }
+  .mtile .desc{
+    font-size: 10px;
+    color: #a5d8f1;
+    margin-top: 4px;
+    line-height: 1.3;
+    font-family: 'Russo One', sans-serif;
+    letter-spacing: 0.02em;
+  }
+
+  /* ─── FOOTER (in flow now) ─── */
+  .footer{
+    position:relative;z-index:5;
+    padding: 6mm 14mm 8mm;
+    text-align:center;
+    flex-shrink:0;
+    background: linear-gradient(180deg, transparent, rgba(220,38,38,0.15));
+  }
+  .mission-cta{
+    display: inline-block;
+    background: linear-gradient(180deg, #fbbf24, #f59e0b);
+    color: #050810;
+    padding: 12px 32px;
+    border: 4px solid #dc2626;
+    border-radius: 6px;
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.1em;
+    box-shadow:
+      0 0 0 2px #fbbf24,
+      0 6px 0 #050810,
+      0 0 36px rgba(251,191,36,0.8);
+    transform: rotate(-1deg);
+    animation: missionPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes missionPulse {
+    0%,100%{transform:rotate(-1deg) scale(1);}
+    50%   {transform:rotate(1deg) scale(1.05);}
+  }
+  .age-row{
+    margin-top: 12px;
+    display:flex;
+    justify-content:center;
+    gap: 12px;
+    flex-wrap:wrap;
+  }
+  .age-pill{
+    font-family: 'Black Ops One', sans-serif;
+    font-size: 18px;
+    padding: 6px 16px;
+    border-radius: 4px;
+    border: 3px solid #fbbf24;
+    letter-spacing: 0.08em;
+    box-shadow: 0 4px 0 #050810;
+  }
+  .age-pill.ages{ background:#dc2626;color:#fef9e7;}
+  .age-pill.free{ background:#22c55e;color:#050810;}
+  .contact{
+    margin-top: 10px;
+    font-family: 'Russo One', sans-serif;
+    font-size: 14px;
+    color: #22d3ee;
+    letter-spacing: 0.06em;
+    text-shadow: 1px 1px 0 #050810;
+  }
+  .contact a{
+    color:#fef9e7;
+    text-decoration: none;
+    border-bottom: 2px solid #fbbf24;
+  }
+  .brand-stamp{
+    position:absolute;
+    bottom: 18px; left: 14mm;
+    font-family: 'Russo One', sans-serif;
+    font-size: 9px;
+    color: rgba(254,249,231,0.4);
+    letter-spacing: 0.18em;
+    z-index:7;
+  }
+
+  @media print {
+    body{background:#fff;padding:0;}
+    .page{box-shadow:none;border-width:5px;outline:none;}
+    .hero img,.burst,.bolt,.mission-cta,.rank-badge{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="grid-bg"></div>
+  <div class="hazard top"></div>
+  <div class="hazard bot"></div>
+  <div class="hazard left"></div>
+  <div class="hazard right"></div>
+
+  <!-- RANK badge -->
+  <div class="rank-badge">
+    <div>
+      <div class="rk">RANK</div>
+      <div class="lv">S+</div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <span class="badge">⚠ MISSION ROBOTIQUE</span>
+    <h1>MAQUEEN</h1>
+    <h2>Pilote ton vrai robot. <span class="sans-payer">SANS PAYER</span></h2>
+  </div>
+
+  <!-- HUGE mascot with bursts + lightning -->
+  <div class="hero">
+    <span class="bolt left">⚡</span>
+    <span class="bolt right">⚡</span>
+    <span class="burst b1">VROUM!</span>
+    <span class="burst b2">BIIIP!</span>
+    <span class="burst b3">CLIC!</span>
+    <span class="burst b4">POW!</span>
+    <img src="../assets/svg/robot/twin/twin-01.svg" alt="MAQUEEN — pilote ton robot">
+  </div>
+
+  <!-- Pitch -->
+  <div class="pitch">
+    <div class="line1">TOUCHE → ÇA BOUGE.</div>
+    <div class="line2">Un VRAI robot, un dessin animé. <strong>Pile, en direct!</strong></div>
+  </div>
+
+  <!-- 4 mission tiles -->
+  <div class="missions">
+    <div class="mtile">
+      <span class="ico">🚀</span>
+      <div class="ttl">PILOTE</div>
+      <div class="desc">Roule · Vire · STOP</div>
+    </div>
+    <div class="mtile">
+      <span class="ico">🎯</span>
+      <div class="ttl">MISSIONS</div>
+      <div class="desc">6 défis à débloquer</div>
+    </div>
+    <div class="mtile">
+      <span class="ico">⚡</span>
+      <div class="ttl">CODE</div>
+      <div class="desc">Sans rien savoir avant</div>
+    </div>
+    <div class="mtile">
+      <span class="ico">🏆</span>
+      <div class="ttl">GAGNE</div>
+      <div class="desc">Tous niveau LEGEND</div>
+    </div>
+  </div>
+
+  <!-- FOOTER (in flow — no overlap) -->
+  <div class="footer">
+    <div class="mission-cta">▶ ACCEPTE LA MISSION</div>
+    <div class="age-row">
+      <span class="age-pill ages">⚠ 8 ANS+</span>
+      <span class="age-pill free">100% GRATUIT</span>
+    </div>
+    <div class="contact">
+      📧 <a href="mailto:contact@workshop-diy.org">contact@workshop-diy.org</a>
+    </div>
+  </div>
+
+  <div class="brand-stamp">▣ MAQUEEN.LAB / WORKSHOP-DIY · v5</div>
+
+</div>
+
+</body>
+</html>
