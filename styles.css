@@ -8201,8 +8201,18 @@ aside.log-rail.has-connect > .log-rail-collapse-btn { display: flex; }
   animation: mqMascotBob 3.4s ease-in-out infinite;
   touch-action: none;
 }
-#mqMascot:hover  { transform: scale(1.08); filter: drop-shadow(0 6px 14px rgba(59,130,246,0.5)); }
+#mqMascot:hover  { transform: scale(1.08); filter: drop-shadow(0 6px 14px rgba(59,130,246,0.5)); cursor: grab; }
 #mqMascot:active { transform: scale(0.94); }
+/* During drag — disable the bob animation so the mascot doesn't wobble
+   while the user is repositioning it, and switch cursor to 'grabbing'
+   so the drag feels intentional. The class is added in cockpit-redesign.js
+   makeDraggable() once movement crosses DRAG_THRESHOLD. */
+#mqMascotHub.mq-fab-dragging #mqMascot {
+  animation-play-state: paused;
+  cursor: grabbing;
+  transform: scale(1.05);   /* freeze at a slightly raised state */
+}
+#mqMascotHub.mq-fab-dragging * { cursor: grabbing !important; }
 #mqMascot svg    {
   display: block;
   pointer-events: none;

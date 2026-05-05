@@ -175,6 +175,19 @@
     // standard) which actually re-lays-out at the new scale, so click
     // targets stay aligned. Saves the user from manually Ctrl+- / Ctrl+0.
     let fitActive = false;
+    function computeAndApplyFit(btn) {
+      const root = document.documentElement;
+      // Force a synchronous layout flush before measuring
+      void root.offsetWidth;
+      const wRatio = window.innerWidth  / Math.max(root.scrollWidth,  1);
+      const hRatio = window.innerHeight / Math.max(root.scrollHeight, 1);
+      // Pick the smaller ratio so BOTH dimensions fit; clamp to a
+      // useful range (don't shrink below 0.4 = 40%)
+      const z = Math.max(0.4, Math.min(wRatio, hRatio));
+      document.body.style.zoom = z;
+      const lbl = btn && btn.querySelector('.mq-fab-label');
+      if (lbl) lbl.textContent = Math.round(z * 100) + '%';
+    }
     document.getElementById('mqFanFit').addEventListener('click', (e) => {
       e.stopPropagation();
       const btn = e.currentTarget;
@@ -187,21 +200,16 @@
         fitActive = false;
         return;
       }
-      // Reset first so we measure unzoomed dimensions
+      // Reset zoom first, then measure on the NEXT frame so the browser
+      // has a chance to re-lay-out at native scale before we measure.
+      // Synchronous measurement right after style reset can read stale
+      // dimensions — that's why the user had to click twice.
       document.documentElement.style.zoom = '';
       document.body.style.zoom = '';
-      // Use scrollWidth/scrollHeight of the doc (full content size)
-      // and clientWidth/clientHeight (viewport size)
-      const root = document.documentElement;
-      const wRatio = window.innerWidth  / Math.max(root.scrollWidth,  1);
-      const hRatio = window.innerHeight / Math.max(root.scrollHeight, 1);
-      // Pick the smaller ratio so BOTH dimensions fit; clamp to a
-      // useful range (don't shrink below 0.4 = 40%, never grow > 1)
-      const z = Math.min(1, Math.max(0.4, Math.min(wRatio, hRatio)));
-      document.body.style.zoom = z;
       btn.classList.add('mq-fan-fit-active');
-      btn.querySelector('.mq-fab-label').textContent = Math.round(z * 100) + '%';
+      btn.querySelector('.mq-fab-label').textContent = '…';
       fitActive = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => computeAndApplyFit(btn)));
     });
     // Esc with fan closed always exits fit mode too
     document.addEventListener('keydown', (e) => {
@@ -216,13 +224,9 @@
     window.addEventListener('resize', () => {
       if (!fitActive) return;
       document.body.style.zoom = '';
-      const root = document.documentElement;
-      const z = Math.min(1, Math.max(0.4,
-        Math.min(window.innerWidth / Math.max(root.scrollWidth, 1),
-                 window.innerHeight / Math.max(root.scrollHeight, 1))));
-      document.body.style.zoom = z;
-      const lbl = document.getElementById('mqFanFit').querySelector('.mq-fab-label');
-      if (lbl) lbl.textContent = Math.round(z * 100) + '%';
+      requestAnimationFrame(() => requestAnimationFrame(() =>
+        computeAndApplyFit(document.getElementById('mqFanFit'))
+      ));
     });
 
     // ── Smart contextual: BLE state → mascot status dot + connect button label ──
@@ -406,6 +410,14 @@
     let activePointerId = null;
     el.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;   // left button only
+      // Only start a drag if the pointer landed on the visible mascot
+      // (or the fan). Ignore presses on the hover-bridge ::before pseudo
+      // — that zone exists for hover-to-open but shouldn't be a drag
+      // target since there's nothing visible to grab there. We detect
+      // 'pseudo-element press' by checking that e.target is the hub
+      // element itself (no real child captured it). If e.target IS the
+      // hub el, the press hit dead space (the ::before bridge).
+      if (e.target === el) return;
       dragging = true; moved = false;
       activePointerId = e.pointerId;
       const r = el.getBoundingClientRect();
@@ -430,6 +442,9 @@
         // pointermove keeps firing even if the cursor leaves the element.
         try { el.setPointerCapture(e.pointerId); } catch {}
         el.style.transition = 'none';
+        // Add a class so CSS can pause the bob animation, swap cursor
+        // to 'grabbing', etc., during the drag.
+        el.classList.add('mq-fab-dragging');
       }
       if (moved) applyPos(elStartX + dx, elStartY + dy);
     });
@@ -438,6 +453,7 @@
       if (!dragging) return;
       dragging = false;
       el.style.transition = '';
+      el.classList.remove('mq-fab-dragging');
       if (activePointerId !== null) {
         try { el.releasePointerCapture(activePointerId); } catch {}
         activePointerId = null;
