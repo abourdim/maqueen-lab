@@ -313,21 +313,34 @@
     } catch (e) {}
 
     el.style.touchAction = 'none';   // prevent pointercancel from native scroll
+    let activePointerId = null;
     el.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;   // left button only
       dragging = true; moved = false;
+      activePointerId = e.pointerId;
       const r = el.getBoundingClientRect();
       startX = e.clientX; startY = e.clientY;
       elStartX = r.left;  elStartY = r.top;
-      el.setPointerCapture(e.pointerId);
-      el.style.transition = 'none';   // disable hover/active transitions during drag
+      // NOTE: do NOT setPointerCapture here. Capturing the pointer
+      // immediately redirects ALL subsequent events (including click)
+      // to this element, blocking inner buttons/anchors from ever
+      // receiving the click. We defer capture until movement crosses
+      // DRAG_THRESHOLD (in pointermove). For pure clicks (no drag),
+      // capture never happens and the click bubbles normally to its
+      // intended target.
     });
 
     el.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      if (!moved && (Math.abs(dx) + Math.abs(dy)) > DRAG_THRESHOLD) moved = true;
+      if (!moved && (Math.abs(dx) + Math.abs(dy)) > DRAG_THRESHOLD) {
+        moved = true;
+        // Now we know it's a drag, not a click — engage capture so
+        // pointermove keeps firing even if the cursor leaves the element.
+        try { el.setPointerCapture(e.pointerId); } catch {}
+        el.style.transition = 'none';
+      }
       if (moved) applyPos(elStartX + dx, elStartY + dy);
     });
 
@@ -335,11 +348,14 @@
       if (!dragging) return;
       dragging = false;
       el.style.transition = '';
-      try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (activePointerId !== null) {
+        try { el.releasePointerCapture(activePointerId); } catch {}
+        activePointerId = null;
+      }
       if (moved) {
         const r = el.getBoundingClientRect();
         savePos(r.left, r.top);
-        // Suppress the upcoming click that would otherwise fire after drag
+        // Suppress the click that would otherwise fire after a drag
         const suppress = (ev) => { ev.stopPropagation(); ev.preventDefault(); el.removeEventListener('click', suppress, true); };
         el.addEventListener('click', suppress, true);
       }
