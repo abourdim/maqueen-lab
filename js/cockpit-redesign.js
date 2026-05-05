@@ -109,10 +109,8 @@
     }
     // Click handler — toggles the fan
     mascot.addEventListener('click', (e) => {
-      console.log('[mascot] click fired, isOpen was:', isOpen);
       e.stopPropagation();
       isOpen ? closeFan() : openFan();
-      console.log('[mascot] now isOpen:', isOpen, 'fan classes:', fan.className);
     });
     // Click outside the hub → close fan (deferred attach so the click that
     // opens the fan doesn't immediately re-trigger this listener)
