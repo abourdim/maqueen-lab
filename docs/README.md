@@ -8,7 +8,7 @@
 
 1. Start with **[curriculum.md](curriculum.md)** — the master map. 10 Labs, formal-standards mapping (FR Cycle 3-4, NGSS, CCSS, CSTA), pick-by-grade table.
 2. Pick a Lab → grab its lesson plan in **[lessons/](lessons/)**. 10 plans, each ~45–60 min, ready to run. New: 🪞 [maqueen-twin](lessons/maqueen-twin.md), 🛩 [cockpit-lab](lessons/cockpit-lab.md).
-3. Print materials → **[../workshops/manual.html](../workshops/manual.html)** + **[../workshops/cheat-cards.html](../workshops/cheat-cards.html)**.
+3. Print materials → **[../workshops/manual.html](../workshops/manual.html)** + **[../workshops/cheatcards.html](../workshops/cheatcards.html)**.
 
 ## 🤖 I'm a robot owner / hobbyist
 
