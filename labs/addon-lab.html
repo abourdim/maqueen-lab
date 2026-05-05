@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Add-on Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  :root{
+    --panel:  #0f1620;
+    --panel2: #0a1018;
+    --line:   #1f2a3a;
+    --ink:    #e6edf3;
+    --muted:  #94a3b8;
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+    --white:  #ffffff;
+    --accent: var(--cyan);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg,#0a1018);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;min-height:100%}
+  a{color:var(--cyan);text-decoration:none}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:inherit;font-size:12px}
+
+  /* Theme bridge */
+  :root{
+    --panel:  var(--bg-card, #0f1620);
+    --panel2: var(--bg-soft, #0a1018);
+    --line:   var(--border,  #1f2a3a);
+    --ink:    var(--text,    #e6edf3);
+    --muted:  var(--steel,   #94a3b8);
+  }
+  html[data-theme="forest"] { --accent: var(--neon, #a3e635); }
+  html[data-theme="paper"]  { --accent: var(--amber, #fbbf24); }
+
+  /* Header */
+  .wd-header{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;flex-wrap:wrap}
+  .wd-header h1{font-size:1.05rem;margin:0 .4rem 0 0;color:var(--cyan)}
+  .wd-header .spacer{flex:1}
+  .wd-header select,.wd-header .pill,.wd-header a.theme-link,.wd-header button{
+    background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:.35rem .65rem;font:inherit;font-size:.82rem;cursor:pointer
+  }
+  .wd-header a.theme-link:hover,.wd-header button:hover{border-color:var(--cyan)}
+  .lang-pills{display:inline-flex;gap:.25rem}
+  .lang-pills .pill{padding:.3rem .6rem}
+  .lang-pills .pill.active{background:var(--cyan);color:#001923;border-color:var(--cyan);font-weight:700}
+
+  /* Conn bar */
+  .conn-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+    margin:14px auto;padding:10px 18px;max-width:1100px;background:var(--panel);
+    border:2px solid var(--line);border-radius:14px}
+  .conn-bar.connected{border-color:var(--neon)}
+  .conn-bar .status{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.85rem;letter-spacing:.06em}
+  .conn-bar .status .dot{display:inline-block;width:10px;height:10px;border-radius:50%;
+    background:var(--muted);margin-right:8px}
+  .conn-bar.connected .status .dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+  .conn-bar button{padding:8px 16px;border-radius:10px;border:none;background:var(--cyan);
+    color:#001923;font-weight:700;cursor:pointer;font-size:.85rem}
+  .conn-bar button:hover{filter:brightness(1.08)}
+  .conn-bar button.disconnect{background:var(--red);color:#fff}
+  .conn-bar label{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted)}
+
+  /* Lab wrap */
+  .lab-wrap{max-width:1100px;margin:0 auto;padding:6px 18px 60px}
+  .lab-hero{text-align:center;padding:8px 12px 4px}
+  .lab-hero h1{font-family:var(--font-display,inherit);color:var(--cyan);
+    font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 4px}
+  .lab-hero p{color:var(--muted);margin:0 auto 8px;max-width:720px;line-height:1.5;font-size:.92rem}
+
+  /* Stepper */
+  .stepper{display:flex;align-items:center;gap:6px;margin:14px 0;flex-wrap:wrap}
+  .step-pill{flex:1;min-width:140px;display:flex;align-items:center;gap:8px;
+    padding:10px 12px;border-radius:10px;background:var(--panel2);
+    border:2px solid var(--line);font-size:.85rem;color:var(--muted);cursor:pointer}
+  .step-pill .num{width:22px;height:22px;border-radius:50%;display:inline-flex;
+    align-items:center;justify-content:center;background:var(--line);color:var(--ink);
+    font-weight:700;font-size:.75rem;flex-shrink:0}
+  .step-pill.active{border-color:var(--cyan);color:var(--cyan)}
+  .step-pill.active .num{background:var(--cyan);color:#001923}
+  .step-pill.done{border-color:var(--neon);color:var(--neon)}
+  .step-pill.done .num{background:var(--neon);color:#001923}
+  .step-arrow{color:var(--muted);font-size:1.1rem}
+
+  /* Stage */
+  .stage{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:20px;min-height:360px}
+  .stage h2{margin:0 0 6px;color:var(--cyan);font-size:1.25rem}
+  .stage .sub{color:var(--muted);font-size:.88rem;margin-bottom:14px}
+  .step-pane{display:none}
+  .step-pane.active{display:block}
+
+  /* Buttons */
+  .btn{padding:10px 18px;border-radius:10px;border:none;background:var(--cyan);
+    color:#001923;font-weight:700;cursor:pointer;font-size:.9rem}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:500}
+  .btn.ghost:hover{border-color:var(--cyan)}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn.neon{background:var(--neon);color:#001923}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+
+  /* Step 1: plug-in animation */
+  .plug-anim{display:flex;justify-content:center;margin:10px 0 18px}
+  .plug-anim svg{max-width:520px;width:100%;height:auto}
+  @keyframes slide-in{
+    0%{transform:translateX(-90px);opacity:.4}
+    50%{transform:translateX(-30px);opacity:1}
+    100%{transform:translateX(0);opacity:1}
+  }
+  .plug-anim .connector{animation:slide-in 2.4s ease-in-out infinite}
+  .checklist{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+  .checklist li{padding:10px 12px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;display:flex;gap:10px;align-items:center;font-size:.9rem}
+  .checklist li::before{content:"●";color:var(--cyan);font-size:1rem}
+
+  /* Step 2: scan grid */
+  .scan-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+  .scan-status{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.85rem;color:var(--cyan)}
+  .scan-grid{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;padding:12px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+  .scan-cell{aspect-ratio:1;border-radius:4px;background:var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:.55rem;
+    color:var(--muted);font-family:ui-monospace,monospace}
+  .scan-cell.lit{background:color-mix(in srgb,var(--neon) 55%,var(--panel2));
+    color:#001923;font-weight:700;box-shadow:0 0 6px color-mix(in srgb,var(--neon) 40%,transparent)}
+  .scan-cell.scanning{outline:1px solid var(--cyan);animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .legend{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+  .legend span::before{content:"■ ";font-size:.9rem}
+  .legend .free::before{color:var(--line)}
+  .legend .found::before{color:var(--neon)}
+
+  /* Step 3: identify cards */
+  .id-group{margin-bottom:18px;padding:14px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:12px}
+  .id-group h3{margin:0 0 10px;color:var(--amber);font-size:1rem;font-family:ui-monospace,monospace}
+  .id-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+  .id-card{background:var(--panel);border:2px solid var(--line);border-radius:10px;
+    padding:12px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;gap:8px}
+  .id-card:hover{border-color:var(--cyan);transform:translateY(-2px)}
+  .id-card.selected{border-color:var(--neon);
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--neon) 30%,transparent)}
+  .id-card .head{display:flex;gap:10px;align-items:center}
+  .id-card .name{font-weight:700;font-size:.95rem}
+  .id-card .kind{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .id-card .silhouette{width:64px;height:64px;flex-shrink:0;background:var(--panel2);
+    border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .id-card .silhouette svg{width:100%;height:100%}
+  .id-card .caps{font-size:.78rem;color:var(--muted);line-height:1.4}
+  .id-card .ds{font-size:.75rem;color:var(--cyan)}
+
+  /* Step 4: live readings */
+  .read-card{background:var(--panel2);border:1px solid var(--line);
+    border-radius:12px;padding:14px;margin-bottom:12px}
+  .read-card h3{margin:0 0 8px;color:var(--cyan);font-size:1rem;font-family:ui-monospace,monospace}
+  .read-card .addr{font-size:.78rem;color:var(--amber);margin-left:6px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .meter{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:10px;text-align:center}
+  .meter .lbl{color:var(--muted);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase}
+  .meter .val{font-size:1.5rem;font-weight:700;color:var(--cyan);
+    font-variant-numeric:tabular-nums;font-family:ui-monospace,monospace}
+  .meter .unit{color:var(--muted);font-size:.7rem}
+  .swatch-row{display:flex;align-items:center;gap:14px;margin-top:8px}
+  .swatch{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);
+    background:#000;flex-shrink:0}
+  .bar{height:14px;background:var(--panel);border:1px solid var(--line);
+    border-radius:7px;overflow:hidden;margin-top:6px}
+  .bar > span{display:block;height:100%;background:linear-gradient(90deg,var(--neon),var(--amber),var(--red));transition:width .25s}
+  .gauge-svg{display:block;width:100%;max-width:120px;margin:0 auto}
+  .oled-input{display:flex;gap:8px;align-items:center;margin-top:8px}
+  .oled-input input{flex:1;background:var(--panel);border:1px solid var(--line);
+    color:var(--ink);border-radius:8px;padding:8px;font:inherit}
+
+  /* JSON preview */
+  .json-preview{background:var(--panel2);border:1px solid var(--line);
+    border-radius:8px;padding:12px;font-family:ui-monospace,monospace;font-size:.82rem;
+    color:var(--neon);white-space:pre-wrap;word-break:break-all;max-height:200px;overflow:auto}
+
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+  .mock-banner{background:color-mix(in srgb,var(--amber) 22%,var(--panel2));
+    border:1px dashed var(--amber);padding:8px 12px;border-radius:8px;
+    font-size:.85rem;margin-bottom:10px}
+  .hide{display:none !important}
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <h1 data-i18n="title">🔌 Add-on Lab</h1>
+  <span class="spacer"></span>
+  <select class="wd-select" id="themeSelect" aria-label="Theme">
+    <option value="carbon">▣ Carbon</option>
+    <option value="forest">▣ Forest</option>
+    <option value="steel">▣ Steel</option>
+    <option value="paper">☼ Paper</option>
+    <option value="pearl">☼ Pearl</option>
+  </select>
+  <div class="lang-pills" role="radiogroup" aria-label="Language">
+    <button type="button" class="pill active" data-lang="en">EN</button>
+    <button type="button" class="pill"        data-lang="fr">FR</button>
+    <button type="button" class="pill"        data-lang="ar">AR</button>
+  </div>
+  <a class="theme-link" href="../index.html">🤖 Robot App</a>
+  <a class="theme-link" href="index.html">🧪 Labs</a>
+  <a class="theme-link" href="../workshops/hub.html">🏠 Hub</a>
+</header>
+
+<div class="conn-bar" id="connBar">
+  <span class="status"><span class="dot"></span><span id="connText">DISCONNECTED</span></span>
+  <button id="connectBtn">🔌 Connect</button>
+  <button id="disconnectBtn" class="disconnect hide">⏏ Disconnect</button>
+  <label><input type="checkbox" id="mockChk"> Mock mode</label>
+</div>
+
+<div class="lab-wrap">
+
+  <div class="lab-hero">
+    <h1>Plug-and-Play Sensor Pairing Wizard</h1>
+    <p>Detect and pair I²C add-ons (gas · IMU · color · ToF · OLED) on the Maqueen's expansion port.
+       Exposes detected sensors to other labs via <kbd>localStorage</kbd>.</p>
+  </div>
+
+  <div id="mockBanner" class="mock-banner hide">
+    Mock mode active — scan returns plausible fake addresses, readings are simulated. Real BLE not required.
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper" id="stepper">
+    <div class="step-pill active" data-step="1"><span class="num">1</span><span>Plug it in</span></div>
+    <span class="step-arrow">›</span>
+    <div class="step-pill" data-step="2"><span class="num">2</span><span>Scan</span></div>
+    <span class="step-arrow">›</span>
+    <div class="step-pill" data-step="3"><span class="num">3</span><span>Identify</span></div>
+    <span class="step-arrow">›</span>
+    <div class="step-pill" data-step="4"><span class="num">4</span><span>Test &amp; Expose</span></div>
+  </div>
+
+  <main class="stage">
+
+    <!-- ======================== STEP 1 ======================== -->
+    <section class="step-pane active" data-pane="1">
+      <h2>Step 1 — Plug it in</h2>
+      <div class="sub">Wire the I²C breakout to the Maqueen's expansion port. SDA on P20, SCL on P19.</div>
+
+      <div class="plug-anim">
+        <svg viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- Robot body silhouette -->
+          <rect x="20" y="60" width="240" height="120" rx="14" fill="#1a2332" stroke="#22d3ee" stroke-width="2"/>
+          <text x="140" y="100" fill="#22d3ee" font-size="13" font-family="monospace" text-anchor="middle" font-weight="700">MAQUEEN LITE</text>
+          <text x="140" y="118" fill="#94a3b8" font-size="9" font-family="monospace" text-anchor="middle">I²C EXPANSION</text>
+          <!-- Wheels -->
+          <circle cx="60" cy="190" r="14" fill="#0f1620" stroke="#94a3b8"/>
+          <circle cx="220" cy="190" r="14" fill="#0f1620" stroke="#94a3b8"/>
+          <!-- Header pins (P19/P20/3V/GND) -->
+          <g id="pins">
+            <rect x="180" y="135" width="64" height="34" rx="4" fill="#0a1018" stroke="#fbbf24"/>
+            <circle cx="194" cy="152" r="3" fill="#fbbf24"/><text x="194" y="166" fill="#fbbf24" font-size="7" text-anchor="middle" font-family="monospace">SDA</text>
+            <circle cx="208" cy="152" r="3" fill="#fbbf24"/><text x="208" y="166" fill="#fbbf24" font-size="7" text-anchor="middle" font-family="monospace">SCL</text>
+            <circle cx="222" cy="152" r="3" fill="#ef4444"/><text x="222" y="166" fill="#ef4444" font-size="7" text-anchor="middle" font-family="monospace">3V</text>
+            <circle cx="236" cy="152" r="3" fill="#94a3b8"/><text x="236" y="166" fill="#94a3b8" font-size="7" text-anchor="middle" font-family="monospace">GND</text>
+          </g>
+          <!-- P19/P20 labels -->
+          <text x="194" y="78" fill="#a3e635" font-size="9" text-anchor="middle" font-family="monospace">P20</text>
+          <text x="208" y="78" fill="#a3e635" font-size="9" text-anchor="middle" font-family="monospace">P19</text>
+          <line x1="194" y1="82" x2="194" y2="148" stroke="#a3e635" stroke-width="1" stroke-dasharray="2 2"/>
+          <line x1="208" y1="82" x2="208" y2="148" stroke="#a3e635" stroke-width="1" stroke-dasharray="2 2"/>
+
+          <!-- Connector approaching (animated) -->
+          <g class="connector" transform="translate(380,135)">
+            <rect x="0" y="0" width="100" height="46" rx="6" fill="#22d3ee" stroke="#0f1620" stroke-width="2"/>
+            <text x="50" y="20" fill="#001923" font-size="10" text-anchor="middle" font-family="monospace" font-weight="700">SENSOR</text>
+            <text x="50" y="34" fill="#001923" font-size="8" text-anchor="middle" font-family="monospace">I²C BREAKOUT</text>
+            <!-- Pins on left side of connector pointing toward header -->
+            <line x1="-14" y1="14" x2="0" y2="14" stroke="#fbbf24" stroke-width="2"/>
+            <line x1="-14" y1="22" x2="0" y2="22" stroke="#fbbf24" stroke-width="2"/>
+            <line x1="-14" y1="30" x2="0" y2="30" stroke="#ef4444" stroke-width="2"/>
+            <line x1="-14" y1="38" x2="0" y2="38" stroke="#94a3b8" stroke-width="2"/>
+          </g>
+          <!-- Arrow indicator -->
+          <path d="M 280 158 L 360 158" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+          <path d="M 360 158 L 354 154 M 360 158 L 354 162" stroke="#22d3ee" stroke-width="2" fill="none"/>
+        </svg>
+      </div>
+
+      <ul class="checklist">
+        <li><strong>Power off</strong> the robot before connecting any sensor.</li>
+        <li><strong>Connect</strong> SDA→P20, SCL→P19, plus 3V and GND.</li>
+        <li><strong>Power on</strong> and connect over BLE (or enable Mock mode).</li>
+      </ul>
+
+      <div class="row">
+        <button class="btn" data-next="2">Next →</button>
+      </div>
+    </section>
+
+    <!-- ======================== STEP 2 ======================== -->
+    <section class="step-pane" data-pane="2">
+      <h2>Step 2 — Scan the I²C bus</h2>
+      <div class="sub">Probes addresses <code>0x00–0x7F</code>. Detected devices light up green.</div>
+
+      <div class="scan-row">
+        <button class="btn" id="scanBtn">📡 Scan I²C bus</button>
+        <button class="btn ghost" id="rescanBtn">↻ Re-scan</button>
+        <span class="scan-status" id="scanStatus">Idle.</span>
+      </div>
+
+      <div class="scan-grid" id="scanGrid"></div>
+      <div class="legend">
+        <span class="free">unused</span>
+        <span class="found">detected</span>
+      </div>
+
+      <div class="row">
+        <button class="btn ghost" data-prev="1">← Back</button>
+        <button class="btn" id="step2Next" data-next="3" disabled>Next →</button>
+      </div>
+    </section>
+
+    <!-- ======================== STEP 3 ======================== -->
+    <section class="step-pane" data-pane="3">
+      <h2>Step 3 — Identify your sensors</h2>
+      <div class="sub">Each detected address may match more than one common chip. Pick the one you have.</div>
+
+      <div id="idGroups"></div>
+
+      <div class="row">
+        <button class="btn ghost" data-prev="2">← Back</button>
+        <button class="btn" id="step3Next" data-next="4" disabled>Next →</button>
+      </div>
+    </section>
+
+    <!-- ======================== STEP 4 ======================== -->
+    <section class="step-pane" data-pane="4">
+      <h2>Step 4 — Test &amp; expose</h2>
+      <div class="sub">Live readings (stubbed if firmware doesn't support each sensor). Click <em>Expose</em> to share with other labs.</div>
+
+      <div id="readPanels"></div>
+
+      <div class="row">
+        <button class="btn neon" id="exposeBtn">📤 Expose to other labs</button>
+        <button class="btn ghost" id="rescanBtn2">↻ Re-scan</button>
+        <button class="btn ghost" id="restartBtn">↺ Restart wizard</button>
+        <button class="btn ghost" data-prev="3">← Back</button>
+      </div>
+
+      <h3 style="margin-top:18px;color:var(--amber);font-size:.95rem;font-family:ui-monospace,monospace">localStorage["maqueen.addons"]</h3>
+      <pre class="json-preview" id="jsonPreview">// not exposed yet</pre>
+    </section>
+
+  </main>
+</div>
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<script>
+/* ===================================================================
+ *  Add-on Lab — I²C sensor pairing wizard
+ * =================================================================== */
+
+/* ---------- i18n (minimal) ---------- */
+const T = {
+  en: { title:"🔌 Add-on Lab", connected:"CONNECTED", disconnected:"DISCONNECTED" },
+  fr: { title:"🔌 Labo Add-on", connected:"CONNECTÉ", disconnected:"DÉCONNECTÉ" },
+  ar: { title:"🔌 مختبر الإضافات", connected:"متصل", disconnected:"غير متصل" }
+};
+function setL(lang){
+  if(!T[lang]) lang='en';
+  try{ localStorage.setItem('robi.lang', lang); }catch{}
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang==='ar') ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k = el.getAttribute('data-i18n');
+    if(T[lang][k]) el.textContent = T[lang][k];
+  });
+  document.querySelectorAll('.lang-pills .pill').forEach(p=>{
+    p.classList.toggle('active', p.dataset.lang===lang);
+  });
+}
+function applyTheme(t){
+  const valid=['carbon','forest','steel','paper','pearl'];
+  if(valid.indexOf(t)===-1) t='carbon';
+  try{ localStorage.setItem('robi.theme', t); }catch{}
+  document.documentElement.setAttribute('data-theme', t);
+  const sel=document.getElementById('themeSelect'); if(sel) sel.value=t;
+}
+
+/* ---------- Sensor database ---------- */
+const SENSOR_DB = {
+  0x29: [
+    { id:'TCS34725', name:'TCS34725', kind:'Color', caps:'R/G/B + Clear · 16-bit · IR-blocking filter',
+      readings:'rgbc' },
+    { id:'VL53L0X',  name:'VL53L0X',  kind:'ToF distance', caps:'Time-of-Flight · 30–2000 mm · ±3 % accuracy',
+      readings:'tof' }
+  ],
+  0x68: [
+    { id:'MPU6050',  name:'MPU6050',  kind:'IMU 6-axis', caps:'Accel ±16 g · Gyro ±2000 °/s · DMP',
+      readings:'imu' },
+    { id:'MPU9250',  name:'MPU9250',  kind:'IMU 9-axis', caps:'Accel + Gyro + Magnetometer (AK8963)',
+      readings:'imu' }
+  ],
+  0x76: [
+    { id:'BME680',   name:'BME680',   kind:'Environmental', caps:'Temp · Humidity · Pressure · Gas resistance (VOC)',
+      readings:'env' }
+  ],
+  0x3C: [
+    { id:'SSD1306',  name:'SSD1306',  kind:'OLED display', caps:'128×64 monochrome · I²C · text framebuffer',
+      readings:'oled' }
+  ]
+};
+
+/* Inline silhouettes (mini SVG per chip kind) */
+function silhouetteSVG(readings){
+  switch(readings){
+    case 'rgbc': return '<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="6" fill="#0f1620" stroke="#22d3ee" stroke-width="2"/><circle cx="32" cy="32" r="8" fill="#a3e635"/><circle cx="22" cy="22" r="3" fill="#ef4444"/><circle cx="42" cy="22" r="3" fill="#22d3ee"/></svg>';
+    case 'tof':  return '<svg viewBox="0 0 64 64"><rect x="14" y="18" width="36" height="28" rx="4" fill="#0f1620" stroke="#fbbf24" stroke-width="2"/><circle cx="24" cy="32" r="4" fill="#fbbf24"/><circle cx="40" cy="32" r="4" fill="#fbbf24"/><line x1="50" y1="32" x2="60" y2="32" stroke="#fbbf24" stroke-dasharray="2 2"/></svg>';
+    case 'imu':  return '<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="4" fill="#0f1620" stroke="#a3e635" stroke-width="2"/><circle cx="32" cy="32" r="6" fill="#a3e635"/><line x1="32" y1="20" x2="32" y2="44" stroke="#22d3ee" stroke-width="1.5"/><line x1="20" y1="32" x2="44" y2="32" stroke="#22d3ee" stroke-width="1.5"/></svg>';
+    case 'env':  return '<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="4" fill="#0f1620" stroke="#22d3ee" stroke-width="2"/><path d="M 24 44 Q 32 30 40 44" stroke="#a3e635" fill="none" stroke-width="2"/><circle cx="32" cy="24" r="3" fill="#fbbf24"/></svg>';
+    case 'oled': return '<svg viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="24" rx="2" fill="#001923" stroke="#22d3ee" stroke-width="2"/><text x="32" y="36" fill="#22d3ee" font-size="9" text-anchor="middle" font-family="monospace">128×64</text></svg>';
+    default:     return '<svg viewBox="0 0 64 64"><rect x="14" y="14" width="36" height="36" rx="4" fill="#0f1620" stroke="#94a3b8"/></svg>';
+  }
+}
+
+/* ---------- App state ---------- */
+const state = {
+  step: 1,
+  mock: false,
+  connected: false,
+  detected: [],          // hex addresses found on bus
+  picks: {},             // { 0x29: 'TCS34725', ... }
+  exposed: null,
+  pollTimer: null
+};
+
+/* ---------- BLE plumbing (via shim) ---------- */
+function sendVerb(verb){
+  try{
+    if(window.bleScheduler && typeof bleScheduler.send==='function'){ bleScheduler.send(verb); return; }
+    if(typeof sendLine==='function' && typeof isConnected!=='undefined' && isConnected){ sendLine(verb); return; }
+  }catch(e){ console.warn('sendVerb failed',e); }
+}
+function subscribeRx(cb){
+  window.RobiBle = window.RobiBle || {};
+  window.RobiBle.onRxLine = cb;
+}
+
+/* ---------- Step navigation ---------- */
+function gotoStep(n){
+  state.step = n;
+  document.querySelectorAll('.step-pane').forEach(p=>{
+    p.classList.toggle('active', parseInt(p.dataset.pane,10)===n);
+  });
+  document.querySelectorAll('.step-pill').forEach(p=>{
+    const k = parseInt(p.dataset.step,10);
+    p.classList.toggle('active', k===n);
+    p.classList.toggle('done', k<n);
+  });
+  if(n===3) renderIdentify();
+  if(n===4) renderReadings();
+}
+
+/* ---------- Step 2: build hex grid + scan ---------- */
+function buildScanGrid(){
+  const g = document.getElementById('scanGrid');
+  g.innerHTML = '';
+  for(let i=0;i<128;i++){
+    const c = document.createElement('div');
+    c.className = 'scan-cell';
+    c.id = 'cell-'+i;
+    c.textContent = i.toString(16).padStart(2,'0').toUpperCase();
+    g.appendChild(c);
+  }
+}
+
+function pickRandomDeterministic(seed){
+  // deterministic for a given seed: pick 2 addresses from candidate pool
+  const pool = [0x29, 0x68, 0x76, 0x3C];
+  let s = seed;
+  const rng = ()=>{ s = (s*9301 + 49297) % 233280; return s/233280; };
+  const a = [...pool];
+  // Fisher-Yates with deterministic rng
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(rng()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return [a[0], a[1]].sort((x,y)=>x-y);
+}
+
+async function runScan(){
+  const status = document.getElementById('scanStatus');
+  const nextBtn = document.getElementById('step2Next');
+  const scanBtn = document.getElementById('scanBtn');
+  state.detected = [];
+  buildScanGrid();
+  scanBtn.disabled = true;
+  status.textContent = 'Scanning…';
+  // Wipe any stale lit cells
+  document.querySelectorAll('.scan-cell').forEach(c=>c.classList.remove('lit','scanning'));
+
+  // Try real firmware command (stub) — listen briefly for "I2C:" reply
+  let realResults = null;
+  let timeoutId = null;
+  const realPromise = new Promise(resolve=>{
+    const handler = (line)=>{
+      const m = /^I2C:\s*([0-9a-fA-Fx,\s]+)/i.exec(String(line||'').trim());
+      if(m){
+        const addrs = m[1].split(',').map(s=>parseInt(s.trim(),16)).filter(n=>!isNaN(n));
+        realResults = addrs;
+        resolve(addrs);
+      }
+    };
+    subscribeRx(handler);
+    if(state.connected && !state.mock){
+      sendVerb('I2C SCAN');
+    }
+    timeoutId = setTimeout(()=>resolve(null), 800);
+  });
+
+  // Animate the scan (sweep through addresses)
+  for(let i=0;i<128;i++){
+    const c = document.getElementById('cell-'+i);
+    c.classList.add('scanning');
+    await new Promise(r=>setTimeout(r,6));
+    c.classList.remove('scanning');
+  }
+
+  const addrs = await realPromise;
+  if(timeoutId) clearTimeout(timeoutId);
+
+  let detected;
+  if(addrs && addrs.length){
+    detected = addrs;
+    status.textContent = `Found ${detected.length} device(s) (firmware reply).`;
+  } else {
+    // Deterministic fake — 2 addresses from candidate pool
+    detected = pickRandomDeterministic(Date.now() & 0xffff);
+    status.textContent = `Found ${detected.length} device(s) (${state.mock?'mock':'simulated — firmware did not reply'}).`;
+  }
+
+  state.detected = detected;
+  detected.forEach(a=>{
+    const cell = document.getElementById('cell-'+a);
+    if(cell){
+      cell.classList.add('lit');
+      cell.textContent = '0x'+a.toString(16).toUpperCase().padStart(2,'0');
+    }
+  });
+  scanBtn.disabled = false;
+  nextBtn.disabled = detected.length===0;
+}
+
+/* ---------- Step 3: identify ---------- */
+function renderIdentify(){
+  const root = document.getElementById('idGroups');
+  root.innerHTML = '';
+  state.detected.forEach(addr=>{
+    const opts = SENSOR_DB[addr] || [
+      { id:'UNKNOWN_'+addr.toString(16), name:'Unknown device', kind:'?',
+        caps:'No match in built-in database. Likely custom or rare chip.', readings:null }
+    ];
+    const group = document.createElement('div');
+    group.className = 'id-group';
+    const hex = '0x'+addr.toString(16).toUpperCase().padStart(2,'0');
+    group.innerHTML = `<h3>Address ${hex} — ${opts.length>1?'multiple matches, pick one:':'1 match'}</h3>`;
+    const cards = document.createElement('div');
+    cards.className = 'id-cards';
+    opts.forEach(opt=>{
+      const card = document.createElement('div');
+      card.className = 'id-card';
+      card.dataset.addr = addr;
+      card.dataset.id = opt.id;
+      card.innerHTML = `
+        <div class="head">
+          <div class="silhouette">${silhouetteSVG(opt.readings)}</div>
+          <div>
+            <div class="name">${opt.name}</div>
+            <div class="kind">${opt.kind}</div>
+          </div>
+        </div>
+        <div class="caps">${opt.caps}</div>
+        <a class="ds" href="#" title="PDF coming soon" onclick="event.preventDefault();return false;">📄 Datasheet (coming soon)</a>
+      `;
+      card.addEventListener('click', ()=>{
+        // Single-select within group
+        cards.querySelectorAll('.id-card').forEach(c=>c.classList.remove('selected'));
+        card.classList.add('selected');
+        state.picks[addr] = opt.id;
+        updateStep3Next();
+      });
+      // Restore selection if returning to step
+      if(state.picks[addr] === opt.id) card.classList.add('selected');
+      cards.appendChild(card);
+    });
+    group.appendChild(cards);
+    root.appendChild(group);
+  });
+  updateStep3Next();
+}
+function updateStep3Next(){
+  const allPicked = state.detected.every(a => !!state.picks[a]);
+  document.getElementById('step3Next').disabled = !allPicked;
+}
+
+/* ---------- Step 4: live readings panels ---------- */
+function findSensorMeta(addr, id){
+  const opts = SENSOR_DB[addr] || [];
+  return opts.find(o=>o.id===id) || { id, name:id, kind:'?', readings:null };
+}
+function renderReadings(){
+  const root = document.getElementById('readPanels');
+  root.innerHTML = '';
+  state.detected.forEach(addr=>{
+    const id = state.picks[addr];
+    if(!id) return;
+    const meta = findSensorMeta(addr, id);
+    const card = document.createElement('div');
+    card.className = 'read-card';
+    const hex = '0x'+addr.toString(16).toUpperCase().padStart(2,'0');
+    let body = '';
+    switch(meta.readings){
+      case 'rgbc':
+        body = `
+          <div class="grid2">
+            <div class="meter"><div class="lbl">R</div><div class="val" id="r-${addr}">0</div></div>
+            <div class="meter"><div class="lbl">G</div><div class="val" id="g-${addr}">0</div></div>
+            <div class="meter"><div class="lbl">B</div><div class="val" id="b-${addr}">0</div></div>
+            <div class="meter"><div class="lbl">Clear</div><div class="val" id="c-${addr}">0</div></div>
+          </div>
+          <div class="swatch-row">
+            <div class="swatch" id="sw-${addr}"></div>
+            <div style="color:var(--muted);font-size:.82rem">Live swatch from R/G/B</div>
+          </div>`;
+        break;
+      case 'tof':
+        body = `
+          <div class="meter">
+            <div class="lbl">Distance</div>
+            <div class="val"><span id="d-${addr}">0</span> <span class="unit">mm</span></div>
+            <div class="bar"><span id="db-${addr}" style="width:0%"></span></div>
+          </div>`;
+        break;
+      case 'imu':
+        body = `
+          <div class="grid2">
+            <div class="meter"><div class="lbl">Accel X</div><div class="val" id="ax-${addr}">0.00</div><div class="unit">g</div></div>
+            <div class="meter"><div class="lbl">Accel Y</div><div class="val" id="ay-${addr}">0.00</div><div class="unit">g</div></div>
+            <div class="meter"><div class="lbl">Accel Z</div><div class="val" id="az-${addr}">0.00</div><div class="unit">g</div></div>
+            <div class="meter"><div class="lbl">Gyro X</div><div class="val" id="gx-${addr}">0</div><div class="unit">°/s</div></div>
+            <div class="meter"><div class="lbl">Gyro Y</div><div class="val" id="gy-${addr}">0</div><div class="unit">°/s</div></div>
+            <div class="meter"><div class="lbl">Gyro Z</div><div class="val" id="gz-${addr}">0</div><div class="unit">°/s</div></div>
+          </div>`;
+        break;
+      case 'env':
+        body = `
+          <div class="grid2">
+            <div class="meter"><div class="lbl">Temp</div><div class="val" id="t-${addr}">0.0</div><div class="unit">°C</div></div>
+            <div class="meter"><div class="lbl">Humidity</div><div class="val" id="h-${addr}">0</div><div class="unit">%</div></div>
+            <div class="meter"><div class="lbl">Pressure</div><div class="val" id="p-${addr}">0</div><div class="unit">hPa</div></div>
+            <div class="meter"><div class="lbl">Gas</div><div class="val" id="gr-${addr}">0</div><div class="unit">kΩ</div></div>
+          </div>`;
+        break;
+      case 'oled':
+        body = `
+          <div class="oled-input">
+            <input type="text" id="oled-${addr}" maxlength="32" placeholder="Hello, Maqueen!" />
+            <button class="btn" data-oled-send="${addr}">Send to display</button>
+          </div>
+          <div style="margin-top:8px;color:var(--muted);font-size:.78rem">
+            Sends <code>OLED:&lt;text&gt;</code> over BLE. Stub if firmware doesn't support.
+          </div>`;
+        break;
+      default:
+        body = `<div style="color:var(--muted)">No reading template for this sensor type.</div>`;
+    }
+    card.innerHTML = `<h3>${meta.name}<span class="addr">${hex} · ${meta.kind}</span></h3>${body}`;
+    root.appendChild(card);
+  });
+  // Wire OLED send buttons
+  root.querySelectorAll('[data-oled-send]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const addr = btn.dataset.oledSend;
+      const txt = document.getElementById('oled-'+addr).value || '';
+      sendVerb('OLED:'+txt);
+      btn.textContent = 'Sent ✓';
+      setTimeout(()=>btn.textContent='Send to display', 900);
+    });
+  });
+  // Restart polling for readings
+  startReadPoll();
+}
+
+/* ---------- Stubbed reading generators ---------- */
+let tickN = 0;
+function tickReadings(){
+  tickN++;
+  state.detected.forEach(addr=>{
+    const id = state.picks[addr]; if(!id) return;
+    const meta = findSensorMeta(addr, id);
+    switch(meta.readings){
+      case 'rgbc': {
+        const phase = tickN/12;
+        const r = Math.round(128 + 100*Math.sin(phase));
+        const g = Math.round(128 + 100*Math.sin(phase + 2.1));
+        const b = Math.round(128 + 100*Math.sin(phase + 4.2));
+        const c = Math.round((r+g+b)/2);
+        const set = (k,v)=>{ const el=document.getElementById(k+'-'+addr); if(el) el.textContent=v; };
+        set('r',r); set('g',g); set('b',b); set('c',c);
+        const sw = document.getElementById('sw-'+addr);
+        if(sw) sw.style.background = `rgb(${r},${g},${b})`;
+        break;
+      }
+      case 'tof': {
+        const d = Math.round(200 + 600*(0.5+0.5*Math.sin(tickN/15)));
+        const el = document.getElementById('d-'+addr); if(el) el.textContent = d;
+        const bar = document.getElementById('db-'+addr); if(bar) bar.style.width = Math.min(100,(d/2000)*100)+'%';
+        break;
+      }
+      case 'imu': {
+        const t = tickN/10;
+        const ax = (Math.sin(t)).toFixed(2);
+        const ay = (Math.cos(t*0.7)).toFixed(2);
+        const az = (1 + 0.05*Math.sin(t*1.3)).toFixed(2);
+        const gx = Math.round(40*Math.sin(t*1.1));
+        const gy = Math.round(40*Math.cos(t*0.9));
+        const gz = Math.round(20*Math.sin(t*1.7));
+        const set = (k,v)=>{ const el=document.getElementById(k+'-'+addr); if(el) el.textContent=v; };
+        set('ax',ax); set('ay',ay); set('az',az); set('gx',gx); set('gy',gy); set('gz',gz);
+        break;
+      }
+      case 'env': {
+        const t = (22 + 3*Math.sin(tickN/20)).toFixed(1);
+        const h = Math.round(45 + 8*Math.sin(tickN/25));
+        const p = Math.round(1013 + 4*Math.sin(tickN/30));
+        const gr = Math.round(120 + 30*Math.sin(tickN/18));
+        const set = (k,v)=>{ const el=document.getElementById(k+'-'+addr); if(el) el.textContent=v; };
+        set('t',t); set('h',h); set('p',p); set('gr',gr);
+        break;
+      }
+    }
+  });
+}
+function startReadPoll(){
+  stopReadPoll();
+  state.pollTimer = setInterval(tickReadings, 200);
+}
+function stopReadPoll(){
+  if(state.pollTimer){ clearInterval(state.pollTimer); state.pollTimer=null; }
+}
+
+/* ---------- Step 4: expose ---------- */
+function exposeAddons(){
+  const list = state.detected.map(addr=>({
+    addr: '0x'+addr.toString(16).toUpperCase().padStart(2,'0'),
+    addrInt: addr,
+    sensor: state.picks[addr] || null
+  }));
+  const payload = {
+    version: 1,
+    updated: new Date().toISOString(),
+    sensors: list
+  };
+  try{
+    localStorage.setItem('maqueen.addons', JSON.stringify(payload));
+    state.exposed = payload;
+  }catch(e){ console.warn('localStorage write failed', e); }
+  document.getElementById('jsonPreview').textContent = JSON.stringify(payload, null, 2);
+}
+
+/* ---------- Restart / re-scan ---------- */
+function restartWizard(){
+  state.detected = [];
+  state.picks = {};
+  state.exposed = null;
+  document.getElementById('jsonPreview').textContent = '// not exposed yet';
+  document.getElementById('step2Next').disabled = true;
+  document.getElementById('step3Next').disabled = true;
+  buildScanGrid();
+  document.getElementById('scanStatus').textContent = 'Idle.';
+  stopReadPoll();
+  gotoStep(1);
+}
+
+/* ---------- BOOT ---------- */
+window.addEventListener('DOMContentLoaded', ()=>{
+  applyTheme(localStorage.getItem('robi.theme')||'carbon');
+  setL(localStorage.getItem('robi.lang')||'en');
+  const ts = document.getElementById('themeSelect');
+  if(ts) ts.addEventListener('change', e=>applyTheme(e.target.value));
+  document.querySelectorAll('.lang-pills .pill').forEach(p=>{
+    p.addEventListener('click', ()=>setL(p.dataset.lang));
+  });
+
+  // Stepper navigation
+  document.querySelectorAll('[data-next]').forEach(btn=>{
+    btn.addEventListener('click', ()=> gotoStep(parseInt(btn.dataset.next,10)));
+  });
+  document.querySelectorAll('[data-prev]').forEach(btn=>{
+    btn.addEventListener('click', ()=> gotoStep(parseInt(btn.dataset.prev,10)));
+  });
+  document.querySelectorAll('.step-pill').forEach(p=>{
+    p.addEventListener('click', ()=>{
+      const k = parseInt(p.dataset.step,10);
+      // Allow click navigation to already-completed (or current) steps only
+      if(k <= state.step || (k===2) || (k===3 && state.detected.length) || (k===4 && Object.keys(state.picks).length)){
+        gotoStep(k);
+      }
+    });
+  });
+
+  // Build empty grid up-front
+  buildScanGrid();
+
+  // Scan button
+  document.getElementById('scanBtn').addEventListener('click', runScan);
+  document.getElementById('rescanBtn').addEventListener('click', runScan);
+  document.getElementById('rescanBtn2').addEventListener('click', ()=>{
+    stopReadPoll();
+    state.picks = {};
+    document.getElementById('step3Next').disabled = true;
+    gotoStep(2);
+    runScan();
+  });
+  document.getElementById('restartBtn').addEventListener('click', restartWizard);
+  document.getElementById('exposeBtn').addEventListener('click', exposeAddons);
+
+  // Mock toggle
+  const mockChk = document.getElementById('mockChk');
+  const mockBanner = document.getElementById('mockBanner');
+  mockChk.addEventListener('change', ()=>{
+    state.mock = mockChk.checked;
+    mockBanner.classList.toggle('hide', !state.mock);
+  });
+
+  // Connect wiring (calls bare-name globals from ble.js)
+  document.getElementById('connectBtn').addEventListener('click', async ()=>{
+    try{
+      if(typeof isConnected!=='undefined' && isConnected){
+        if(typeof disconnect==='function') disconnect();
+      } else if(typeof connect==='function'){
+        await connect();
+      } else {
+        alert('BLE driver not available — enable Mock mode to test.');
+      }
+    }catch(e){ alert('Connect failed: '+e.message); }
+  });
+  document.getElementById('disconnectBtn').addEventListener('click', ()=>{
+    if(typeof disconnect==='function') disconnect();
+  });
+
+  // Status hook
+  window.RobiBle = window.RobiBle || {};
+  window.RobiBle.onStatus = (c)=>{
+    state.connected = !!c;
+    const bar = document.getElementById('connBar');
+    bar.classList.toggle('connected', !!c);
+    const lang = localStorage.getItem('robi.lang')||'en';
+    document.getElementById('connText').textContent = c ? T[lang].connected : T[lang].disconnected;
+    document.getElementById('connectBtn').classList.toggle('hide', !!c);
+    document.getElementById('disconnectBtn').classList.toggle('hide', !c);
+  };
+
+  // Lab logger
+  if(window.LabLogger) LabLogger.mount('#labLogger', { surface: 'Add-on Lab' });
+});
+</script>
+
+<script src="../js/telemetry.js" defer></script>
+<script src="../js/share-link.js" defer></script>
+<script src="../js/demo-mode.js" defer></script>
+<script src="../js/a11y.js" defer></script>
+</body>
+</html>

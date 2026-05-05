@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Power Lab · Maqueen Lab</title>
+<meta name="description" content="Real-time current draw + runtime simulator. What-if power planner for the DFRobot Maqueen Lite v4." />
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<!-- Reuse the main app's BLE module via the lab shim. -->
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  /* ── palette ── */
+  :root {
+    --panel:  #0f1620;
+    --panel2: #0a1018;
+    --border: #1f2a3a;
+    --text:   #e6edf3;
+    --muted:  #94a3b8;
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+  }
+
+  *{box-sizing:border-box}
+  body { margin: 0; min-height: 100vh; background: var(--bg, #0a1018); color: var(--text); font-family: var(--font-body, system-ui, sans-serif); }
+  .lab-wrap { max-width: 1200px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  /* HERO */
+  .lab-hero { text-align: center; padding: 18px 12px 12px; }
+  .lab-hero h1 { font-family: var(--font-display, inherit); color: var(--cyan); font-size: clamp(1.7rem, 4.5vw, 2.4rem); margin: 0 0 6px; }
+  .lab-hero p { color: var(--muted); margin: 0 auto 12px; max-width: 760px; line-height: 1.5; }
+
+  /* CONNECT BAR */
+  .conn-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px 18px; background: var(--panel); border: 2px solid var(--border); border-radius: 14px; }
+  .conn-bar.connected { border-color: var(--neon); }
+  .conn-bar .status { font-family: var(--font-tech, 'JetBrains Mono', monospace); font-size: 0.85rem; letter-spacing: 0.08em; }
+  .conn-bar .status .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--muted); margin-right: 8px; box-shadow: 0 0 8px transparent; }
+  .conn-bar.connected .status .dot { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+  .conn-bar button { padding: 8px 18px; border-radius: 10px; border: none; background: var(--neon); color: #0a1018; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.9rem; }
+  .conn-bar button:hover { filter: brightness(1.08); }
+  .conn-bar button.disconnect { background: var(--red); color: white; }
+  .demo-pill { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; padding: 4px 10px; background: color-mix(in srgb, var(--amber) 14%, transparent); border: 1px solid var(--amber); border-radius: 999px; color: var(--amber); letter-spacing: 0.08em; display:none; }
+  .demo-pill.on { display:inline-block; }
+
+  /* APP LAYOUT — two pane */
+  .pane-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 980px) { .pane-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { html, body { overflow-x: hidden; } }
+
+  .pane { background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px; padding: 18px 18px 16px; }
+  .pane h2 { margin: 0 0 4px; color: var(--cyan); font-family: var(--font-display, inherit); font-size: 1.25rem; display:flex; align-items:center; gap:.5rem; }
+  .pane h2 .pane-tag { margin-left:auto; font-size:.65rem; letter-spacing:.1em; padding:3px 8px; border-radius:6px; background:var(--panel2); color:var(--muted); border:1px solid var(--border); font-family:'JetBrains Mono',monospace; }
+  .pane.live h2 { color: var(--neon); }
+  .pane.sim h2 { color: var(--amber); }
+  .pane-sub { color: var(--muted); font-size: 0.82rem; margin: 0 0 14px; }
+
+  /* BIG DIGITS */
+  .big-readout { text-align:center; margin: 6px 0 10px; }
+  .big-num { font-family: var(--font-tech, 'JetBrains Mono', monospace); font-size: clamp(2.6rem, 8vw, 4rem); font-weight: 800; line-height: 1; letter-spacing:.02em; }
+  .big-num.live { color: var(--neon); text-shadow: 0 0 24px color-mix(in srgb, var(--neon) 60%, transparent); }
+  .big-num.sim  { color: var(--amber); text-shadow: 0 0 24px color-mix(in srgb, var(--amber) 60%, transparent); }
+  .big-num .unit { font-size: .42em; color: var(--muted); margin-left:.25rem; font-weight:600; letter-spacing:.05em; }
+  .big-label { color: var(--muted); font-size: .75rem; letter-spacing:.08em; text-transform:uppercase; margin-top:4px; }
+
+  .stat-row { display:grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 12px; }
+  @media (max-width: 600px) { .stat-row { grid-template-columns: 1fr 1fr; } }
+  .stat-card { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align:center; }
+  .stat-card .v { font-family: var(--font-tech, 'JetBrains Mono', monospace); font-size: 1.3rem; font-weight: 700; color: var(--cyan); }
+  .stat-card .v.amber { color: var(--amber); }
+  .stat-card .v.neon { color: var(--neon); }
+  .stat-card .v.red { color: var(--red); }
+  .stat-card .k { color: var(--muted); font-size: .7rem; letter-spacing: .06em; text-transform:uppercase; margin-top: 2px; }
+
+  /* SPARK CANVAS */
+  .spark-wrap { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px 6px; margin-top: 6px; position:relative; }
+  .spark-wrap canvas { display: block; width: 100%; height: 140px; }
+  .spark-legend { display:flex; gap:12px; justify-content:flex-end; padding: 4px 4px 0; font-family:'JetBrains Mono',monospace; font-size:.7rem; color: var(--muted); }
+  .spark-legend .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  .spark-legend .live .sw { background: var(--neon); box-shadow: 0 0 6px var(--neon); }
+  .spark-legend .sim  .sw { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+
+  /* CAPACITY INPUT ROW */
+  .cap-row { display:flex; align-items:center; gap:10px; padding:10px; background: var(--panel2); border:1px solid var(--border); border-radius:10px; margin-top: 8px; flex-wrap:wrap; }
+  .cap-row label { color: var(--muted); font-size: .8rem; letter-spacing:.04em; }
+  .cap-row input[type=number] { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; width: 100px; font-family:'JetBrains Mono', monospace; font-size: .95rem; }
+  .cap-row input[type=number]:focus { outline:none; border-color: var(--cyan); }
+
+  /* SIM CHECKLIST */
+  .sim-list { display:flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .sim-row { display:grid; grid-template-columns: 24px 1fr auto; align-items:center; gap: 10px; padding: 10px 12px; background: var(--panel2); border:1px solid var(--border); border-radius: 10px; transition: border-color .15s; }
+  .sim-row.on { border-color: var(--amber); box-shadow: inset 3px 0 0 var(--amber); }
+  .sim-row.fixed { opacity: .85; border-style: dashed; }
+  .sim-row .cb { width: 18px; height: 18px; accent-color: var(--amber); cursor: pointer; }
+  .sim-row .lbl { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .sim-row .lbl .name { font-weight: 700; font-size: .9rem; color: var(--text); }
+  .sim-row .lbl .desc { color: var(--muted); font-size: .72rem; }
+  .sim-row .ma { font-family: 'JetBrains Mono', monospace; color: var(--amber); font-weight: 700; font-size: .95rem; min-width: 70px; text-align:right; }
+  .sim-row.fixed .ma { color: var(--cyan); }
+  .sim-row .row-extra { grid-column: 2 / 4; display:flex; align-items:center; gap:10px; padding-top: 4px; }
+  .sim-row .row-extra input[type=range] { flex:1; accent-color: var(--amber); }
+  .sim-row .row-extra .val { font-family:'JetBrains Mono', monospace; color: var(--text); min-width: 48px; text-align:right; font-size: .82rem; }
+
+  /* PRESETS */
+  .preset-row { display:flex; gap:8px; flex-wrap:wrap; margin: 12px 0 6px; }
+  .preset-btn { flex:1; min-width: 110px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--panel2); color: var(--text); font-weight: 700; font-size: .82rem; cursor: pointer; letter-spacing:.04em; text-transform:uppercase; transition: all .12s; font-family: inherit; }
+  .preset-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .preset-btn.active { background: var(--amber); color: #1a1100; border-color: var(--amber); }
+
+  /* LOGGER + FOOTER */
+  .lab-logger-host { margin-top: 18px; }
+
+  /* THEME BRIDGE */
+  :root {
+    --panel:  var(--bg-card, #0f1620);
+    --panel2: var(--bg-soft, #0a1018);
+    --border: var(--border, #1f2a3a);
+    --text:   var(--text, #e6edf3);
+    --muted:  var(--steel, #94a3b8);
+  }
+
+  /* HEADER (light reuse of doc-shell wd-header) */
+  .wd-header { display:flex; gap:.6rem; align-items:center; padding:.6rem 1rem; background: var(--bg-card,#0a1722); border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50; flex-wrap:wrap; }
+  .wd-header .brand { display:flex; align-items:center; gap:.5rem; font-weight:700; }
+  .wd-header .brand img { width:32px; height:32px; }
+  .wd-header .spacer { flex:1; }
+  .wd-header .btn, .wd-header select { background: var(--panel); color: var(--text); border:1px solid var(--border); border-radius:10px; padding:.4rem .7rem; font-size:.82rem; cursor:pointer; text-decoration:none; }
+  .wd-header .btn:hover { border-color: var(--cyan); }
+
+  .wd-footer { text-align:center; color: var(--muted); padding: 16px; font-size:.8rem; }
+  .wd-footer .sep { margin: 0 .4rem; }
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <div class="brand">
+    <img src="../assets/logo.svg" alt="" onerror="this.style.display='none'"/>
+    <span>⚡ Power Lab</span>
+  </div>
+  <span class="spacer"></span>
+  <a class="btn" href="../index.html">🤖 Robot App</a>
+  <a class="btn" href="../docs/index.html">🗂️ Catalog</a>
+  <a class="btn" href="index.html">🧪 Labs</a>
+  <a class="btn" href="../workshops/hub.html">🏠 Hub</a>
+</header>
+
+<div class="lab-wrap">
+
+<section class="lab-hero">
+  <h1>⚡ Power Lab</h1>
+  <p>Live current draw, battery voltage, and runtime estimate — plus a <strong>what-if simulator</strong> so you can ask "what happens to my runtime if I add 10 NeoPixels?" before you solder anything.</p>
+</section>
+
+<div class="conn-bar" id="connBar">
+  <span class="status" id="connStatus"><span class="dot"></span><span>NOT CONNECTED</span></span>
+  <button id="connectBtn">🔌 Connect</button>
+  <span class="demo-pill on" id="demoPill">DEMO DATA</span>
+</div>
+
+<div class="pane-grid">
+
+  <!-- ─────── LEFT: LIVE METER ─────── -->
+  <section class="pane live">
+    <h2>🔴 Live Meter <span class="pane-tag">REAL-TIME</span></h2>
+    <p class="pane-sub">Current draw measured at the bot. Falls back to a synthetic 0.4 Hz sine-noise stream when no telemetry is available.</p>
+
+    <div class="big-readout">
+      <div class="big-num live" id="liveMa">—<span class="unit">mA</span></div>
+      <div class="big-label">CURRENT DRAW</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="v" id="liveV">—<span style="font-size:.6em;color:var(--muted)"> V</span></div>
+        <div class="k">Battery</div>
+      </div>
+      <div class="stat-card">
+        <div class="v neon" id="liveRuntime">—:—:—</div>
+        <div class="k">Runtime</div>
+      </div>
+      <div class="stat-card">
+        <div class="v amber" id="liveAvg">—<span style="font-size:.6em;color:var(--muted)"> mA</span></div>
+        <div class="k">60s avg</div>
+      </div>
+    </div>
+
+    <div class="cap-row">
+      <label for="capInput">Battery capacity</label>
+      <input type="number" id="capInput" min="100" max="20000" step="50" value="1200" />
+      <span style="color:var(--muted);font-size:.8rem">mAh</span>
+      <span style="flex:1"></span>
+      <span style="color:var(--muted);font-size:.72rem;font-family:'JetBrains Mono',monospace" id="capHint">default 1200 mAh = 2× AA NiMH</span>
+    </div>
+
+    <div class="spark-wrap">
+      <canvas id="sparkCanvas" width="600" height="140" aria-label="Current draw over the last 60 seconds"></canvas>
+      <div class="spark-legend">
+        <span class="live"><span class="sw"></span>LIVE</span>
+        <span class="sim"><span class="sw"></span>SIM</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────── RIGHT: SIMULATOR ─────── -->
+  <section class="pane sim">
+    <h2>🧪 Simulator <span class="pane-tag">WHAT-IF</span></h2>
+    <p class="pane-sub">Toggle loads and watch the total mA + runtime react. Compare against the live trace on the left.</p>
+
+    <div class="big-readout">
+      <div class="big-num sim" id="simMa">0<span class="unit">mA</span></div>
+      <div class="big-label">SIMULATED TOTAL</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="v amber" id="simRuntime">—:—:—</div>
+        <div class="k">Sim runtime</div>
+      </div>
+      <div class="stat-card">
+        <div class="v" id="simDelta">+0<span style="font-size:.6em;color:var(--muted)"> mA</span></div>
+        <div class="k">vs baseline</div>
+      </div>
+      <div class="stat-card">
+        <div class="v red" id="simRatio">1.0×</div>
+        <div class="k">load factor</div>
+      </div>
+    </div>
+
+    <div class="preset-row" role="group" aria-label="What-if presets">
+      <button type="button" class="preset-btn" data-preset="idle">😴 Idle</button>
+      <button type="button" class="preset-btn" data-preset="perf">🏎 Performance run</button>
+      <button type="button" class="preset-btn" data-preset="all">🎆 All on</button>
+    </div>
+
+    <div class="sim-list" id="simList">
+      <!-- Built by JS -->
+    </div>
+  </section>
+
+</div>
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+</div>
+
+<footer class="wd-footer">
+  <span>powered by <a href="https://workshop-diy.org" target="_blank" rel="noopener">workshop-diy.org</a></span>
+  <span class="sep">·</span>
+  <span>Maqueen Lab · Power Lab</span>
+</footer>
+
+<script>
+/* ============================================================
+ * POWER LAB — current draw + runtime simulator
+ * Two panes:
+ *   LEFT  = live meter (BLE telemetry → fallback synthetic sine-noise)
+ *   RIGHT = simulator (load checklist + presets)
+ * Compare panel: dual-trace canvas (neon=live, amber=sim)
+ *
+ * BLE: hooks into the existing ble-shim contract.
+ *   - window.RobiBle.onStatus → connect indicator
+ *   - window.RobiBle.onRxLine → parse "POWER:<mA>,<V>" or "BAT:<V>"
+ *     telemetry frames if/when the bot firmware emits them.
+ *   - When no real frames arrive within 1.5 s of "connected", we keep
+ *     synthesising data so the chart never goes flat.
+ *
+ * NOTE: the bot firmware does not currently broadcast a current frame.
+ * Every parser hook below is wired up and ready — flip a future build
+ * that prints "POWER:120,5.0\n" on UART and the live pane lights up.
+ * ============================================================ */
+(function () {
+  'use strict';
+
+  // ── Constants: load model (mA) ──────────────────────────────
+  const LOADS = [
+    { id:'baseline', name:'Baseline (micro:bit + Maqueen idle)', desc:'Always on — CPU, BLE radio, regulator quiescent.', ma:30, type:'fixed' },
+    { id:'motors',   name:'Motors (left + right)', desc:'Peak ~250 mA each at 100% duty.', ma:0, type:'slider', max:500, unit:'%', sliderMax:100, mapMa:(v)=>Math.round(v/100*500), val:0 },
+    { id:'servo',    name:'2nd Servo', desc:'Continuous-rotation, loaded.', ma:80, type:'toggle' },
+    { id:'neopixels',name:'NeoPixels', desc:'~20 mA each at full white.', ma:0, type:'slider', max:24, unit:'px', sliderMax:24, mapMa:(v)=>Math.round(v*20), val:0 },
+    { id:'oled',     name:'OLED display', desc:'128×64 SSD1306 typical.', ma:20, type:'toggle' },
+    { id:'gas',      name:'Gas sensor heater', desc:'MQ-class heater element.', ma:150, type:'toggle' },
+    { id:'buzzer',   name:'Buzzer', desc:'Piezo at audible duty.', ma:20, type:'toggle' },
+  ];
+
+  // ── State ───────────────────────────────────────────────────
+  const state = {
+    capacityMah: 1200,
+    sim: {},                  // id → { on:bool, val:number }
+    live: { ma: 0, v: 0 },    // most recent live sample
+    realTelemetry: false,     // flips to true on first POWER: frame
+    lastRealAt: 0,
+    samples: [],              // ring buffer { t, live, sim }
+    samplesMax: 600,          // ~60 s @ 10 Hz
+  };
+
+  LOADS.forEach(L => {
+    state.sim[L.id] = {
+      on: L.type === 'fixed',
+      val: L.type === 'slider' ? (L.val || 0) : 0,
+    };
+  });
+
+  // ── Build the simulator checklist UI ────────────────────────
+  const simList = document.getElementById('simList');
+  function buildSimList() {
+    simList.innerHTML = '';
+    LOADS.forEach(L => {
+      const row = document.createElement('div');
+      row.className = 'sim-row' + (L.type === 'fixed' ? ' on fixed' : '');
+      row.dataset.id = L.id;
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.className = 'cb';
+      cb.id = 'cb_' + L.id;
+      if (L.type === 'fixed') { cb.checked = true; cb.disabled = true; }
+      else { cb.checked = state.sim[L.id].on; }
+
+      const lbl = document.createElement('label');
+      lbl.className = 'lbl';
+      lbl.htmlFor = 'cb_' + L.id;
+      lbl.innerHTML = '<span class="name"></span><span class="desc"></span>';
+      lbl.querySelector('.name').textContent = L.name;
+      lbl.querySelector('.desc').textContent = L.desc;
+
+      const ma = document.createElement('span');
+      ma.className = 'ma';
+      ma.id = 'ma_' + L.id;
+      ma.textContent = (L.type === 'fixed' ? L.ma : 0) + ' mA';
+
+      row.appendChild(cb);
+      row.appendChild(lbl);
+      row.appendChild(ma);
+
+      if (L.type === 'slider') {
+        const ex = document.createElement('div');
+        ex.className = 'row-extra';
+        const sld = document.createElement('input');
+        sld.type = 'range';
+        sld.min = 0;
+        sld.max = L.sliderMax;
+        sld.step = L.id === 'neopixels' ? 1 : 1;
+        sld.value = state.sim[L.id].val;
+        sld.id = 'sl_' + L.id;
+        const v = document.createElement('span');
+        v.className = 'val';
+        v.id = 'sv_' + L.id;
+        v.textContent = sld.value + ' ' + L.unit;
+        ex.appendChild(sld);
+        ex.appendChild(v);
+        row.appendChild(ex);
+
+        sld.addEventListener('input', () => {
+          state.sim[L.id].val = +sld.value;
+          state.sim[L.id].on  = +sld.value > 0;
+          cb.checked = state.sim[L.id].on;
+          v.textContent = sld.value + ' ' + L.unit;
+          syncRowOn(row, state.sim[L.id].on);
+          recomputeSim();
+        });
+      }
+
+      cb.addEventListener('change', () => {
+        if (L.type === 'fixed') return;
+        state.sim[L.id].on = cb.checked;
+        if (L.type === 'slider' && !cb.checked) {
+          state.sim[L.id].val = 0;
+          const sld = document.getElementById('sl_' + L.id);
+          const v = document.getElementById('sv_' + L.id);
+          if (sld) sld.value = 0;
+          if (v)   v.textContent = '0 ' + L.unit;
+        }
+        syncRowOn(row, cb.checked);
+        recomputeSim();
+      });
+
+      simList.appendChild(row);
+    });
+  }
+  function syncRowOn(row, on) { row.classList.toggle('on', !!on || row.classList.contains('fixed')); }
+
+  // ── Sim math ────────────────────────────────────────────────
+  function loadMa(L) {
+    const s = state.sim[L.id];
+    if (L.type === 'fixed') return L.ma;
+    if (!s.on) return 0;
+    if (L.type === 'slider') return L.mapMa(s.val);
+    return L.ma;
+  }
+  function totalSimMa() {
+    let total = 0;
+    LOADS.forEach(L => { total += loadMa(L); });
+    return total;
+  }
+  function recomputeSim() {
+    let total = 0;
+    LOADS.forEach(L => {
+      const ma = loadMa(L);
+      total += ma;
+      const el = document.getElementById('ma_' + L.id);
+      if (el) el.textContent = ma + ' mA';
+    });
+    document.getElementById('simMa').innerHTML = total + '<span class="unit">mA</span>';
+    document.getElementById('simRuntime').textContent = formatRuntime(state.capacityMah, total);
+    const baseline = LOADS.find(L=>L.id==='baseline').ma;
+    const delta = total - baseline;
+    document.getElementById('simDelta').innerHTML = (delta>=0?'+':'') + delta + '<span style="font-size:.6em;color:var(--muted)"> mA</span>';
+    document.getElementById('simRatio').textContent = (total / Math.max(1, baseline)).toFixed(1) + '×';
+    // Dirty preset highlight: clear active state when user fiddles manually
+    matchPresetButton();
+  }
+
+  // ── Presets ─────────────────────────────────────────────────
+  const PRESETS = {
+    idle:  { motors:0,    servo:false, neopixels:0,  oled:false, gas:false, buzzer:false },
+    perf:  { motors:80,   servo:false, neopixels:8,  oled:true,  gas:false, buzzer:false },
+    all:   { motors:100,  servo:true,  neopixels:24, oled:true,  gas:true,  buzzer:true  },
+  };
+  function applyPreset(key) {
+    const p = PRESETS[key];
+    if (!p) return;
+    LOADS.forEach(L => {
+      if (L.type === 'fixed') return;
+      if (L.type === 'slider') {
+        const v = +p[L.id] || 0;
+        state.sim[L.id].val = v;
+        state.sim[L.id].on  = v > 0;
+        const sld = document.getElementById('sl_' + L.id);
+        const sv  = document.getElementById('sv_' + L.id);
+        const cb  = document.getElementById('cb_' + L.id);
+        if (sld) sld.value = v;
+        if (sv)  sv.textContent = v + ' ' + L.unit;
+        if (cb)  cb.checked = v > 0;
+      } else {
+        state.sim[L.id].on = !!p[L.id];
+        const cb = document.getElementById('cb_' + L.id);
+        if (cb) cb.checked = !!p[L.id];
+      }
+      const row = simList.querySelector('[data-id="'+L.id+'"]');
+      if (row) syncRowOn(row, state.sim[L.id].on);
+    });
+    recomputeSim();
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === key));
+    if (window.LabLogger && LabLogger.log) LabLogger.log('preset → ' + key, 'info');
+  }
+  function matchPresetButton() {
+    let match = null;
+    Object.keys(PRESETS).forEach(key => {
+      const p = PRESETS[key];
+      let ok = true;
+      LOADS.forEach(L => {
+        if (L.type === 'fixed') return;
+        if (L.type === 'slider') {
+          if ((+p[L.id] || 0) !== state.sim[L.id].val) ok = false;
+        } else {
+          if (!!p[L.id] !== !!state.sim[L.id].on) ok = false;
+        }
+      });
+      if (ok) match = key;
+    });
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.preset === match));
+  }
+  document.querySelectorAll('.preset-btn').forEach(b => {
+    b.addEventListener('click', () => applyPreset(b.dataset.preset));
+  });
+
+  // ── Runtime formatter (HH:MM:SS) ────────────────────────────
+  function formatRuntime(capacityMah, drawMa) {
+    if (!drawMa || drawMa <= 0) return '∞';
+    const hours = capacityMah / drawMa;
+    if (!isFinite(hours) || hours > 999) return '∞';
+    const total = Math.round(hours * 3600);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+  }
+
+  // ── Battery capacity input ──────────────────────────────────
+  const capInput = document.getElementById('capInput');
+  capInput.addEventListener('input', () => {
+    const v = Math.max(100, Math.min(20000, +capInput.value || 1200));
+    state.capacityMah = v;
+    recomputeSim();
+    refreshLiveReadouts();
+  });
+
+  // ── Synthetic data: 0.4 Hz sine + noise ─────────────────────
+  function syntheticMa(t) {
+    const baseline = LOADS.find(L=>L.id==='baseline').ma;
+    const sineHz = 0.4;
+    const sine = Math.sin(2 * Math.PI * sineHz * t / 1000) * 60;
+    const noise = (Math.random() - 0.5) * 18;
+    // Slow envelope to simulate a "drive sequence"
+    const drift = Math.sin(2 * Math.PI * 0.05 * t / 1000) * 40;
+    return Math.max(0, baseline + 90 + sine + noise + drift);
+  }
+  function syntheticV(t, ma) {
+    // Fake LiPo sag: 5.0 V nominal, drops slightly with current and very slowly with time.
+    const sag = ma / 1000 * 0.18;
+    const drift = (Math.sin(2 * Math.PI * 0.005 * t / 1000) + 1) * 0.05;
+    return Math.max(3.4, 5.0 - sag - drift);
+  }
+
+  // ── Sample loop (10 Hz) ─────────────────────────────────────
+  let t0 = performance.now();
+  function tick() {
+    const t = performance.now();
+
+    // If we haven't seen real telemetry in 1.5 s → synth.
+    const usingSynth = !state.realTelemetry || (t - state.lastRealAt > 1500);
+    if (usingSynth) {
+      state.live.ma = syntheticMa(t - t0);
+      state.live.v  = syntheticV(t - t0, state.live.ma);
+    }
+
+    const simMa = totalSimMa();
+    state.samples.push({ t, live: state.live.ma, sim: simMa });
+    if (state.samples.length > state.samplesMax) state.samples.shift();
+
+    refreshLiveReadouts();
+    drawSpark();
+
+    setDemoPill(usingSynth);
+  }
+  function refreshLiveReadouts() {
+    document.getElementById('liveMa').innerHTML = Math.round(state.live.ma) + '<span class="unit">mA</span>';
+    document.getElementById('liveV').innerHTML  = state.live.v.toFixed(2) + '<span style="font-size:.6em;color:var(--muted)"> V</span>';
+    document.getElementById('liveRuntime').textContent = formatRuntime(state.capacityMah, state.live.ma);
+    // 60s avg
+    const cutoff = performance.now() - 60000;
+    const recent = state.samples.filter(s => s.t >= cutoff);
+    const avg = recent.length ? recent.reduce((a,s)=>a+s.live,0) / recent.length : state.live.ma;
+    document.getElementById('liveAvg').innerHTML = Math.round(avg) + '<span style="font-size:.6em;color:var(--muted)"> mA</span>';
+  }
+
+  function setDemoPill(on) {
+    const pill = document.getElementById('demoPill');
+    if (!pill) return;
+    pill.classList.toggle('on', !!on);
+  }
+
+  // ── Spark canvas (dual trace) ───────────────────────────────
+  const cv = document.getElementById('sparkCanvas');
+  const ctx = cv.getContext('2d');
+  function fitCanvas() {
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const w = cv.clientWidth || 600;
+    const h = cv.clientHeight || 140;
+    cv.width  = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', fitCanvas);
+  fitCanvas();
+
+  function drawSpark() {
+    const w = cv.clientWidth || 600;
+    const h = cv.clientHeight || 140;
+    ctx.clearRect(0, 0, w, h);
+
+    // Background grid
+    ctx.strokeStyle = 'rgba(148,163,184,0.10)';
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 4; i++) {
+      const y = (h / 4) * i;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    if (state.samples.length < 2) return;
+
+    // Window: last 60 s
+    const tNow = performance.now();
+    const tStart = tNow - 60000;
+    const visible = state.samples.filter(s => s.t >= tStart);
+    if (visible.length < 2) return;
+
+    // Y-scale: 0 → max(observed*1.15, 200)
+    let maxMa = 200;
+    visible.forEach(s => { if (s.live > maxMa) maxMa = s.live; if (s.sim > maxMa) maxMa = s.sim; });
+    maxMa *= 1.15;
+
+    function px(s) {
+      const x = ((s.t - tStart) / 60000) * w;
+      return x;
+    }
+    function py(v) {
+      return h - (v / maxMa) * (h - 6) - 3;
+    }
+
+    // SIM trace (amber) — drawn first, slightly translucent
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 1.6;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    visible.forEach((s,i) => { const x = px(s), y = py(s.sim); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // LIVE trace (neon) with glow
+    ctx.shadowColor = '#a3e635';
+    ctx.shadowBlur = 6;
+    ctx.strokeStyle = '#a3e635';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    visible.forEach((s,i) => { const x = px(s), y = py(s.live); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Y-axis label (max)
+    ctx.fillStyle = 'rgba(148,163,184,0.6)';
+    ctx.font = '10px JetBrains Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round(maxMa) + ' mA', w - 4, 12);
+    ctx.textAlign = 'left';
+    ctx.fillText('-60s', 4, h - 4);
+  }
+
+  // ── BLE bridge (read-only telemetry parser) ─────────────────
+  const connBar    = document.getElementById('connBar');
+  const connStatus = document.getElementById('connStatus');
+  const connectBtn = document.getElementById('connectBtn');
+
+  if (window.RobiBle) {
+    window.RobiBle.onStatus = (state_, name) => {
+      connBar.classList.toggle('connected', !!state_);
+      if (state_) {
+        connStatus.innerHTML = '<span class="dot"></span>CONNECTED · ' + (name || '');
+        connectBtn.textContent = '⏏ Disconnect';
+        connectBtn.classList.add('disconnect');
+      } else {
+        connStatus.innerHTML = '<span class="dot"></span>NOT CONNECTED';
+        connectBtn.textContent = '🔌 Connect';
+        connectBtn.classList.remove('disconnect');
+        state.realTelemetry = false;
+      }
+    };
+    window.RobiBle.onLog = (line, level) => {
+      if (window.LabLogger && LabLogger.log) LabLogger.log(line, level || 'info');
+    };
+    window.RobiBle.onRxLine = (line) => {
+      if (window.LabLogger && LabLogger.log) LabLogger.log('← ' + line, 'rx');
+      // Parse "POWER:<mA>,<V>" or "POWER:<mA>" or "BAT:<V>"
+      let m = /^POWER:\s*([0-9.]+)(?:\s*,\s*([0-9.]+))?/i.exec(line);
+      if (m) {
+        const ma = parseFloat(m[1]); if (isFinite(ma)) state.live.ma = ma;
+        if (m[2]) { const v = parseFloat(m[2]); if (isFinite(v)) state.live.v = v; }
+        state.realTelemetry = true;
+        state.lastRealAt = performance.now();
+        return;
+      }
+      m = /^BAT:\s*([0-9.]+)/i.exec(line);
+      if (m) {
+        const v = parseFloat(m[1]); if (isFinite(v)) state.live.v = v;
+        // We still need a current source — leave realTelemetry false unless POWER also seen.
+      }
+    };
+  }
+
+  connectBtn.addEventListener('click', () => {
+    if (typeof isConnected !== 'undefined' && isConnected) {
+      if (typeof disconnect === 'function') disconnect();
+    } else if (typeof connect === 'function') {
+      connect();
+    } else {
+      if (window.LabLogger && LabLogger.log) LabLogger.log('(mock) ble.js missing — running on synthetic data only', 'warn');
+    }
+  });
+
+  // ── Boot ────────────────────────────────────────────────────
+  buildSimList();
+  recomputeSim();
+  applyPreset('idle');
+  setInterval(tick, 100); // 10 Hz
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.LabLogger && LabLogger.mount) {
+      LabLogger.mount('#labLogger', { surface: 'Power Lab' });
+    }
+  });
+  // If lab-logger.js loaded after this script, the DOMContentLoaded may have
+  // already fired — re-attempt mount on next tick to be safe.
+  setTimeout(() => {
+    if (window.LabLogger && LabLogger.mount && !document.querySelector('#labLogger .ll-card')) {
+      try { LabLogger.mount('#labLogger', { surface: 'Power Lab' }); } catch (e) {}
+    }
+  }, 300);
+})();
+</script>
+</body>
+</html>

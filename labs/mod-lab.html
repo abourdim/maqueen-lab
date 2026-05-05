@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mod Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  /* ── palette: cyan / amber / neon / red / white only ── */
+  :root {
+    --panel:  #0f1620;
+    --panel2: #0a1018;
+    --border: #1f2a3a;
+    --text:   #e6edf3;
+    --muted:  #94a3b8;
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+  }
+  /* Theme bridge — map theme.css surface vars into local names */
+  :root {
+    --panel:  var(--bg-card, #0f1620);
+    --panel2: var(--bg-soft, #0a1018);
+    --border: var(--border,  #1f2a3a);
+    --text:   var(--text,    #e6edf3);
+    --muted:  var(--steel,   #94a3b8);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg,#0a1018);color:var(--text);
+       font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+  a{color:var(--cyan);text-decoration:none}
+
+  /* HERO */
+  .lab-wrap   { max-width:1100px; margin:0 auto; padding:22px 18px 60px; }
+  .lab-hero   { text-align:center; padding:18px 12px 12px; }
+  .lab-hero h1{ color:var(--cyan); font-size:clamp(1.7rem,4.5vw,2.4rem); margin:0 0 6px; }
+  .lab-hero p { color:var(--muted); margin:0 auto 12px; max-width:720px; line-height:1.5; }
+
+  /* CONNECT BAR */
+  .conn-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+    margin-bottom:16px;padding:12px 18px;background:var(--panel);border:2px solid var(--border);border-radius:14px;}
+  .conn-bar.connected{border-color:var(--neon);}
+  .conn-bar .status{font-family:'JetBrains Mono',monospace;font-size:.85rem;letter-spacing:.08em;}
+  .conn-bar .status .dot{display:inline-block;width:10px;height:10px;border-radius:50%;
+    background:var(--muted);margin-right:8px;box-shadow:0 0 8px transparent;}
+  .conn-bar.connected .status .dot{background:var(--neon);box-shadow:0 0 8px var(--neon);}
+  .conn-bar button{padding:8px 18px;border-radius:10px;border:none;background:var(--neon);
+    color:#0a1018;font-weight:700;cursor:pointer;font:inherit;font-size:.9rem;}
+  .conn-bar button:hover{filter:brightness(1.08);}
+  .conn-bar button.disconnect{background:var(--red);color:#fff;}
+  .conn-bar a.theme-link{padding:6px 12px;border-radius:8px;background:var(--panel2);
+    color:var(--text);border:1px solid var(--border);font-size:.82rem;}
+  .conn-bar a.theme-link:hover{border-color:var(--cyan);color:var(--cyan);}
+
+  /* APP LAYOUT */
+  .app-layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start;}
+  @media (max-width:820px){ .app-layout{grid-template-columns:1fr;} }
+  .sidebar{display:flex;flex-direction:column;gap:8px;background:var(--panel);
+    border:1.5px solid var(--border);border-radius:14px;padding:12px;
+    position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;}
+  @media (max-width:820px){ .sidebar{position:static;max-height:none;} }
+  .cat-title{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);margin:8px 4px 4px}
+  .cat-tab{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;
+    background:var(--panel2);border:2px solid transparent;color:var(--text);
+    font-weight:600;font-size:.88rem;cursor:pointer;text-align:left;transition:all .12s;}
+  .cat-tab:hover{border-color:var(--border);}
+  .cat-tab.active{background:color-mix(in srgb,var(--cyan) 18%,var(--panel2));
+    border-color:var(--cyan);color:var(--cyan);}
+  .cat-tab .ico{font-size:1.15rem;}
+  .cat-tab .pin{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.72rem;
+    color:var(--amber);background:var(--panel);padding:1px 6px;border-radius:4px;
+    border:1px solid var(--border);}
+
+  /* STAGE */
+  .stage{background:var(--panel);border:1.5px solid var(--border);border-radius:14px;
+    padding:18px 20px;min-height:520px;}
+  .stage h2{margin:0 0 4px;color:var(--cyan);font-size:1.4rem;}
+  .stage-sub{color:var(--muted);font-size:.88rem;margin-bottom:14px;}
+  .pane{display:none;}
+  .pane.active{display:block;}
+
+  /* PANELS */
+  .panel{background:var(--panel2);border:1px solid var(--border);border-radius:12px;
+    padding:14px;margin-bottom:14px;}
+  .panel h3{margin:0 0 8px;color:var(--amber);font-size:1rem;display:flex;align-items:center;gap:8px;}
+  .grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;}
+  @media (max-width:780px){ .grid2{grid-template-columns:1fr;} }
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+
+  /* BUTTONS */
+  .btn{padding:8px 14px;border-radius:8px;border:1px solid var(--border);
+    background:var(--panel);color:var(--text);font:inherit;cursor:pointer;font-weight:600;}
+  .btn:hover{border-color:var(--cyan);color:var(--cyan);}
+  .btn.primary{background:var(--cyan);color:#001018;border-color:var(--cyan);}
+  .btn.primary:hover{filter:brightness(1.1);color:#001018;}
+  .btn.amber{background:var(--amber);color:#1a1000;border-color:var(--amber);}
+  .btn.neon{background:var(--neon);color:#0a1018;border-color:var(--neon);}
+
+  /* SVG schematic */
+  .schematic{background:var(--panel);border:1px solid var(--border);border-radius:10px;
+    padding:8px;display:flex;justify-content:center;}
+  .schematic svg{width:100%;max-width:520px;height:auto;display:block;}
+
+  /* Steps list */
+  ol.steps{margin:0;padding-left:0;list-style:none;counter-reset:s;}
+  ol.steps li{counter-increment:s;padding:8px 10px 8px 38px;background:var(--panel);
+    border:1px solid var(--border);border-radius:8px;margin-bottom:6px;position:relative;}
+  ol.steps li::before{content:counter(s);position:absolute;left:8px;top:50%;
+    transform:translateY(-50%);width:22px;height:22px;background:var(--cyan);color:#001018;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:.78rem;}
+
+  /* Code block */
+  .code-wrap{position:relative;}
+  pre.code{background:#06090d;color:var(--neon);border:1px solid var(--border);
+    border-radius:10px;padding:14px 14px 14px 14px;margin:0;
+    font-family:'JetBrains Mono','Consolas',monospace;font-size:.82rem;line-height:1.5;
+    overflow:auto;max-height:280px;}
+  .code-copy{position:absolute;top:8px;right:8px;padding:4px 10px;font-size:.75rem;
+    border-radius:6px;border:1px solid var(--border);background:var(--panel);
+    color:var(--muted);cursor:pointer;font-family:inherit;}
+  .code-copy:hover{border-color:var(--cyan);color:var(--cyan);}
+  .code-copy.ok{color:var(--neon);border-color:var(--neon);}
+
+  /* Status panel */
+  .status{background:#06090d;border:1px solid var(--border);border-radius:10px;
+    padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:.8rem;
+    color:var(--muted);min-height:78px;max-height:160px;overflow:auto;}
+  .status .line{margin:0 0 4px;white-space:pre-wrap;word-break:break-word;}
+  .status .line.tx{color:var(--cyan);}
+  .status .line.rx{color:var(--neon);}
+  .status .line.warn{color:var(--amber);}
+  .status .line.err{color:var(--red);}
+  .status .ts{color:#4a5b70;margin-right:6px;}
+
+  /* Chips */
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;
+    font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    border:1px solid var(--border);background:var(--panel);}
+  .chip.live  {color:var(--neon);  border-color:var(--neon);}
+  .chip.stub  {color:var(--amber); border-color:var(--amber);
+                background:color-mix(in srgb,var(--amber) 12%,var(--panel));}
+  .chip.i2c   {color:var(--cyan);  border-color:var(--cyan);}
+  .chip.pin   {color:var(--amber); border-color:var(--amber);
+               font-family:'JetBrains Mono',monospace;}
+
+  .meta-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
+
+  /* Pin colour key in SVG */
+  .pin-vcc { fill:#ef4444; }
+  .pin-gnd { fill:#94a3b8; }
+  .pin-sig { fill:#22d3ee; }
+  .pin-i2c { fill:#fbbf24; }
+
+  /* Footer hint */
+  .stop-row{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding-top:12px;margin-top:14px;border-top:1px solid var(--border);
+    font-size:.78rem;color:var(--muted);flex-wrap:wrap;}
+  kbd{background:var(--panel);border:1px solid var(--border);border-radius:4px;
+    padding:1px 6px;font-family:inherit;font-size:.78rem;}
+</style>
+</head>
+<body>
+
+<div class="lab-wrap">
+
+  <header class="lab-hero">
+    <h1>Mod Lab · Maqueen Lab</h1>
+    <p>Wire up hardware add-ons. Browse the four mods, follow the schematic, copy MakeCode,
+       then hit <strong>Test it</strong> to fire a quick BLE check.</p>
+  </header>
+
+  <div class="conn-bar" id="connBar">
+    <div class="status"><span class="dot"></span><span id="connText">Disconnected</span></div>
+    <button id="connectBtn">Connect</button>
+    <button id="disconnectBtn" class="disconnect" style="display:none">Disconnect</button>
+    <a class="theme-link" href="index.html">Labs</a>
+    <a class="theme-link" href="../index.html">Robot App</a>
+  </div>
+
+  <div class="app-layout">
+
+    <aside class="sidebar">
+      <div class="cat-title">Hardware Add-ons</div>
+      <button class="cat-tab active" data-tab="servo2">
+        <span class="ico">⚙️</span><span>2nd Servo</span><span class="pin">P15</span>
+      </button>
+      <button class="cat-tab" data-tab="oled">
+        <span class="ico">📺</span><span>OLED 0.96"</span><span class="pin">I²C</span>
+      </button>
+      <button class="cat-tab" data-tab="gas">
+        <span class="ico">💨</span><span>Gas Sensor</span><span class="pin">P1</span>
+      </button>
+      <button class="cat-tab" data-tab="color">
+        <span class="ico">🎨</span><span>Color Sensor</span><span class="pin">I²C</span>
+      </button>
+
+      <div class="cat-title" style="margin-top:14px">Cheat Sheet</div>
+      <div style="font-size:.78rem;color:var(--muted);padding:6px 4px;line-height:1.6">
+        <span class="chip pin">P0/P1/P2</span> analog<br>
+        <span class="chip pin">P15/P16</span> free GPIO<br>
+        <span class="chip i2c">I²C</span> SDA P20 · SCL P19<br>
+        <span style="color:var(--red)">●</span> VCC&nbsp;
+        <span style="color:var(--muted)">●</span> GND&nbsp;
+        <span style="color:var(--cyan)">●</span> SIG&nbsp;
+        <span style="color:var(--amber)">●</span> I²C
+      </div>
+    </aside>
+
+    <!-- ============ STAGE ============ -->
+    <main class="stage">
+
+      <!-- ───────────── 2nd SERVO ───────────── -->
+      <section class="pane active" data-pane="servo2">
+        <div class="meta-row">
+          <span class="chip pin">SIG → P15</span>
+          <span class="chip pin">VCC → 3V3</span>
+          <span class="chip pin">GND → GND</span>
+          <span class="chip stub" id="chip-servo2">stub</span>
+        </div>
+        <h2>2nd Servo · arm or sweep extension</h2>
+        <div class="stage-sub">A second hobby servo on free pin <strong>P15</strong>
+          (use P16 if P15 is already taken). Lets you drive a gripper, lift arm, or pan turret
+          alongside the built-in head servo.</div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h3>Schematic</h3>
+            <div class="schematic" aria-label="Maqueen board with second servo on P15">
+              <svg viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg" role="img">
+                <!-- Maqueen board -->
+                <rect x="20" y="60" width="280" height="180" rx="10"
+                      fill="#0a1018" stroke="#22d3ee" stroke-width="2"/>
+                <text x="160" y="84" text-anchor="middle" fill="#22d3ee" font-size="14"
+                      font-weight="700" font-family="monospace">MAQUEEN LITE v4</text>
+                <text x="160" y="100" text-anchor="middle" fill="#94a3b8" font-size="10"
+                      font-family="monospace">micro:bit edge connector</text>
+                <!-- pin pads -->
+                <g font-family="monospace" font-size="10" fill="#e6edf3">
+                  <rect x="40"  y="200" width="40" height="22" fill="#1f2a3a"/>
+                  <text x="60"  y="215" text-anchor="middle">P0</text>
+                  <rect x="90"  y="200" width="40" height="22" fill="#1f2a3a"/>
+                  <text x="110" y="215" text-anchor="middle">P1</text>
+                  <rect x="140" y="200" width="40" height="22" fill="#1f2a3a"/>
+                  <text x="160" y="215" text-anchor="middle">P2</text>
+                  <rect x="190" y="200" width="40" height="22" fill="#fbbf24" opacity=".25"
+                        stroke="#fbbf24" stroke-width="2"/>
+                  <text x="210" y="215" text-anchor="middle" fill="#fbbf24" font-weight="700">P15</text>
+                  <rect x="240" y="200" width="40" height="22" fill="#1f2a3a"/>
+                  <text x="260" y="215" text-anchor="middle">P16</text>
+                </g>
+                <!-- power pads -->
+                <g font-family="monospace" font-size="9">
+                  <rect x="40"  y="130" width="50" height="18" fill="#ef4444" opacity=".4"/>
+                  <text x="65"  y="143" text-anchor="middle" fill="#fff">3V3</text>
+                  <rect x="100" y="130" width="50" height="18" fill="#94a3b8" opacity=".4"/>
+                  <text x="125" y="143" text-anchor="middle" fill="#fff">GND</text>
+                </g>
+
+                <!-- Servo box -->
+                <rect x="360" y="100" width="140" height="100" rx="8"
+                      fill="#0a1018" stroke="#fbbf24" stroke-width="2"/>
+                <text x="430" y="125" text-anchor="middle" fill="#fbbf24"
+                      font-size="13" font-weight="700">SG90 SERVO</text>
+                <text x="430" y="142" text-anchor="middle" fill="#94a3b8" font-size="10"
+                      font-family="monospace">3 wires</text>
+                <!-- servo body shape -->
+                <rect x="395" y="155" width="70" height="32" rx="4" fill="#1f2a3a"
+                      stroke="#94a3b8"/>
+                <circle cx="445" cy="171" r="8" fill="#22d3ee" opacity=".6"/>
+
+                <!-- Wires + arrow -->
+                <line x1="300" y1="145" x2="360" y2="145"
+                      stroke="#ef4444" stroke-width="3"/>
+                <text x="330" y="138" text-anchor="middle" fill="#ef4444" font-size="10"
+                      font-family="monospace" font-weight="700">VCC</text>
+
+                <line x1="300" y1="165" x2="360" y2="165"
+                      stroke="#94a3b8" stroke-width="3"/>
+                <text x="330" y="180" text-anchor="middle" fill="#94a3b8" font-size="10"
+                      font-family="monospace" font-weight="700">GND</text>
+
+                <path d="M 210,222 C 260,260 340,260 360,200"
+                      stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <polygon points="358,194 364,202 354,206" fill="#22d3ee"/>
+                <text x="290" y="258" text-anchor="middle" fill="#22d3ee" font-size="11"
+                      font-family="monospace" font-weight="700">SIG · P15</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>How to wire</h3>
+            <ol class="steps">
+              <li>Power off the robot. Plug servo <strong>red → 3V3</strong>,
+                  <strong>brown/black → GND</strong>.</li>
+              <li>Plug the servo <strong>signal (orange/yellow)</strong> into the
+                  <strong>P15</strong> Gravity port (yellow row).</li>
+              <li>Switch the robot back on. Use <em>servo write pin P15 to angle</em>
+                  in MakeCode.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h3>MakeCode (TypeScript)</h3>
+            <div class="code-wrap">
+              <button class="code-copy" data-copy>Copy</button>
+<pre class="code">// Sweep a 2nd servo connected to P15 (0° → 180° → 0°)
+input.onButtonPressed(Button.A, function () {
+    for (let a = 0; a &lt;= 180; a += 10) {
+        pins.servoWritePin(AnalogPin.P15, a)
+        basic.pause(40)
+    }
+    for (let a = 180; a &gt;= 0; a -= 10) {
+        pins.servoWritePin(AnalogPin.P15, a)
+        basic.pause(40)
+    }
+})
+
+// Centre on start
+pins.servoWritePin(AnalogPin.P15, 90)</pre>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Test it · Status</h3>
+            <div class="row" style="margin-bottom:10px">
+              <button class="btn primary" data-test="servo2">▶ Send sweep 0→180</button>
+              <button class="btn" data-test="servo2-center">Centre 90°</button>
+            </div>
+            <div class="status" id="status-servo2"
+                 aria-live="polite" aria-label="Servo status panel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── OLED ───────────── -->
+      <section class="pane" data-pane="oled">
+        <div class="meta-row">
+          <span class="chip i2c">I²C 0x3C</span>
+          <span class="chip pin">SDA → P20</span>
+          <span class="chip pin">SCL → P19</span>
+          <span class="chip stub" id="chip-oled">stub</span>
+        </div>
+        <h2>OLED Display · 0.96" SSD1306</h2>
+        <div class="stage-sub">Tiny 128×64 white-on-black screen on the I²C bus
+          (default address <code>0x3C</code>). Great for showing distance, speed, scores
+          or robot dialogue.</div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h3>Schematic</h3>
+            <div class="schematic" aria-label="Maqueen with OLED on I2C">
+              <svg viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg" role="img">
+                <!-- board -->
+                <rect x="20" y="60" width="280" height="180" rx="10"
+                      fill="#0a1018" stroke="#22d3ee" stroke-width="2"/>
+                <text x="160" y="84" text-anchor="middle" fill="#22d3ee"
+                      font-size="14" font-weight="700" font-family="monospace">MAQUEEN LITE v4</text>
+                <text x="160" y="100" text-anchor="middle" fill="#94a3b8" font-size="10"
+                      font-family="monospace">I²C bus (Gravity port)</text>
+                <!-- I2C pads -->
+                <g font-family="monospace" font-size="10" fill="#e6edf3">
+                  <rect x="60"  y="200" width="50" height="22" fill="#fbbf24" opacity=".25"
+                        stroke="#fbbf24" stroke-width="2"/>
+                  <text x="85"  y="215" text-anchor="middle" fill="#fbbf24" font-weight="700">SDA P20</text>
+                  <rect x="120" y="200" width="50" height="22" fill="#fbbf24" opacity=".25"
+                        stroke="#fbbf24" stroke-width="2"/>
+                  <text x="145" y="215" text-anchor="middle" fill="#fbbf24" font-weight="700">SCL P19</text>
+                  <rect x="180" y="200" width="50" height="22" fill="#ef4444" opacity=".4"/>
+                  <text x="205" y="215" text-anchor="middle" fill="#fff">3V3</text>
+                  <rect x="240" y="200" width="50" height="22" fill="#94a3b8" opacity=".4"/>
+                  <text x="265" y="215" text-anchor="middle" fill="#fff">GND</text>
+                </g>
+
+                <!-- OLED -->
+                <rect x="360" y="80" width="140" height="120" rx="6"
+                      fill="#0a1018" stroke="#fbbf24" stroke-width="2"/>
+                <rect x="375" y="100" width="110" height="60" rx="2"
+                      fill="#000" stroke="#94a3b8"/>
+                <text x="430" y="124" text-anchor="middle" fill="#a3e635" font-size="11"
+                      font-family="monospace">Hello,</text>
+                <text x="430" y="142" text-anchor="middle" fill="#a3e635" font-size="11"
+                      font-family="monospace">Maqueen!</text>
+                <text x="430" y="180" text-anchor="middle" fill="#fbbf24"
+                      font-size="11" font-weight="700">SSD1306 0.96"</text>
+                <text x="430" y="194" text-anchor="middle" fill="#94a3b8" font-size="9"
+                      font-family="monospace">addr 0x3C</text>
+
+                <!-- wires -->
+                <line x1="85"  y1="222" x2="85"  y2="250"
+                      stroke="#fbbf24" stroke-width="2"/>
+                <path d="M 85,250 L 380,250 L 380,200"
+                      stroke="#fbbf24" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <polygon points="376,206 384,206 380,198" fill="#fbbf24"/>
+                <text x="230" y="245" text-anchor="middle" fill="#fbbf24"
+                      font-size="11" font-family="monospace" font-weight="700">SDA / SCL</text>
+
+                <line x1="205" y1="222" x2="205" y2="240"
+                      stroke="#ef4444" stroke-width="2"/>
+                <line x1="265" y1="222" x2="265" y2="240"
+                      stroke="#94a3b8" stroke-width="2"/>
+                <line x1="205" y1="240" x2="395" y2="240"
+                      stroke="#ef4444" stroke-width="2"/>
+                <line x1="265" y1="240" x2="395" y2="240"
+                      stroke="#94a3b8" stroke-width="2"/>
+                <line x1="395" y1="240" x2="395" y2="200"
+                      stroke="#94a3b8" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>How to wire</h3>
+            <ol class="steps">
+              <li>Plug a 4-pin Gravity I²C cable into the Maqueen's I²C port
+                  (matches SDA/SCL/3V3/GND).</li>
+              <li>Plug the other end into the SSD1306 OLED — colour pairs match.</li>
+              <li>Add the <strong>OLED-SSD1306</strong> extension in MakeCode and
+                  call <code>OLED.init(128, 64)</code> before drawing.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h3>MakeCode (TypeScript)</h3>
+            <div class="code-wrap">
+              <button class="code-copy" data-copy>Copy</button>
+<pre class="code">// Requires extension: OLED-SSD1306 (search this name in MakeCode)
+OLED.init(128, 64)
+OLED.clear()
+OLED.writeStringNewLine("Hello,")
+OLED.writeStringNewLine("Maqueen!")
+
+input.onButtonPressed(Button.A, function () {
+    OLED.clear()
+    OLED.writeStringNewLine("A pressed")
+    OLED.writeNumNewLine(input.runningTime())
+})</pre>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Test it · Status</h3>
+            <div class="row" style="margin-bottom:10px">
+              <button class="btn primary" data-test="oled-print">▶ Print "Hello"</button>
+              <button class="btn" data-test="oled-clear">Clear screen</button>
+            </div>
+            <div class="status" id="status-oled" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── GAS SENSOR ───────────── -->
+      <section class="pane" data-pane="gas">
+        <div class="meta-row">
+          <span class="chip pin">SIG → P1 (analog)</span>
+          <span class="chip pin">VCC → 3V3</span>
+          <span class="chip pin">GND → GND</span>
+          <span class="chip stub" id="chip-gas">stub</span>
+        </div>
+        <h2>Gas Sensor · DFRobot SEN0465 / MQ-2</h2>
+        <div class="stage-sub">Analogue gas sensor for smoke / LPG / CO style detection.
+          Reads on <strong>P1</strong> as a 0–1023 value. Higher = more gas.
+          (The SEN0465 also offers an I²C variant — same plug into the I²C port.)</div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h3>Schematic</h3>
+            <div class="schematic" aria-label="Maqueen with analogue gas sensor on P1">
+              <svg viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg" role="img">
+                <rect x="20" y="60" width="280" height="180" rx="10"
+                      fill="#0a1018" stroke="#22d3ee" stroke-width="2"/>
+                <text x="160" y="84" text-anchor="middle" fill="#22d3ee"
+                      font-size="14" font-weight="700" font-family="monospace">MAQUEEN LITE v4</text>
+                <text x="160" y="100" text-anchor="middle" fill="#94a3b8" font-size="10"
+                      font-family="monospace">analog input row</text>
+                <g font-family="monospace" font-size="10" fill="#e6edf3">
+                  <rect x="40"  y="200" width="40" height="22" fill="#1f2a3a"/>
+                  <text x="60"  y="215" text-anchor="middle">P0</text>
+                  <rect x="90"  y="200" width="40" height="22" fill="#fbbf24" opacity=".25"
+                        stroke="#fbbf24" stroke-width="2"/>
+                  <text x="110" y="215" text-anchor="middle" fill="#fbbf24" font-weight="700">P1</text>
+                  <rect x="140" y="200" width="40" height="22" fill="#1f2a3a"/>
+                  <text x="160" y="215" text-anchor="middle">P2</text>
+                </g>
+                <g font-family="monospace" font-size="9">
+                  <rect x="40"  y="130" width="50" height="18" fill="#ef4444" opacity=".4"/>
+                  <text x="65"  y="143" text-anchor="middle" fill="#fff">3V3</text>
+                  <rect x="100" y="130" width="50" height="18" fill="#94a3b8" opacity=".4"/>
+                  <text x="125" y="143" text-anchor="middle" fill="#fff">GND</text>
+                </g>
+
+                <!-- Gas sensor box (round dome on PCB) -->
+                <rect x="360" y="100" width="140" height="120" rx="8"
+                      fill="#0a1018" stroke="#a3e635" stroke-width="2"/>
+                <circle cx="430" cy="155" r="32"
+                        fill="url(#gasgrad)" stroke="#94a3b8" stroke-width="2"/>
+                <defs>
+                  <radialGradient id="gasgrad" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#1f2a3a"/>
+                    <stop offset="100%" stop-color="#0a1018"/>
+                  </radialGradient>
+                </defs>
+                <g stroke="#94a3b8" stroke-width="1" opacity=".5">
+                  <line x1="408" y1="140" x2="452" y2="170"/>
+                  <line x1="408" y1="155" x2="452" y2="155"/>
+                  <line x1="408" y1="170" x2="452" y2="140"/>
+                </g>
+                <text x="430" y="125" text-anchor="middle" fill="#a3e635"
+                      font-size="13" font-weight="700">GAS SENSOR</text>
+                <text x="430" y="208" text-anchor="middle" fill="#94a3b8"
+                      font-size="9" font-family="monospace">SEN0465 / MQ-2</text>
+
+                <!-- wires -->
+                <line x1="65"  y1="148" x2="380" y2="120"
+                      stroke="#ef4444" stroke-width="2"/>
+                <line x1="125" y1="148" x2="380" y2="135"
+                      stroke="#94a3b8" stroke-width="2"/>
+                <path d="M 110,222 C 200,260 320,260 380,200"
+                      stroke="#22d3ee" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <polygon points="378,194 384,202 374,206" fill="#22d3ee"/>
+                <text x="240" y="258" text-anchor="middle" fill="#22d3ee"
+                      font-size="11" font-family="monospace" font-weight="700">analog · P1</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>How to wire</h3>
+            <ol class="steps">
+              <li>Plug a Gravity 3-pin cable: <strong>red → 3V3</strong>,
+                  <strong>black → GND</strong>, <strong>blue/yellow → P1</strong>.</li>
+              <li>Pre-heat the sensor for ~30 s on first power-up — readings drift
+                  until the heater stabilises.</li>
+              <li>Use <code>pins.analogReadPin(AnalogPin.P1)</code> and pick a threshold
+                  (try 400–600) to fire your alarm.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h3>MakeCode (TypeScript)</h3>
+            <div class="code-wrap">
+              <button class="code-copy" data-copy>Copy</button>
+<pre class="code">// Read gas sensor on P1, alarm when value > 500
+let threshold = 500
+basic.forever(function () {
+    let g = pins.analogReadPin(AnalogPin.P1)
+    serial.writeLine("GAS:" + g)
+    if (g &gt; threshold) {
+        basic.showIcon(IconNames.Skull)
+        music.playTone(Note.C5, 150)
+    } else {
+        basic.showIcon(IconNames.Yes)
+    }
+    basic.pause(200)
+})</pre>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Test it · Status</h3>
+            <div class="row" style="margin-bottom:10px">
+              <button class="btn primary" data-test="gas-poll">▶ Poll P1 reading</button>
+              <button class="btn" data-test="gas-stream">Subscribe stream</button>
+            </div>
+            <div class="status" id="status-gas" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────── COLOR SENSOR ───────────── -->
+      <section class="pane" data-pane="color">
+        <div class="meta-row">
+          <span class="chip i2c">I²C 0x29</span>
+          <span class="chip pin">SDA → P20</span>
+          <span class="chip pin">SCL → P19</span>
+          <span class="chip stub" id="chip-color">stub</span>
+        </div>
+        <h2>Color Sensor · TCS34725 RGB + Clear</h2>
+        <div class="stage-sub">Senses RGB + clear-channel light over I²C
+          (address <code>0x29</code>). Has an on-board white LED for consistent illumination.
+          Use it for sorting, line colour ID or "what colour is this?" games.</div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h3>Schematic</h3>
+            <div class="schematic" aria-label="Maqueen with TCS34725 color sensor on I2C">
+              <svg viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg" role="img">
+                <rect x="20" y="60" width="280" height="180" rx="10"
+                      fill="#0a1018" stroke="#22d3ee" stroke-width="2"/>
+                <text x="160" y="84" text-anchor="middle" fill="#22d3ee"
+                      font-size="14" font-weight="700" font-family="monospace">MAQUEEN LITE v4</text>
+                <text x="160" y="100" text-anchor="middle" fill="#94a3b8" font-size="10"
+                      font-family="monospace">I²C bus (Gravity port)</text>
+                <g font-family="monospace" font-size="10" fill="#e6edf3">
+                  <rect x="60"  y="200" width="50" height="22" fill="#fbbf24" opacity=".25"
+                        stroke="#fbbf24" stroke-width="2"/>
+                  <text x="85"  y="215" text-anchor="middle" fill="#fbbf24" font-weight="700">SDA P20</text>
+                  <rect x="120" y="200" width="50" height="22" fill="#fbbf24" opacity=".25"
+                        stroke="#fbbf24" stroke-width="2"/>
+                  <text x="145" y="215" text-anchor="middle" fill="#fbbf24" font-weight="700">SCL P19</text>
+                  <rect x="180" y="200" width="50" height="22" fill="#ef4444" opacity=".4"/>
+                  <text x="205" y="215" text-anchor="middle" fill="#fff">3V3</text>
+                  <rect x="240" y="200" width="50" height="22" fill="#94a3b8" opacity=".4"/>
+                  <text x="265" y="215" text-anchor="middle" fill="#fff">GND</text>
+                </g>
+
+                <!-- Color sensor breakout -->
+                <rect x="360" y="90" width="140" height="130" rx="8"
+                      fill="#0a1018" stroke="#fbbf24" stroke-width="2"/>
+                <text x="430" y="112" text-anchor="middle" fill="#fbbf24"
+                      font-size="12" font-weight="700">TCS34725</text>
+                <!-- RGB swatches -->
+                <rect x="378" y="125" width="22" height="22" fill="#ef4444"/>
+                <rect x="403" y="125" width="22" height="22" fill="#a3e635"/>
+                <rect x="428" y="125" width="22" height="22" fill="#22d3ee"/>
+                <rect x="453" y="125" width="22" height="22" fill="#ffffff" stroke="#94a3b8"/>
+                <text x="389" y="158" text-anchor="middle" fill="#fff" font-size="9"
+                      font-family="monospace">R</text>
+                <text x="414" y="158" text-anchor="middle" fill="#fff" font-size="9"
+                      font-family="monospace">G</text>
+                <text x="439" y="158" text-anchor="middle" fill="#fff" font-size="9"
+                      font-family="monospace">B</text>
+                <text x="464" y="158" text-anchor="middle" fill="#94a3b8" font-size="9"
+                      font-family="monospace">C</text>
+                <!-- LED ring -->
+                <circle cx="430" cy="190" r="12" fill="none" stroke="#fbbf24"
+                        stroke-width="2" stroke-dasharray="3 2"/>
+                <text x="430" y="194" text-anchor="middle" fill="#fbbf24" font-size="9"
+                      font-family="monospace">LED</text>
+                <text x="430" y="214" text-anchor="middle" fill="#94a3b8" font-size="9"
+                      font-family="monospace">addr 0x29</text>
+
+                <!-- I2C wire bundle -->
+                <line x1="85"  y1="222" x2="85"  y2="252"
+                      stroke="#fbbf24" stroke-width="2"/>
+                <line x1="145" y1="222" x2="145" y2="252"
+                      stroke="#fbbf24" stroke-width="2"/>
+                <path d="M 85,252 L 380,252 L 380,220"
+                      stroke="#fbbf24" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <polygon points="376,224 384,224 380,216" fill="#fbbf24"/>
+                <text x="230" y="248" text-anchor="middle" fill="#fbbf24"
+                      font-size="11" font-family="monospace" font-weight="700">SDA / SCL</text>
+
+                <line x1="205" y1="222" x2="205" y2="240"
+                      stroke="#ef4444" stroke-width="2"/>
+                <line x1="265" y1="222" x2="265" y2="240"
+                      stroke="#94a3b8" stroke-width="2"/>
+                <line x1="205" y1="240" x2="395" y2="240"
+                      stroke="#ef4444" stroke-width="2"/>
+                <line x1="265" y1="240" x2="395" y2="240"
+                      stroke="#94a3b8" stroke-width="2"/>
+                <line x1="395" y1="240" x2="395" y2="220"
+                      stroke="#94a3b8" stroke-width="2"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>How to wire</h3>
+            <ol class="steps">
+              <li>Plug a Gravity 4-pin I²C cable from the Maqueen's I²C port to the
+                  TCS34725 breakout.</li>
+              <li>Make sure the breakout's white LED faces the surface you're scanning,
+                  ~10–20 mm above it.</li>
+              <li>Add the <strong>TCS34725</strong> extension in MakeCode and call
+                  <code>tcs34725.start()</code> once at boot.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel">
+            <h3>MakeCode (TypeScript)</h3>
+            <div class="code-wrap">
+              <button class="code-copy" data-copy>Copy</button>
+<pre class="code">// Requires extension: TCS34725 (search "TCS34725" in MakeCode)
+tcs34725.start()
+
+basic.forever(function () {
+    let r = tcs34725.getRed()
+    let g = tcs34725.getGreen()
+    let b = tcs34725.getBlue()
+    serial.writeLine("RGB:" + r + "," + g + "," + b)
+    // Show the dominant channel as an icon
+    if (r &gt; g &amp;&amp; r &gt; b) basic.showString("R")
+    else if (g &gt; r &amp;&amp; g &gt; b) basic.showString("G")
+    else basic.showString("B")
+    basic.pause(400)
+})</pre>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Test it · Status</h3>
+            <div class="row" style="margin-bottom:10px">
+              <button class="btn primary" data-test="color-poll">▶ Read RGB once</button>
+              <button class="btn" data-test="color-led">Toggle LED</button>
+            </div>
+            <div class="status" id="status-color" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="stop-row">
+        <span>Press <kbd>Esc</kbd> to clear the active status panel.</span>
+        <span>All four mods are <span class="chip stub">stub</span> — commands log only
+              until the firmware support lands.</span>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<script>
+/* ===================================================================
+ *  Mod Lab — wiring guide + Test-it stubs for hardware add-ons
+ * =================================================================== */
+
+/* ---------- BLE plumbing (uses ble-shim hooks; ble.js is locked) ---------- */
+function isBleConnected() {
+  return (typeof isConnected !== 'undefined') && !!isConnected;
+}
+function sendVerb(verb) {
+  // Stub-friendly: returns true if a real BLE write happened, false otherwise.
+  try {
+    if (window.bleScheduler && typeof bleScheduler.send === 'function') {
+      bleScheduler.send(verb);
+      return true;
+    }
+    if (typeof sendLine === 'function' && isBleConnected()) {
+      sendLine(verb);
+      return true;
+    }
+  } catch (e) {
+    console.warn('[mod-lab] sendVerb failed', e);
+  }
+  return false;
+}
+function subscribeRx(cb) {
+  window.RobiBle = window.RobiBle || {};
+  window.RobiBle.onRxLine = cb;
+}
+
+/* ---------- Tabs ---------- */
+const TABS = ['servo2','oled','gas','color'];
+function showTab(name) {
+  if (!TABS.includes(name)) name = 'servo2';
+  document.querySelectorAll('.cat-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.tab === name)
+  );
+  document.querySelectorAll('.pane').forEach(p =>
+    p.classList.toggle('active', p.dataset.pane === name)
+  );
+}
+
+/* ---------- Status panels ---------- */
+function ts() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+function logTo(panelId, msg, kind) {
+  const el = document.getElementById(panelId);
+  if (!el) return;
+  const line = document.createElement('div');
+  line.className = 'line ' + (kind || '');
+  line.innerHTML = `<span class="ts">${ts()}</span>${msg}`;
+  el.appendChild(line);
+  // Cap to last 40 lines
+  while (el.children.length > 40) el.removeChild(el.firstChild);
+  el.scrollTop = el.scrollHeight;
+  // Mirror to lab-logger when present
+  if (window.LabLogger && typeof LabLogger.addLogLine === 'function') {
+    LabLogger.addLogLine(`[${panelId}] ${stripHtml(msg)}`, kind || 'info');
+  }
+}
+function stripHtml(s) { return String(s).replace(/<[^>]+>/g, ''); }
+
+/* ---------- Stub-or-live BLE wrapper ---------- */
+// Every mod's commands are stubs — the firmware doesn't implement these yet.
+// We try to send (so when firmware lands the call site won't change) and we
+// always log a "would send" line so the demo is informative.
+function tryStubSend(verb, panelId, label) {
+  const sent = sendVerb(verb);
+  if (sent) {
+    logTo(panelId, `→ ${escapeHtml(verb)}  <span style="color:var(--muted)">(${label} · sent over BLE)</span>`, 'tx');
+  } else if (isBleConnected()) {
+    logTo(panelId, `[stub] would send: <code>${escapeHtml(verb)}</code> — firmware doesn't accept it yet`, 'warn');
+  } else {
+    logTo(panelId, `[stub] would send: <code>${escapeHtml(verb)}</code> — connect first to try live`, 'warn');
+  }
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+/* ---------- Test-it dispatch ---------- */
+const TESTS = {
+  // 2nd Servo — we send M2:angle (stub verb) and a sweep would be the firmware's job
+  'servo2': (panelId) => {
+    logTo(panelId, 'Sweep 0 → 180 (steps of 30°) on P15', 'tx');
+    [0,30,60,90,120,150,180].forEach((a,i) => {
+      setTimeout(() => tryStubSend(`SERVO2:${a}`, panelId, `angle ${a}°`), i * 250);
+    });
+  },
+  'servo2-center': (panelId) =>
+    tryStubSend('SERVO2:90', panelId, 'centre 90°'),
+
+  // OLED
+  'oled-print': (panelId) =>
+    tryStubSend('OLED:PRINT,Hello Maqueen!', panelId, 'print line'),
+  'oled-clear': (panelId) =>
+    tryStubSend('OLED:CLEAR', panelId, 'clear screen'),
+
+  // Gas
+  'gas-poll': (panelId) =>
+    tryStubSend('GAS:POLL', panelId, 'one-shot read'),
+  'gas-stream': (panelId) => {
+    tryStubSend('GAS:STREAM,1', panelId, 'subscribe @5 Hz');
+    // Fake a few RX lines so the panel shows what to expect
+    if (!isBleConnected()) {
+      [120, 145, 162, 410, 588].forEach((v,i) =>
+        setTimeout(() => logTo(panelId,
+          `← <span style="color:var(--muted)">(mock)</span> GAS:${v}`, 'rx'), 350 + i*350));
+    }
+  },
+
+  // Color
+  'color-poll': (panelId) => {
+    tryStubSend('COLOR:READ', panelId, 'read once');
+    if (!isBleConnected()) {
+      setTimeout(() => logTo(panelId,
+        '← <span style="color:var(--muted)">(mock)</span> RGB:178,42,55  → likely RED', 'rx'), 400);
+    }
+  },
+  'color-led': (panelId) =>
+    tryStubSend('COLOR:LED,TOGGLE', panelId, 'toggle illumination LED'),
+};
+
+/* ---------- Boot ---------- */
+window.addEventListener('DOMContentLoaded', () => {
+
+  // Tab clicks
+  document.querySelectorAll('.cat-tab').forEach(t => {
+    t.addEventListener('click', () => showTab(t.dataset.tab));
+  });
+
+  // Test buttons
+  document.querySelectorAll('button[data-test]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.test;
+      const pane = btn.closest('.pane');
+      const panelId = 'status-' + (pane ? pane.dataset.pane : 'servo2');
+      const fn = TESTS[k];
+      if (fn) fn(panelId);
+      else logTo(panelId, `Unknown test: ${escapeHtml(k)}`, 'err');
+    });
+  });
+
+  // Copy buttons
+  document.querySelectorAll('.code-copy').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const pre = btn.parentElement.querySelector('pre.code');
+      if (!pre) return;
+      try {
+        await navigator.clipboard.writeText(pre.innerText);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.classList.add('ok');
+        setTimeout(() => { btn.textContent = orig; btn.classList.remove('ok'); }, 1300);
+      } catch (e) {
+        btn.textContent = 'Copy failed';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+      }
+    });
+  });
+
+  // Connect button — re-uses ble.js bare-name globals
+  const connectBtn    = document.getElementById('connectBtn');
+  const disconnectBtn = document.getElementById('disconnectBtn');
+  const connBar       = document.getElementById('connBar');
+  const connText      = document.getElementById('connText');
+
+  connectBtn.addEventListener('click', async () => {
+    try {
+      if (typeof connect === 'function') await connect();
+      else alert('BLE driver missing — labs/ble-shim.js + js/ble.js must load.');
+    } catch (e) { alert('Connect failed: ' + e.message); }
+  });
+  disconnectBtn.addEventListener('click', () => {
+    try { if (typeof disconnect === 'function') disconnect(); } catch (e) {}
+  });
+
+  // Status hook — ble-shim.js calls this on every state change
+  window.RobiBle = window.RobiBle || {};
+  window.RobiBle.onStatus = (connected, name) => {
+    connBar.classList.toggle('connected', !!connected);
+    connText.textContent = connected
+      ? `Connected${name ? ' · ' + name : ''}`
+      : 'Disconnected';
+    connectBtn.style.display    = connected ? 'none' : '';
+    disconnectBtn.style.display = connected ? '' : 'none';
+  };
+
+  // RX echo into whichever status panel is active
+  subscribeRx(line => {
+    const active = document.querySelector('.pane.active');
+    if (!active) return;
+    const id = 'status-' + active.dataset.pane;
+    logTo(id, '← ' + escapeHtml(String(line || '').trim()), 'rx');
+  });
+
+  // Esc clears the active status panel
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const active = document.querySelector('.pane.active');
+    if (!active) return;
+    const el = document.getElementById('status-' + active.dataset.pane);
+    if (el) el.innerHTML = '';
+  });
+
+  // Mount the shared lab logger sidebar
+  if (window.LabLogger && typeof LabLogger.mount === 'function') {
+    LabLogger.mount('#labLogger', { surface: 'Mod Lab' });
+  }
+
+  // Welcome lines
+  TABS.forEach(t => logTo('status-' + t,
+    'Ready — connect the robot then hit a Test it button.', 'warn'));
+});
+</script>
+</body>
+</html>

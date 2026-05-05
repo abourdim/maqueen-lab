@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>CAD Lab · Maqueen Lab</title>
+<meta name="description" content="Gallery of 3D-printable accessories for the Maqueen Lite robot — claw, mounts, hats, holders. STL downloads coming soon." />
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<style>
+  /* ── palette: cyan / amber / neon / red / white only ── */
+  :root {
+    --panel:  var(--bg-card,  #0f1620);
+    --panel2: var(--bg-soft,  #0a1018);
+    --border: var(--border,   #1f2a3a);
+    --text:   var(--text,     #e6edf3);
+    --muted:  var(--steel,    #94a3b8);
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+  }
+
+  body { margin: 0; min-height: 100vh; background: var(--bg, #0a1018); color: var(--text); font-family: var(--font-body, system-ui, sans-serif); }
+  .lab-wrap { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  /* HERO */
+  .lab-hero { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 18px 12px 12px; }
+  @media (max-width: 620px) { .lab-hero { grid-template-columns: 1fr; text-align: center; } }
+  .lab-hero h1 {
+    font-family: var(--font-display, inherit);
+    color: var(--cyan);
+    font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+    margin: 0 0 6px;
+    letter-spacing: 0.02em;
+  }
+  .lab-hero p { color: var(--muted); margin: 0; max-width: 720px; line-height: 1.5; }
+  .lab-hero .lead-icon { color: var(--amber); margin-right: 6px; }
+
+  .pin-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    background: var(--panel);
+    border: 2px solid var(--amber);
+    border-radius: 999px;
+    color: var(--amber);
+    font-family: var(--font-tech, 'Orbitron', monospace);
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    box-shadow: 0 0 0 0 transparent;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .pin-badge.has-pins { box-shadow: 0 0 16px color-mix(in srgb, var(--amber) 40%, transparent); }
+  .pin-badge .pin-ico { font-size: 1.1rem; }
+  .pin-badge .pin-num { color: var(--text); background: var(--panel2); padding: 2px 9px; border-radius: 999px; min-width: 26px; text-align: center; }
+
+  /* FILTER CHIPS */
+  .filter-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin: 18px 0 18px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    align-items: center;
+  }
+  .filter-row .filter-label {
+    color: var(--muted);
+    font-family: var(--font-tech, monospace);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-right: 4px;
+  }
+  .chip {
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: var(--panel2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.12s;
+    font-family: inherit;
+  }
+  .chip:hover { border-color: var(--cyan); color: var(--cyan); }
+  .chip.active {
+    background: var(--cyan);
+    border-color: var(--cyan);
+    color: #0a1018;
+    box-shadow: 0 0 12px color-mix(in srgb, var(--cyan) 35%, transparent);
+  }
+  .chip .count {
+    margin-left: 6px;
+    font-size: 0.72rem;
+    opacity: 0.75;
+    font-weight: 700;
+  }
+
+  /* CARD GRID */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .cad-card {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+  }
+  .cad-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--cyan);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--cyan) 22%, transparent);
+  }
+  .cad-card .art {
+    background:
+      linear-gradient(135deg,
+        color-mix(in srgb, var(--cyan) 8%, transparent),
+        color-mix(in srgb, var(--neon) 6%, transparent)),
+      var(--panel2);
+    border-bottom: 1px solid var(--border);
+    aspect-ratio: 4 / 3;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cad-card .art svg { width: 80%; height: 80%; max-width: 220px; max-height: 160px; }
+  .cad-card .cat-badge {
+    position: absolute;
+    top: 10px; left: 10px;
+    font-family: var(--font-tech, monospace);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--panel) 90%, transparent);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .cad-card .cat-badge.mounts      { color: var(--cyan);  border-color: color-mix(in srgb, var(--cyan)  40%, var(--border)); }
+  .cad-card .cat-badge.add-ons     { color: var(--neon);  border-color: color-mix(in srgb, var(--neon)  40%, var(--border)); }
+  .cad-card .cat-badge.cosmetic    { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, var(--border)); }
+  .cad-card .cat-badge.performance { color: var(--red);   border-color: color-mix(in srgb, var(--red)   40%, var(--border)); }
+
+  .cad-card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .cad-card h3 { margin: 0; color: var(--text); font-size: 1.05rem; line-height: 1.25; font-family: var(--font-display, inherit); }
+  .cad-card .desc { color: var(--muted); font-size: 0.84rem; line-height: 1.45; margin: 0; }
+
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: var(--font-tech, monospace);
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+  .specs span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .specs .k { color: var(--muted); }
+  .specs .v { color: var(--text); font-weight: 700; }
+  .specs .v.cyan  { color: var(--cyan); }
+  .specs .v.amber { color: var(--amber); }
+  .specs .v.neon  { color: var(--neon); }
+  .stars { color: var(--amber); letter-spacing: 1px; }
+  .stars .off { color: color-mix(in srgb, var(--muted) 50%, transparent); }
+
+  .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+  .btn {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    font-family: inherit;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.12s;
+  }
+  .btn-stl {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    position: relative;
+  }
+  .btn-stl[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    border-style: dashed;
+  }
+  .btn-stl:not([aria-disabled="true"]):hover { background: var(--cyan); color: #0a1018; }
+  .btn-stl::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0a1018;
+    color: var(--amber);
+    border: 1px solid var(--amber);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-family: var(--font-tech, monospace);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+    z-index: 5;
+  }
+  .btn-stl[aria-disabled="true"]:hover::after { opacity: 1; }
+
+  .btn-pin {
+    flex: 0 0 auto;
+    width: 44px;
+    border-color: var(--border);
+    color: var(--muted);
+    font-size: 1rem;
+    padding: 9px 0;
+  }
+  .btn-pin:hover { border-color: var(--amber); color: var(--amber); }
+  .btn-pin.pinned {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #0a1018;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--amber) 50%, transparent);
+  }
+
+  /* MODAL */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: color-mix(in srgb, #000 70%, transparent);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 18px;
+    animation: fadein 0.18s ease;
+  }
+  .modal-backdrop.open { display: flex; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+  .modal {
+    background: var(--panel);
+    border: 2px solid var(--cyan);
+    border-radius: 16px;
+    max-width: 720px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 12px; right: 12px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--panel2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    z-index: 2;
+  }
+  .modal-close:hover { border-color: var(--red); color: var(--red); }
+
+  .modal-art {
+    background:
+      linear-gradient(135deg,
+        color-mix(in srgb, var(--cyan) 12%, transparent),
+        color-mix(in srgb, var(--neon) 8%, transparent)),
+      var(--panel2);
+    border-bottom: 1px solid var(--border);
+    padding: 24px;
+    display: flex; align-items: center; justify-content: center;
+    aspect-ratio: 16 / 9;
+  }
+  .modal-art svg { width: 70%; height: 100%; max-height: 280px; }
+  .modal-body { padding: 20px 24px 22px; }
+  .modal-body h2 { margin: 0 0 6px; color: var(--cyan); font-family: var(--font-display, inherit); font-size: 1.55rem; }
+  .modal-body .modal-cat {
+    display: inline-block;
+    font-family: var(--font-tech, monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+  }
+  .modal-body .modal-desc { color: var(--text); line-height: 1.55; margin: 0 0 16px; font-size: 0.95rem; }
+
+  .modal-specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+  .modal-specs .spec-cell {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .modal-specs .spec-cell .lbl { color: var(--muted); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; font-family: var(--font-tech, monospace); }
+  .modal-specs .spec-cell .val { color: var(--text); font-weight: 800; font-size: 1.05rem; margin-top: 4px; font-family: var(--font-tech, monospace); }
+  .modal-specs .spec-cell .val.cyan  { color: var(--cyan); }
+  .modal-specs .spec-cell .val.amber { color: var(--amber); }
+  .modal-specs .spec-cell .val.neon  { color: var(--neon); }
+
+  .pairs-block {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .pairs-block h4 {
+    margin: 0 0 8px;
+    color: var(--neon);
+    font-family: var(--font-tech, monospace);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .pairs-block .pair-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pairs-block .pair-list a {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--cyan);
+    text-decoration: none;
+    font-size: 0.78rem;
+  }
+  .pairs-block .pair-list a:hover { border-color: var(--cyan); }
+  .pairs-block .pair-list .none { color: var(--muted); font-size: 0.78rem; font-style: italic; }
+
+  .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .modal-actions .btn { flex: 1; min-width: 140px; padding: 11px 14px; font-size: 0.88rem; }
+
+  /* FOOTER */
+  .lab-footer {
+    margin-top: 36px;
+    padding: 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    border-top: 1px dashed var(--border);
+  }
+  .lab-footer a { color: var(--cyan); text-decoration: none; font-weight: 700; }
+  .lab-footer a:hover { color: var(--neon); text-decoration: underline; }
+
+  .empty-state {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1.5px dashed var(--border);
+    border-radius: 14px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wd-band wd-band-top"></div>
+<header class="wd-header">
+  <div class="title-block">
+    <div class="logo-mark">▣</div>
+    <div>
+      <h1 class="brand">🧊 CAD Lab</h1>
+      <div class="subtitle">3D-printable accessories for your Maqueen Lite — bring your bot to life.</div>
+    </div>
+  </div>
+  <div class="wd-header-right">
+    <a href="index.html"        class="wd-select" style="text-decoration:none;">← Labs Hub</a>
+    <a href="../index.html"     class="wd-select" style="text-decoration:none;">🤖 Robot App</a>
+  </div>
+</header>
+
+<main class="lab-wrap">
+
+  <section class="lab-hero">
+    <div>
+      <h1>CAD Lab</h1>
+      <p><span class="lead-icon">▸</span>Eight printable upgrades for your Maqueen — gripper claws, sensor mounts, parade hats, and more. Pick what you want, pin it to your list, and we'll ship STL files soon.</p>
+    </div>
+    <div class="pin-badge" id="pinBadge" title="Items you've pinned to your build list">
+      <span class="pin-ico">📌</span>
+      <span>PINNED</span>
+      <span class="pin-num" id="pinCount">0</span>
+    </div>
+  </section>
+
+  <div class="filter-row" role="tablist" aria-label="Filter by category">
+    <span class="filter-label">Filter:</span>
+    <button type="button" class="chip active" data-filter="all">All <span class="count" data-count="all">8</span></button>
+    <button type="button" class="chip" data-filter="mounts">Mounts <span class="count" data-count="mounts">0</span></button>
+    <button type="button" class="chip" data-filter="add-ons">Add-ons <span class="count" data-count="add-ons">0</span></button>
+    <button type="button" class="chip" data-filter="cosmetic">Cosmetic <span class="count" data-count="cosmetic">0</span></button>
+    <button type="button" class="chip" data-filter="performance">Performance <span class="count" data-count="performance">0</span></button>
+  </div>
+
+  <section class="card-grid" id="cardGrid"><!-- populated by JS --></section>
+  <div class="empty-state" id="emptyState" hidden>No items match this filter.</div>
+
+  <footer class="lab-footer">
+    Got your own design?
+    <a href="mailto:design@workshop-diy.org?subject=CAD%20Lab%20submission">Submit your design — fork this gallery →</a>
+  </footer>
+</main>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="modal" id="modal">
+    <button type="button" class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <div class="modal-art" id="modalArt"></div>
+    <div class="modal-body">
+      <span class="modal-cat" id="modalCat"></span>
+      <h2 id="modalTitle"></h2>
+      <p class="modal-desc" id="modalDesc"></p>
+
+      <div class="modal-specs" id="modalSpecs"></div>
+
+      <div class="pairs-block">
+        <h4>▸ Pairs with</h4>
+        <div class="pair-list" id="modalPairs"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-pin" id="modalPin" aria-pressed="false">📌 <span id="modalPinLabel">Pin to my list</span></button>
+        <a href="#" class="btn btn-stl" id="modalStl" aria-disabled="true" data-tooltip="STL upload pending — check back soon">⬇ Download STL (coming soon)</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   CAD Lab — static gallery of 8 printable bot accessories.
+   No BLE; no network. Pins live in localStorage("cad-pinned").
+   ───────────────────────────────────────────────────────────── */
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'cad-pinned';
+
+  // ── Reusable SVG primitives ──
+  // Each accessory has its own inline SVG illustration. Style is
+  // flat-isometric / silhouette: thin strokes, two accent colors,
+  // no photoreal shading. Aim is "kit catalog" recognizability.
+  const ART = {
+    'servo-claw': `
+      <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- servo body -->
+        <rect x="78" y="92" width="44" height="42" rx="4" fill="none" stroke="#22d3ee" stroke-width="2"/>
+        <rect x="86" y="98" width="28" height="6" fill="#22d3ee" opacity="0.35"/>
+        <circle cx="100" cy="118" r="6" fill="#fbbf24"/>
+        <!-- horn / pivot -->
+        <line x1="100" y1="92" x2="100" y2="78" stroke="#a3e635" stroke-width="2"/>
+        <circle cx="100" cy="78" r="5" fill="#a3e635"/>
+        <!-- left finger -->
+        <path d="M100 78 L78 56 L62 32 L50 32 L50 42 L66 60 L84 80" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="50" cy="36" r="3" fill="#fbbf24"/>
+        <!-- right finger -->
+        <path d="M100 78 L122 56 L138 32 L150 32 L150 42 L134 60 L116 80" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="150" cy="36" r="3" fill="#fbbf24"/>
+        <!-- pivot pins -->
+        <circle cx="84" cy="80" r="2.5" fill="#a3e635"/>
+        <circle cx="116" cy="80" r="2.5" fill="#a3e635"/>
+      </svg>`,
+
+    'sensor-mount': `
+      <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- L-bracket plate -->
+        <path d="M40 110 L40 50 L120 50 L120 70 L60 70 L60 110 Z" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- lego studs -->
+        <circle cx="55" cy="85" r="4" fill="none" stroke="#a3e635" stroke-width="1.5"/>
+        <circle cx="55" cy="100" r="4" fill="none" stroke="#a3e635" stroke-width="1.5"/>
+        <circle cx="75" cy="62" r="4" fill="none" stroke="#a3e635" stroke-width="1.5"/>
+        <circle cx="95" cy="62" r="4" fill="none" stroke="#a3e635" stroke-width="1.5"/>
+        <circle cx="115" cy="62" r="4" fill="none" stroke="#a3e635" stroke-width="1.5"/>
+        <!-- I2C sensor on top -->
+        <rect x="130" y="40" width="40" height="22" rx="2" fill="none" stroke="#fbbf24" stroke-width="2"/>
+        <circle cx="140" cy="51" r="3" fill="#fbbf24"/>
+        <rect x="148" y="46" width="16" height="4" fill="#fbbf24" opacity="0.5"/>
+        <rect x="148" y="52" width="16" height="4" fill="#fbbf24" opacity="0.5"/>
+        <!-- I2C wires -->
+        <path d="M150 62 Q140 70 125 80 L125 95" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <text x="100" y="125" text-anchor="middle" font-family="monospace" font-size="9" fill="#94a3b8">I²C</text>
+      </svg>`,
+
+    'fpv-phone-holder': `
+      <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- bot platform -->
+        <rect x="50" y="115" width="100" height="14" rx="3" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+        <!-- vertical mast -->
+        <line x1="100" y1="115" x2="100" y2="65" stroke="#22d3ee" stroke-width="3"/>
+        <!-- top crossbar -->
+        <line x1="60" y1="65" x2="140" y2="65" stroke="#22d3ee" stroke-width="3"/>
+        <!-- clamp arms -->
+        <path d="M60 65 L60 50 L70 50" fill="none" stroke="#a3e635" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M140 65 L140 50 L130 50" fill="none" stroke="#a3e635" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- phone -->
+        <rect x="68" y="20" width="64" height="36" rx="4" fill="none" stroke="#fbbf24" stroke-width="2"/>
+        <rect x="74" y="26" width="52" height="24" rx="2" fill="#fbbf24" opacity="0.18"/>
+        <circle cx="100" cy="38" r="2" fill="#fbbf24"/>
+        <!-- camera cone -->
+        <path d="M100 56 L88 80 L112 80 Z" fill="none" stroke="#a3e635" stroke-width="1" stroke-dasharray="2 2" opacity="0.7"/>
+      </svg>`,
+
+    'parade-hat': `
+      <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- bot top dome -->
+        <ellipse cx="100" cy="115" rx="55" ry="12" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="55" y="90" width="90" height="22" rx="6" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+        <!-- swap interface ring -->
+        <ellipse cx="100" cy="90" rx="34" ry="6" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="3 2"/>
+        <!-- the hat (top hat style) -->
+        <path d="M70 90 L70 84 L130 84 L130 90 Z" fill="#a3e635" opacity="0.25" stroke="#a3e635" stroke-width="2"/>
+        <rect x="80" y="40" width="40" height="44" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <rect x="80" y="56" width="40" height="6" fill="#fbbf24" opacity="0.6"/>
+        <!-- swap arrows hint -->
+        <path d="M30 70 L20 76 L30 82" fill="none" stroke="#a3e635" stroke-width="1.5"/>
+        <path d="M170 70 L180 76 L170 82" fill="none" stroke="#a3e635" stroke-width="1.5"/>
+        <text x="100" y="32" text-anchor="middle" font-family="monospace" font-size="8" fill="#94a3b8">8 styles</text>
+      </svg>`,
+
+    'bumper-ring': `
+      <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- outer ring -->
+        <ellipse cx="100" cy="80" rx="78" ry="42" fill="none" stroke="#fbbf24" stroke-width="3"/>
+        <!-- inner channel (foam slot) -->
+        <ellipse cx="100" cy="80" rx="68" ry="34" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <!-- bot inside -->
+        <rect x="68" y="60" width="64" height="40" rx="6" fill="none" stroke="#22d3ee" stroke-width="2"/>
+        <circle cx="80" cy="100" r="6" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+        <circle cx="120" cy="100" r="6" fill="none" stroke="#22d3ee" stroke-width="1.5"/>
+        <circle cx="100" cy="80" r="5" fill="#a3e635"/>
+        <!-- impact sparks -->
+        <path d="M22 80 L12 76 M22 80 L12 84 M22 80 L14 80" stroke="#a3e635" stroke-width="1.5"/>
+        <path d="M178 80 L188 76 M178 80 L188 84 M178 80 L186 80" stroke="#a3e635" stroke-width="1.5"/>
+      </svg>`,
+
+    'battery-doubler': `
+      <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- bot -->
+        <rect x="40" y="80" width="80" height="42" rx="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+        <!-- primary battery (built-in) -->
+        <rect x="48" y="92" width="40" height="20" rx="2" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+        <rect x="86" y="98" width="3" height="8" fill="#94a3b8"/>
+        <!-- clip-on cradle for second battery -->
+        <path d="M120 80 L120 60 L188 60 L188 122 L120 122" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- second battery -->
+        <rect x="130" y="74" width="50" height="34" rx="3" fill="#a3e635" opacity="0.18" stroke="#a3e635" stroke-width="2"/>
+        <rect x="178" y="84" width="4" height="14" fill="#a3e635"/>
+        <!-- cable bridging -->
+        <path d="M120 92 Q124 100 130 92" fill="none" stroke="#fbbf24" stroke-width="2"/>
+        <!-- bolt icon -->
+        <path d="M150 84 L146 96 L154 96 L150 108" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/>
+        <text x="100" y="138" text-anchor="middle" font-family="monospace" font-size="8" fill="#94a3b8">2× runtime</text>
+      </svg>`,
+
+    'pen-adapter': `
+      <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- bot underside hint -->
+        <rect x="40" y="30" width="120" height="40" rx="4" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+        <!-- clamp body -->
+        <path d="M85 70 L85 95 L115 95 L115 70" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- clamp screws -->
+        <circle cx="92" cy="78" r="2.5" fill="#fbbf24"/>
+        <circle cx="108" cy="78" r="2.5" fill="#fbbf24"/>
+        <!-- pen -->
+        <rect x="96" y="50" width="8" height="62" rx="1" fill="#a3e635" opacity="0.3" stroke="#a3e635" stroke-width="1.5"/>
+        <polygon points="96,112 104,112 100,128" fill="#a3e635"/>
+        <!-- ink trail -->
+        <path d="M60 138 Q80 132 100 138 Q120 144 140 138" fill="none" stroke="#a3e635" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- pen cap detail -->
+        <rect x="94" y="46" width="12" height="6" fill="#fbbf24" opacity="0.6"/>
+      </svg>`,
+
+    'cable-comb': `
+      <svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- bot back -->
+        <rect x="30" y="40" width="50" height="70" rx="3" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+        <!-- comb body -->
+        <rect x="80" y="40" width="80" height="70" rx="4" fill="none" stroke="#22d3ee" stroke-width="2.5"/>
+        <!-- 4 channels -->
+        <line x1="80" y1="58" x2="160" y2="58" stroke="#22d3ee" stroke-width="1.5"/>
+        <line x1="80" y1="74" x2="160" y2="74" stroke="#22d3ee" stroke-width="1.5"/>
+        <line x1="80" y1="90" x2="160" y2="90" stroke="#22d3ee" stroke-width="1.5"/>
+        <!-- cables -->
+        <path d="M80 50 Q120 50 160 50" fill="none" stroke="#a3e635" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M80 66 Q120 66 160 66" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M80 82 Q120 82 160 82" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M80 98 Q120 98 160 98" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- channel labels -->
+        <text x="170" y="53" font-family="monospace" font-size="7" fill="#94a3b8">1</text>
+        <text x="170" y="69" font-family="monospace" font-size="7" fill="#94a3b8">2</text>
+        <text x="170" y="85" font-family="monospace" font-size="7" fill="#94a3b8">3</text>
+        <text x="170" y="101" font-family="monospace" font-size="7" fill="#94a3b8">4</text>
+      </svg>`,
+  };
+
+  // ── Catalog: 8 items, slugs are stable identifiers ──
+  // Categories used: mounts | add-ons | cosmetic | performance.
+  // "pairs" reference other labs by display name (no hard links).
+  const ITEMS = [
+    {
+      slug: 'servo-claw',
+      name: 'Servo Claw',
+      tagline: '2-finger gripper that mounts on the Maqueen\'s front servo.',
+      desc: 'A printable parallel-jaw gripper that bolts onto your Maqueen\'s front servo horn. Two interlocking fingers open and close as the servo sweeps 0–180°, perfect for grabbing foam balls, paper cups, or your sibling\'s LEGO minifigs. Tuned for PETG so the joints stay snappy without cracking.',
+      cat: 'add-ons',
+      filament: 'PETG',
+      time: '2h 40m',
+      supports: 'Yes',
+      parts: 5,
+      diff: 4,
+      pairs: ['Servo Lab', 'Co-Pilot Lab', 'Joystick Lab'],
+    },
+    {
+      slug: 'sensor-mount',
+      name: 'Sensor Mount',
+      tagline: 'Universal Lego-pin-compatible bracket for I²C sensors.',
+      desc: 'A flat L-bracket with a 5×3 grid of LEGO-Technic-compatible holes on the bottom and a standard 0.1" hole pattern on the riser. Snap any I²C breakout (BME280, VL53, OLED, you name it) onto the top, click the bracket onto your bot, and route the wires through the side slot. Designed for PLA — no supports needed.',
+      cat: 'mounts',
+      filament: 'PLA',
+      time: '1h 15m',
+      supports: 'No',
+      parts: 1,
+      diff: 1,
+      pairs: ['Distance Lab', 'Vision Lab', 'IR Lab'],
+    },
+    {
+      slug: 'fpv-phone-holder',
+      name: 'FPV Phone Holder',
+      tagline: 'Clamp that holds a phone above the bot for top-down camera.',
+      desc: 'Stand your phone vertically 12 cm above the bot for a clean top-down view of the playfield. The mast snap-fits into the rear screw holes, and a sprung clamp grips phones 65–85 mm wide. Pair it with your phone\'s record screen to film replays, or stream FPV to the Vision Lab.',
+      cat: 'add-ons',
+      filament: 'PETG',
+      time: '3h 20m',
+      supports: 'Yes',
+      parts: 4,
+      diff: 3,
+      pairs: ['Vision Lab', 'Cockpit Lab', 'Joystick Lab'],
+    },
+    {
+      slug: 'parade-hat',
+      name: 'Parade Hat',
+      tagline: 'Decorative top piece, swappable (8 styles via interchangeable lid).',
+      desc: 'Give your Maqueen some flair. A magnetic base ring sticks to the top of the bot, and any of the 8 hat lids (top hat, fez, party cone, crown, beret, sombrero, cowboy, beanie) snaps right on. Print one base, mix and match the lids — perfect for show-and-tell day.',
+      cat: 'cosmetic',
+      filament: 'PLA',
+      time: '4h 10m',
+      supports: 'No',
+      parts: 9,
+      diff: 2,
+      pairs: ['Lights Lab', 'Music Lab'],
+    },
+    {
+      slug: 'bumper-ring',
+      name: 'Bumper Ring',
+      tagline: 'Protective foam-channel ring around the bot\'s perimeter.',
+      desc: 'A printed ring with a U-channel groove that holds 6 mm pipe-insulation foam — your bot can ram into walls, table legs, and other bots without scratches. Three-piece snap-together design so it fits on a standard 200 mm print bed. Pairs nicely with the Sumo or Maze modes.',
+      cat: 'performance',
+      filament: 'PETG',
+      time: '5h 30m',
+      supports: 'No',
+      parts: 3,
+      diff: 3,
+      pairs: ['Joystick Lab', 'IR Lab', 'Distance Lab'],
+    },
+    {
+      slug: 'battery-doubler',
+      name: 'Battery Doubler',
+      tagline: 'Clip-on 2nd-battery cradle for longer runtime.',
+      desc: 'Tired of swapping batteries mid-demo? This cradle clips to the rear of the bot and holds a second 18650 / AA-pack in parallel via a short JST jumper. Roughly doubles your runtime while keeping the bot\'s center of mass low. Includes a printable strain-relief for the cable bridge.',
+      cat: 'performance',
+      filament: 'PETG',
+      time: '3h 50m',
+      supports: 'Yes',
+      parts: 6,
+      diff: 4,
+      pairs: ['Co-Pilot Lab', 'Cockpit Lab'],
+    },
+    {
+      slug: 'pen-adapter',
+      name: 'Pen Adapter',
+      tagline: 'Clamp for a felt-tip pen (used by Drawing Lab on the wishlist).',
+      desc: 'A spring-loaded clamp that holds a Sharpie or felt-tip pen vertically through the center of the bot. Soft-spring downforce keeps the line consistent across uneven surfaces. Drop the pen in, tighten the thumbscrew, drive over a sheet of butcher paper, and watch your bot draw spirographs.',
+      cat: 'add-ons',
+      filament: 'PLA',
+      time: '1h 50m',
+      supports: 'No',
+      parts: 3,
+      diff: 2,
+      pairs: ['Drawing Lab (coming)', 'Joystick Lab'],
+    },
+    {
+      slug: 'cable-comb',
+      name: 'Cable Comb',
+      tagline: '4-channel cable-management piece for the back of the bot.',
+      desc: 'No more spaghetti. This little comb mounts to the back of the bot and routes up to 4 cables (motor, sensor, LED strip, battery jumper) into tidy parallel channels. Print it in transparent PETG to colour-match any setup. Tiny part — 12 minutes flat.',
+      cat: 'mounts',
+      filament: 'PLA',
+      time: '0h 25m',
+      supports: 'No',
+      parts: 1,
+      diff: 1,
+      pairs: ['Battery Doubler', 'Sensor Mount'],
+    },
+  ];
+
+  // ── State ──
+  const state = {
+    filter: 'all',
+    pinned: loadPins(),
+  };
+
+  function loadPins() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return new Set();
+      const arr = JSON.parse(raw);
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch (_) {
+      return new Set();
+    }
+  }
+  function savePins() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.pinned]));
+    } catch (_) { /* quota or private mode — silently ignore */ }
+  }
+
+  // ── Helpers ──
+  function stars(n) {
+    n = Math.max(1, Math.min(5, n | 0));
+    let html = '';
+    for (let i = 0; i < 5; i++) html += i < n ? '★' : '<span class="off">★</span>';
+    return html;
+  }
+  function catLabel(c) {
+    return ({ 'mounts': 'Mounts', 'add-ons': 'Add-on', 'cosmetic': 'Cosmetic', 'performance': 'Performance' })[c] || c;
+  }
+
+  // ── Render: cards ──
+  function renderCards() {
+    const grid = document.getElementById('cardGrid');
+    const empty = document.getElementById('emptyState');
+    const visible = ITEMS.filter(it => state.filter === 'all' || it.cat === state.filter);
+
+    grid.innerHTML = visible.map(it => `
+      <article class="cad-card" data-slug="${it.slug}" data-cat="${it.cat}" tabindex="0" role="button" aria-label="Open details for ${it.name}">
+        <div class="art">
+          <span class="cat-badge ${it.cat}">${catLabel(it.cat)}</span>
+          ${ART[it.slug] || ''}
+        </div>
+        <div class="body">
+          <h3>${it.name}</h3>
+          <p class="desc">${it.tagline}</p>
+          <div class="specs">
+            <span><span class="k">Filament:</span> <span class="v cyan">${it.filament}</span></span>
+            <span><span class="k">Time:</span> <span class="v amber">${it.time}</span></span>
+            <span><span class="k">Supports:</span> <span class="v ${it.supports === 'No' ? 'neon' : ''}">${it.supports}</span></span>
+            <span><span class="k">Parts:</span> <span class="v">${it.parts}</span></span>
+            <span style="grid-column: 1 / -1;"><span class="k">Difficulty:</span> <span class="stars" aria-label="${it.diff} of 5">${stars(it.diff)}</span></span>
+          </div>
+          <div class="card-actions" data-no-modal>
+            <a class="btn btn-stl" href="#" aria-disabled="true" data-stl="${it.slug}.stl"
+               data-tooltip="STL upload pending — check back soon"
+               onclick="event.preventDefault();event.stopPropagation();">⬇ STL (soon)</a>
+            <button type="button" class="btn btn-pin ${state.pinned.has(it.slug) ? 'pinned' : ''}"
+                    data-pin="${it.slug}" aria-pressed="${state.pinned.has(it.slug)}"
+                    aria-label="${state.pinned.has(it.slug) ? 'Unpin' : 'Pin'} ${it.name}">
+              ${state.pinned.has(it.slug) ? '★' : '📌'}
+            </button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+
+    empty.hidden = visible.length > 0;
+  }
+
+  // ── Render: filter chip counts ──
+  function renderCounts() {
+    const counts = { all: ITEMS.length, 'mounts': 0, 'add-ons': 0, 'cosmetic': 0, 'performance': 0 };
+    ITEMS.forEach(it => { if (counts[it.cat] != null) counts[it.cat]++; });
+    document.querySelectorAll('[data-count]').forEach(el => {
+      const k = el.getAttribute('data-count');
+      el.textContent = counts[k] ?? 0;
+    });
+  }
+
+  // ── Render: pin badge ──
+  function renderPinBadge() {
+    const badge = document.getElementById('pinBadge');
+    const num = document.getElementById('pinCount');
+    num.textContent = state.pinned.size;
+    badge.classList.toggle('has-pins', state.pinned.size > 0);
+  }
+
+  // ── Pin toggle ──
+  function togglePin(slug) {
+    if (state.pinned.has(slug)) state.pinned.delete(slug);
+    else state.pinned.add(slug);
+    savePins();
+    renderPinBadge();
+    // Light re-render of the affected card buttons (and modal if open)
+    document.querySelectorAll(`[data-pin="${slug}"]`).forEach(btn => {
+      const on = state.pinned.has(slug);
+      btn.classList.toggle('pinned', on);
+      btn.setAttribute('aria-pressed', String(on));
+      btn.textContent = on ? '★' : '📌';
+    });
+    if (modalOpenSlug === slug) syncModalPin();
+  }
+
+  // ── Modal ──
+  let modalOpenSlug = null;
+
+  function openModal(slug) {
+    const it = ITEMS.find(x => x.slug === slug);
+    if (!it) return;
+    modalOpenSlug = slug;
+
+    document.getElementById('modalArt').innerHTML = ART[it.slug] || '';
+    document.getElementById('modalCat').textContent = catLabel(it.cat);
+    document.getElementById('modalCat').className = 'modal-cat';
+    document.getElementById('modalCat').style.color =
+      ({ 'mounts': '#22d3ee', 'add-ons': '#a3e635', 'cosmetic': '#fbbf24', 'performance': '#ef4444' })[it.cat];
+    document.getElementById('modalTitle').textContent = it.name;
+    document.getElementById('modalDesc').textContent = it.desc;
+
+    document.getElementById('modalSpecs').innerHTML = `
+      <div class="spec-cell"><div class="lbl">Filament</div><div class="val cyan">${it.filament}</div></div>
+      <div class="spec-cell"><div class="lbl">Print Time</div><div class="val amber">${it.time}</div></div>
+      <div class="spec-cell"><div class="lbl">Supports</div><div class="val ${it.supports === 'No' ? 'neon' : ''}">${it.supports}</div></div>
+      <div class="spec-cell"><div class="lbl">Parts</div><div class="val">${it.parts}</div></div>
+      <div class="spec-cell"><div class="lbl">Difficulty</div><div class="val"><span class="stars">${stars(it.diff)}</span></div></div>
+    `;
+
+    document.getElementById('modalPairs').innerHTML = it.pairs && it.pairs.length
+      ? it.pairs.map(p => `<a href="#" onclick="event.preventDefault()" title="See ${p}">${p}</a>`).join('')
+      : '<span class="none">— no recommended pairings —</span>';
+
+    document.getElementById('modalStl').setAttribute('data-stl', `${it.slug}.stl`);
+
+    syncModalPin();
+
+    const bd = document.getElementById('modalBackdrop');
+    bd.hidden = false;
+    bd.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('modalClose').focus();
+  }
+
+  function syncModalPin() {
+    if (!modalOpenSlug) return;
+    const on = state.pinned.has(modalOpenSlug);
+    const btn = document.getElementById('modalPin');
+    const lbl = document.getElementById('modalPinLabel');
+    btn.classList.toggle('pinned', on);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('data-pin', modalOpenSlug);
+    lbl.textContent = on ? 'Pinned ✓' : 'Pin to my list';
+  }
+
+  function closeModal() {
+    const bd = document.getElementById('modalBackdrop');
+    bd.classList.remove('open');
+    bd.hidden = true;
+    document.body.style.overflow = '';
+    modalOpenSlug = null;
+  }
+
+  // ── Wire events ──
+  function init() {
+    renderCounts();
+    renderCards();
+    renderPinBadge();
+
+    // Filter chips
+    document.querySelectorAll('.chip[data-filter]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip[data-filter]').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        state.filter = chip.getAttribute('data-filter');
+        renderCards();
+      });
+    });
+
+    // Card click + pin button (delegation)
+    document.getElementById('cardGrid').addEventListener('click', (e) => {
+      const pinBtn = e.target.closest('[data-pin]');
+      if (pinBtn) {
+        e.stopPropagation();
+        togglePin(pinBtn.getAttribute('data-pin'));
+        return;
+      }
+      const stlBtn = e.target.closest('.btn-stl');
+      if (stlBtn) {
+        // tooltip handles the message; just block
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      const card = e.target.closest('.cad-card');
+      if (card) openModal(card.getAttribute('data-slug'));
+    });
+
+    // Keyboard: Enter / Space on focused card
+    document.getElementById('cardGrid').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('.cad-card');
+      if (card && e.target === card) {
+        e.preventDefault();
+        openModal(card.getAttribute('data-slug'));
+      }
+    });
+
+    // Modal close: button, backdrop, Esc
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalOpenSlug) closeModal();
+    });
+
+    // Modal pin
+    document.getElementById('modalPin').addEventListener('click', () => {
+      if (modalOpenSlug) togglePin(modalOpenSlug);
+    });
+
+    // Modal STL — disabled placeholder
+    document.getElementById('modalStl').addEventListener('click', (e) => {
+      e.preventDefault();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+</body>
+</html>

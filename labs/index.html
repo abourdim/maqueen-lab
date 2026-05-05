@@ -342,6 +342,82 @@
         </div>
       </a>
 
+      <!-- Mod Lab — interactive wiring guide for hardware add-ons. 4 tabs
+           (2nd Servo · OLED · Gas Sensor · Color Sensor) with inline-SVG
+           schematics, MakeCode TS snippets, and "Test it" buttons that send
+           a stub BLE command (auto-promotes to live once firmware ships). -->
+      <a class="card" href="mod-lab.html">
+        <div class="top">
+          <div class="ic">🛠</div>
+          <div>
+            <h3 data-i18n="card_mod_h">Mod Lab</h3>
+            <div class="filename">labs/mod-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_mod_p">Interactive wiring guide for add-ons. 4 tabs — <strong>2nd Servo</strong> (P15) · <strong>OLED</strong> (I²C 0x3C) · <strong>Gas Sensor</strong> (analog) · <strong>Color Sensor</strong> (TCS34725 I²C 0x29). Each tab has an inline-SVG pin schematic, copy-able MakeCode TypeScript, and a "Test it" button.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_mod_tag">Build</span>
+          <span class="chip use" data-i18n="card_mod_use">+KIT · 4 add-ons</span>
+        </div>
+      </a>
+
+      <!-- Add-on Lab — plug-and-play I²C sensor pairing wizard. 4 steps
+           (plug · scan · identify · test). Detects gas / IMU / color / ToF
+           on the standard Maqueen I²C bus. Exposes chosen sensors via
+           localStorage so other labs can read them. -->
+      <a class="card" href="addon-lab.html">
+        <div class="top">
+          <div class="ic">🤖</div>
+          <div>
+            <h3 data-i18n="card_addon_h">Add-on Lab</h3>
+            <div class="filename">labs/addon-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_addon_p">Plug-and-play I²C sensor pairing wizard — <strong>4-step stepper</strong>: plug it in · scan the bus · identify (TCS34725 / VL53L0X / MPU6050 / BME680 / SSD1306) · test &amp; expose. Live readings panel per sensor. Stores chosen sensors in <code>localStorage["maqueen.addons"]</code> so other labs can read them.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_addon_tag">Build</span>
+          <span class="chip use" data-i18n="card_addon_use">+I²C · 5 sensors</span>
+        </div>
+      </a>
+
+      <!-- Power Lab — engineering-grade power dashboard. Live current draw +
+           battery voltage on one side; "what if?" simulator on the other
+           (motors slider, NeoPixel count, OLED/gas/buzzer toggles, runtime
+           estimator). Falls back to synthetic demo data when offline. -->
+      <a class="card" href="power-lab.html">
+        <div class="top">
+          <div class="ic">⚡</div>
+          <div>
+            <h3 data-i18n="card_power_h">Power Lab</h3>
+            <div class="filename">labs/power-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_power_p">Real-time current draw + battery voltage + estimated runtime — paired with a <strong>"What if?" simulator</strong>: drag motors, drop in NeoPixels, toggle OLED / gas heater / buzzer, watch the runtime tank. Live and simulated traces on the same 60-second spark-line.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_power_tag">Engineering</span>
+          <span class="chip use" data-i18n="card_power_use">Live + sim · 60s graph</span>
+        </div>
+      </a>
+
+      <!-- CAD Lab — gallery of 3D-printable accessories that extend the bot.
+           Pure static gallery (no BLE). 8 items, 4 filter categories,
+           click-to-zoom modal with print specs. STL downloads stubbed
+           ("coming soon") until files are uploaded. -->
+      <a class="card" href="cad-lab.html">
+        <div class="top">
+          <div class="ic">📐</div>
+          <div>
+            <h3 data-i18n="card_cad_h">CAD Lab</h3>
+            <div class="filename">labs/cad-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_cad_p">Gallery of <strong>8 3D-printable accessories</strong> — Servo Claw · Sensor Mount · FPV Phone Holder · Parade Hat · Bumper Ring · Battery Doubler · Pen Adapter · Cable Comb. Filter by category, click for print specs (filament · time · supports · difficulty). Pin favourites to your list.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_cad_tag">3D Print</span>
+          <span class="chip use" data-i18n="card_cad_use">8 items · STL gallery</span>
+        </div>
+      </a>
+
       <!-- Distance Lab — single ultrasonic sensor, 11 modes (mirrors Joystick Lab's
            sidebar pattern). All modes reuse the existing DIST poll exposed by the
            main app's Maqueen Lite v4 panel. No extra hardware required for modes 1-8;
