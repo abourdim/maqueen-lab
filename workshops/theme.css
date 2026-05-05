@@ -7,6 +7,61 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Tajawal:wght@400;500;700;900&family=Orbitron:wght@500;700&family=JetBrains+Mono:wght@400;700&family=Amiri:wght@400;700&display=swap');
 
+/* ═══════════════════════════════════════════════════════════════════
+   SEMANTIC ALIASES (theme-neutral redirects to canonical tokens)
+   These let pages use the common token names (--accent, --bg-elev,
+   --text-dim, etc.) without theme.css having to define them per-theme.
+   The aliased var() resolves at the using element through the
+   cascade — so [data-theme="forest"] flipping --neon = #a3e635 also
+   flips --accent, --green, --good which point at it.
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  /* Color aliases */
+  --accent: var(--neon);
+  --accent-color: var(--neon);
+  --accent-soft: var(--bg-soft);
+  --green: var(--neon);
+  --good: var(--neon);
+  --red: var(--danger);
+  --bad: var(--danger);
+  --warn: var(--amber);
+  --muted: var(--steel);
+
+  /* Surface aliases */
+  --bg-elev: var(--bg-soft);
+  --bg-deep: var(--ink);
+  --panel: var(--bg-card);
+  --card: var(--bg-card);
+  --card-bg: var(--bg-card);
+  --card-bg-: var(--bg-soft);
+  --card-border: var(--border);
+  --card-shadow: var(--shadow);
+  --line: var(--border);
+  --border-color: var(--border);
+
+  /* Text aliases */
+  --text-primary: var(--text);
+  --text-secondary: var(--steel);
+  --text-dim: var(--steel);
+
+  /* Font aliases */
+  --font: var(--font-body);
+  --mono: 'JetBrains Mono', 'Consolas', monospace;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+  /* Misc */
+  --white: #fff;
+  --radius: 8px;
+
+  /* Art colors — theme-neutral named accents (used by docs/guide.fr.html
+     and others that want a specific named hue, not a semantic role).
+     These intentionally stay constant across themes. */
+  --pink:   #f472b6;
+  --purple: #a78bfa;
+  --teal:   #14b8a6;
+  --yellow: #fbbf24;
+}
+
 /* ────── 1. CARBON · default · friendly dark navy ──────────────────── */
 [data-theme="carbon"] {
   --bg: #142036;
