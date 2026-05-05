@@ -1,5 +1,64 @@
 # Changelog
 
+## v0.1.62 — 2026-05-05
+
+**Wishlist completion sprint** — every one of the 27 lab ideas on `labs/wishlist.html` (across 5 sections: 🎮 PLAY · 🐙 SMART & SOCIAL · 🥷 HACK · 🔧 BUILD · 👁 SENSE) ships as a working MVP. 26 new labs landed in three commits, each built by parallel agents in their own worktree-style file. Co-Pilot was already shipped from v0.1.61.
+
+### Added — 🔧 BUILD (4 labs, commit `dea7131`)
+
+- `labs/mod-lab.html` (949 lines) — interactive wiring guide for add-ons. 4 tabs: 2nd Servo (P15) · OLED SSD1306 (I²C 0x3C) · Gas Sensor (analog) · Color Sensor TCS34725 (I²C 0x29). Inline-SVG schematics with highlighted pin pads, MakeCode TS snippets with copy buttons, "Test it" buttons that auto-promote from stub→live BLE the moment the verb ships.
+- `labs/addon-lab.html` (880 lines) — plug-and-play I²C wizard. 4-step stepper: plug · scan (128-cell hex grid) · identify (TCS34725 / VL53L0X / MPU6050 / BME680 / SSD1306) · test & expose. Persists chosen sensors to `localStorage["maqueen.addons"]` for downstream labs.
+- `labs/power-lab.html` (698 lines) — current draw + runtime simulator. Live meter (mA / V / runtime / 60s spark-line) ‖ "What if?" simulator (motors slider · NeoPixels 0-24 · OLED/gas/buzzer toggles · 3 presets). Synthetic demo data when no real telemetry within 1.5s; chip auto-clears on first `POWER:` frame.
+- `labs/cad-lab.html` (974 lines) — 3D-print accessory gallery. 8 items (Servo Claw · Sensor Mount · FPV Phone Holder · Parade Hat · Bumper Ring · Battery Doubler · Pen Adapter · Cable Comb). Filter pills, click-to-zoom modal, pin-to-list (`localStorage["cad-pinned"]`). STL downloads stubbed pending real files.
+
+### Added — 🎮 PLAY (6 labs, commit `53e9965`)
+
+- `labs/race-lab.html` (1027 lines) — line-following race with lap timer, leaderboard, **ghost replay**. Two track shapes (oval / figure-8). Best-lap ghost stored per shape.
+- `labs/swarm-lab.html` (781 lines) — control 2-4 bots from one phone. 4 BLE slots (each holds its own `navigator.bluetooth.requestDevice()`). Formations + simultaneous start + follow-the-leader + mirror + spin chorus.
+- `labs/sumo-lab.html` (1076 lines) — two bots, one ring. 60s clock, HP, ring-out detection, 4 tactics (Charge/Spin/Wedge/Defend), single-elimination bracket up to 8 fighters.
+- `labs/drawing-lab.html` (773 lines) — clip a pen, drive shapes. 3 modes: Polygon · Spirograph (hypotrochoid) · Free (Catmull-Rom). Save planned path as SVG.
+- `labs/story-lab.html` (796 lines) — bot drives between scene-cards, each card fires sound/light/motion. 3 preset stories. Print scene cards as 10cm tiles.
+- `labs/slow-lab.html` (717 lines) — move as slowly as possible. Smoothness scoring via jerk integration. 4 zen achievements (Snail · Glacier · Statue · Zen ⭐⭐⭐).
+
+### Added — 🐙 SMART & SOCIAL (5 labs, commit `53e9965`)
+
+- `labs/behavior-lab.html` (817 lines) — drag-block visual programming. Rule canvas (WHEN → DO → THEN), live MakeCode TypeScript codegen, 10 Hz rule engine.
+- `labs/trick-lab.html` (982 lines) — train your bot with clap patterns. Mic peak detection (RMS + EMA-baseline + 200ms refractory) with ±150ms match tolerance. Spacebar fallback when mic denied.
+- `labs/hunt-lab.html` (829 lines) — virtual map, blind bot. Pirate-themed 10×10 grid · 3 treasures · randomized walls · best-time/fewest-moves leaderboard.
+- `labs/mirror-lab.html` (747 lines) — one bot mimics another. Independent BLE per bot. 4 modes: direct · inverted · delayed · blind echo.
+- `labs/personality-lab.html` (744 lines) — 4-slider personality mixer (boldness · chattiness · sleepiness · explorer-ness). Single scheduler drives both canvas wanderer and BLE dispatch.
+
+### Added — 🥷 HACK (8 labs, commit `e8aedf1`)
+
+- `labs/ble-sniffer-lab.html` (860 lines) — live hex dump + annotated decoder + replay queue. Recognizes M/STOP/BUZZ/TONE/LED/RGB/SRV/IR/DIST/LINE/BAT/HEAD/POLL/EDGE/HELLO/ECHO/INFO/ERR. Save/load captures as JSON.
+- `labs/protocol-lab.html` (985 lines) — author your own command verbs. 6 default verbs (WIGGLE · DANCE · PIROUETTE · SOS · HEARTBEAT · ZIGZAG). Compile to UART stream with token highlighting.
+- `labs/fuzz-lab.html` (806 lines) — 6 strategies (random · mutate · boundary · long-string · format-string · buffer-overflow). Confirm dialog if iters > 1000. Auto-stop on consecutive errors / motor stall. EMERGENCY STOP. Smallest-crash leaderboard.
+- `labs/identity-lab.html` (638 lines) — change BLE name. 8 absurd defaults (NotARobot · BroomCloset · DEFINITELY-A-FAX-MACHINE…). IDENT verb stub with auto-promote when firmware ships.
+- `labs/ircap-lab.html` (975 lines) — universal remote. 4-step wizard with pulse-train visualizer. Mischief mode toggle.
+- `labs/cipher-lab.html` (1056 lines) — encrypted bot↔bot radio. 5 ciphers (Caesar · ROT13 · XOR · Vigenère · Atbash). 5 break-the-cipher challenges with frequency-analysis chart.
+- `labs/walkie-lab.html` (758 lines) — off-grid bot↔bot radio chat. Channel scanner (0-83), 4-bot roster. Verbs WALKIE_JOIN/LEAVE/BEACON/MSG stubbed pending firmware RADIO support.
+- `labs/worm-lab.html` (810 lines) — multi-bot propagation visualizer + containment game. 3-12 nodes, configurable range + spread rate. 4 achievements.
+
+### Added — 👁 SENSE (3 labs, commit `e8aedf1`)
+
+- `labs/compass-lab.html` (770 lines) — drive due north. P-controller heading lock with tolerance pills. Magnetic treasure hunt with µT bar.
+- `labs/logger-lab.html` (894 lines) — STEM-grade data logger. 7 channels (Distance · IR-L · IR-R · Heading · Battery · Current · Temp). 1-20 Hz sample rate. CSV export with metadata comment header. Multi-line graph with hover crosshair + event markers.
+- `labs/diagnostic-lab.html` (1066 lines) — Robot Checkup. 11 subsystem tests (4 auto + 6 kid-confirm thumbs-up + 1 graceful-fallback compass). Save last 10 reports. Print-friendly report layout.
+
+### Updated — wishlist + index links
+
+- `labs/wishlist.html` — every idea card now carries a `✅ SHIPPED` badge and an "Open lab →" button linking to its actual file. Section headings show counts (PLAY 6 / SMART 5 / HACK 8 / BUILD 5 / SENSE 3 = 27). Hero reframed from "vote on what we build next" to "every wish shipped — this page is now your feature index". EN / FR / AR locales updated.
+- `labs/index.html` — Available Labs heading now shows `27 / 27 SHIPPED` chip. Bottom CTA recolored from amber-vote to neon-shipped, copy updated across EN / FR / AR.
+
+### Conventions uniformly applied to all 26 new labs
+
+- `<html lang="en" data-theme="carbon">`
+- Standard `<head>` link/script set: theme.css · doc-shell.css · lab-logger.css?v=6 · newtab.js · ble-shim.js · ble.js · lab-logger.js?v=6
+- Palette restricted to `--cyan #22d3ee · --amber #fbbf24 · --neon #a3e635 · --red #ef4444`
+- `js/ble.js` LOCKED — multi-bot labs (Mirror · Swarm · Sumo · Cipher · Walkie · Worm) use independent `navigator.bluetooth.requestDevice()` instances per slot
+- All "future firmware verb" labs send live first, fall through to clearly-chipped stub log otherwise — auto-promote with zero code change when firmware lands
+- No README/docs files created per lab (single-source CHANGELOG entry covers them)
+
 ## v0.1.61 — 2026-05-04
 
 Two new labs: a photo-realistic Cockpit Lab (10 simulator panels) and a fully BLE-wired Living Twin (cartoon Maqueen mirroring the real robot in real time, with voice tour, mission mode, and EN/FR/AR i18n).

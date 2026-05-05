@@ -89,22 +89,22 @@ et ouvre ton navigateur par défaut sauf si `MAQUEEN_NO_BROWSER=1` est défini.
 | Surface | Chemin | Rôle |
 |---|---|---|
 | **App principale** | `index.html` | Cockpit complet Maqueen + Playground (BLE réel) |
-| **Labs** | `labs/index.html` | 8 expériences mono-thèmes pour enfants |
+| **Labs** | `labs/index.html` | 34 expériences mono-thèmes pour enfants (wishlist complète livrée) |
 | **Docs** | `docs/index.html` | Guide, Brochage, Plan, Schémas (EN/FR/AR) |
 | **Workshops** | `workshops/hub.html` | Manuel A4 imprimable, livret, cartes mémo, flyer, poster |
 
-Les **8 Labs** (chacun se connecte via le même `js/ble.js` et monte un journal de messages fidèle à l'app principale) :
+Les **34 Labs** (chacun se connecte via le même `js/ble.js` et monte un journal de messages fidèle à l'app principale) :
 
-| Labo | Ce qu'il enseigne |
-|---|---|
-| **Joystick** | Pilote le robot avec un stick virtuel ; modes vitesse + char |
-| **Distance** | Radar ultrason en direct ; aide au parking, alarme, thérémine |
-| **Musique** | Notes au buzzer, piano, séquenceur 8 pas, danse |
-| **Servos** | Sliders S1/S2, enregistrement/replay de chorégraphie |
-| **IR** | Touches télécommande IR, aperçu de la paire IR du suivi de ligne |
-| **Lumières** | 4× ambiances NeoPixel, peintre, suivi de ligne IR avec LEDs |
-| **Vision** | Pilote le robot avec ta webcam (visage / posture) |
-| **Co-Pilote** | Commandes vocales → mouvements du robot |
+| Groupe | Compte | Faits saillants |
+|---|---|---|
+| **Cœur** | 8 | Joystick (30 modes) · Distance (11 modes) · IR · Vision (webcam) · Musique (séquenceur) · Servos · Lumières · Co-Pilote (voix) |
+| **🎮 Jeu** | 6 | Course (chrono + replay fantôme) · Essaim (2-4 bots) · Sumo (bracket) · Dessin (spirographe + SVG) · Conteur (cartes scènes) · Lent (zen) |
+| **🐙 Intelligence & social** | 5 | Comportement (blocs → MakeCode TS) · Truc (claquements) · Chasse au Trésor (carte aveugle) · Miroir (4 modes) · Personnalité (4 curseurs) |
+| **🥷 Hack** | 8 | Sniffer BLE · Protocole (verbes) · Fuzz · Identité · Capture IR · Chiffrement (5 algos) · Talkie · Ver |
+| **🔧 Construire** | 4 | Mod (câblage) · Add-on (I²C) · Énergie (sim) · CAO (impression 3D) |
+| **👁 Détecter** | 3 | Boussole · Logger (7 canaux CSV) · Diagnostic (Bilan robot, 11 tests) |
+
+Plus les spéciaux **🪞 Jumeau Vivant** et **🛩 Cockpit Lab**. Parcours `labs/index.html` pour la grille en direct, ou `labs/wishlist.html` pour l'index complet — toute la wishlist est livrée.
 
 ---
 

@@ -89,22 +89,22 @@ and auto-opens your default browser unless `MAQUEEN_NO_BROWSER=1` is set.
 | Surface | Path | Purpose |
 |---|---|---|
 | **Main app** | `index.html` | Full Maqueen + Playground cockpit (real BLE) |
-| **Labs** | `labs/index.html` | 8 single-purpose, kid-friendly experiments |
+| **Labs** | `labs/index.html` | 34 single-purpose, kid-friendly experiments (full wishlist shipped) |
 | **Docs** | `docs/index.html` | User Guide, Pinout, Plan, Schematics (EN/FR/AR) |
 | **Workshops** | `workshops/hub.html` | Printable A4 manual, booklet, cheat-cards, flyer, poster |
 
-The **8 Labs** (each connects via the same `js/ble.js`, mounts a pinned right-rail logger faithful to the main app):
+The **34 Labs** (each connects via the same `js/ble.js`, mounts a pinned right-rail logger faithful to the main app):
 
-| Lab | What it teaches |
-|---|---|
-| **Joystick** | Drive the robot with a virtual stick; speed + tank-steer modes |
-| **Distance** | Live ultrasonic radar; parking helper, alarm, theremin |
-| **Music** | Buzzer notes, piano, 8-step sequencer, dance |
-| **Servos** | S1/S2 sliders, choreography record/replay |
-| **IR** | IR remote keys, line-follower IR pair preview |
-| **Lights** | 4× NeoPixel ambiences, painter, IR line-follower with LEDs |
-| **Vision** | Use your webcam to drive the robot (face / pose) |
-| **Co-Pilot** | Voice commands → robot moves |
+| Group | Count | Highlights |
+|---|---|---|
+| **Core** | 8 | Joystick (30 drive modes) · Distance (11 modes) · IR · Vision (webcam) · Music (sequencer) · Servos (choreography) · Lights (NeoPixels) · Co-Pilot (voice) |
+| **🎮 Play** | 6 | Race (lap timer + ghost replay) · Swarm (2-4 bots) · Sumo (bracket) · Drawing (spirograph + SVG export) · Storyteller (scene cards) · Slow (zen smoothness) |
+| **🐙 Smart & social** | 5 | Behavior (drag-block → MakeCode TS) · Trick (clap-pattern training) · Treasure Hunt (blind-bot map) · Mirror (4 modes) · Personality (4 sliders) |
+| **🥷 Hack** | 8 | BLE Sniffer (hex + decoder) · Protocol (author your own verbs) · Fuzz (6 strategies) · Identity (8 absurd names) · IR Capture (universal remote) · Cipher (5 algorithms) · Walkie (off-grid radio) · Worm (propagation game) |
+| **🔧 Build** | 4 | Mod (wiring guide) · Add-on (I²C wizard) · Power (current + sim) · CAD (3D-print gallery) |
+| **👁 Sense** | 3 | Compass (drive due north + treasure hunt) · Logger (7-channel CSV) · Diagnostic (Robot Checkup, 11 tests) |
+
+Plus the **🪞 Living Twin** and **🛩 Cockpit Lab** specials. Browse `labs/index.html` for the live grid, or `labs/wishlist.html` for the full feature index — every wishlist idea is now shipped.
 
 ---
 

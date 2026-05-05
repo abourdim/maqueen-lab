@@ -205,6 +205,68 @@
     font-weight: 700;
   }
   .back:hover { border-color: var(--neon); color: var(--neon); }
+
+  /* ===== Shipped state (post-wishlist victory lap) ============================
+     Every idea card is now backed by a real lab file. The "SHIPPED" badge
+     replaces the "wishlist" framing; the "Open lab" button is the primary
+     action. Vote/star buttons are kept intact so old localStorage keeps
+     working — they just become "did you like it?" feedback now.            */
+  .badge.shipped {
+    background: linear-gradient(135deg, var(--neon), #16a34a);
+    color: var(--ink);
+    border-color: var(--neon);
+    font-weight: 900;
+    box-shadow: 0 0 8px rgba(74,222,128,0.55), 0 0 2px rgba(74,222,128,0.8) inset;
+    text-shadow: 0 0 1px rgba(0,0,0,0.25);
+  }
+  .open-lab-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%;
+    margin: 4px 0 10px;
+    padding: 8px 12px;
+    background: var(--cyan);
+    color: var(--ink);
+    border: 1.5px solid var(--cyan);
+    border-radius: 8px;
+    font: inherit; font-size: 0.88rem; font-weight: 800;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
+  }
+  .open-lab-btn:hover {
+    transform: translateY(-2px);
+    background: var(--neon);
+    border-color: var(--neon);
+    box-shadow: 0 6px 18px rgba(56,189,248,0.30);
+  }
+  .open-lab-btn:active { transform: translateY(0); }
+  .section-count {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    color: var(--steel);
+    font-family: var(--font-tech);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    vertical-align: middle;
+  }
+  .hero .stats-line {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(74,222,128,0.10);
+    border: 1px solid rgba(74,222,128,0.45);
+    color: var(--neon);
+    font-family: var(--font-tech);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
 </style>
 </head>
 <body>
@@ -215,7 +277,7 @@
     <div class="logo-mark">▣</div>
     <div>
       <h1 data-i18n="header_title">Maqueen Lab // Wishlist</h1>
-      <div class="subtitle" data-i18n="header_subtitle">Vote on the labs we should build next</div>
+      <div class="subtitle" data-i18n="header_subtitle">All 27 lab ideas shipped — this is the feature index</div>
     </div>
   </div>
   <div class="wd-header-right">
@@ -239,7 +301,7 @@
 </header>
 
 <section class="hero">
-  <span class="badge-line" data-i18n="hero_badge">▸ WISHLIST</span>
+  <span class="badge-line" data-i18n="hero_badge">▸ ALL SHIPPED</span>
   <div class="robi" aria-hidden="true">
     <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
       <line x1="60" y1="6" x2="60" y2="22" stroke="var(--cyan)" stroke-width="3" stroke-linecap="round"/>
@@ -269,9 +331,10 @@
       <ellipse cx="80" cy="106" rx="8" ry="4" fill="var(--ink)" stroke="var(--amber)" stroke-width="1.5"/>
     </svg>
   </div>
-  <h1 data-i18n="hero_title">Lab Wishlist</h1>
-  <p class="sub" data-i18n="hero_sub">27 lab ideas waiting to be built. Click 👍 to vote — pick up to <b>3 favorites</b> with the ⭐ button — then send your top 3 to the team. We build what kids ask for.</p>
-  <div class="tally">
+  <h1 data-i18n="hero_title">Lab Wishlist — All Shipped 🎉</h1>
+  <p class="sub" data-i18n="hero_sub">Every one of our 27 wishlist ideas is now a working lab. Click any card to open its lab — this page is now your feature index. Star the ones you love and tell us which to polish next.</p>
+  <div class="stats-line" data-i18n="stats_line">27 / 27 LABS SHIPPED</div>
+  <div class="tally" style="margin-top:10px;">
     <span><b id="starCount">0</b> / 3 <span data-i18n="tally_starred">starred</span></span>
     <span><b id="totalVotes">0</b> <span data-i18n="tally_votes">votes</span></span>
   </div>
@@ -281,43 +344,49 @@
 
   <!-- ============ 🎮 PLAY ============ -->
   <section class="sec play">
-    <h2 data-i18n="cl_play_h">🎮 Play</h2>
+    <h2 data-i18n="cl_play_h">🎮 Play</h2><span class="section-count" data-i18n="count_play">6 LABS</span>
     <p class="lead" data-i18n="cl_play_lead">Game-style labs. Print a track, grab a pen, find a friend with another bot.</p>
     <div class="cards">
       <div class="idea" data-id="swarm">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
         <div class="top"><div class="ic">🐙</div><div><h3 data-i18n="i_swarm_h">Swarm Lab</h3></div></div>
         <p class="pitch" data-i18n="i_swarm_p">Control 2–4 bots from one phone. Formations, follow-the-leader, mirror mode, simultaneous start. Two-kid social play.</p>
+        <a class="open-lab-btn" href="swarm-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="drawing">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts_pen">+PEN</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts_pen">+PEN</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
         <div class="top"><div class="ic">✏️</div><div><h3 data-i18n="i_drawing_h">Drawing Lab</h3></div></div>
         <p class="pitch" data-i18n="i_drawing_p">Clip a felt-tip pen to the bot. Spirograph mode (math), polygon mode (geometry), free mode (art). Take the drawing home.</p>
+        <a class="open-lab-btn" href="drawing-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="race">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
         <div class="top"><div class="ic">🏁</div><div><h3 data-i18n="i_race_h">Race Lab</h3></div></div>
         <p class="pitch" data-i18n="i_race_p">Line-following race on a printed track. Lap timer, leaderboard, ghost replay. Race siblings.</p>
+        <a class="open-lab-btn" href="race-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="sumo">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
         <div class="top"><div class="ic">🥊</div><div><h3 data-i18n="i_sumo_h">Sumo Lab</h3></div></div>
         <p class="pitch" data-i18n="i_sumo_p">Two bots, one ring. Push the other off the IR-marked edge. 60-second matches. Brackets and championship mode.</p>
+        <a class="open-lab-btn" href="sumo-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="story">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts_cards">+CARDS</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts_cards">+CARDS</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
         <div class="top"><div class="ic">📜</div><div><h3 data-i18n="i_story_h">Storyteller Lab</h3></div></div>
         <p class="pitch" data-i18n="i_story_p">Bot drives between scene-cards on the floor. Each card triggers a sound, light, motion. Kid scripts the narrative.</p>
+        <a class="open-lab-btn" href="story-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="slow">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
         <div class="top"><div class="ic">🐌</div><div><h3 data-i18n="i_slow_h">Slow Lab</h3></div></div>
         <p class="pitch" data-i18n="i_slow_p">Move as slowly as possible. Smoothness scoring. Surprisingly meditative; tests motor calibration in disguise.</p>
+        <a class="open-lab-btn" href="slow-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
     </div>
@@ -325,37 +394,42 @@
 
   <!-- ============ 🐙 SMART & SOCIAL ============ -->
   <section class="sec smart">
-    <h2 data-i18n="cl_smart_h">🐙 Smart &amp; social</h2>
+    <h2 data-i18n="cl_smart_h">🐙 Smart &amp; social</h2><span class="section-count" data-i18n="count_smart">5 LABS</span>
     <p class="lead" data-i18n="cl_smart_lead">Train it, mimic it, give it a personality. Single-bot or multi-bot.</p>
     <div class="cards">
       <div class="idea" data-id="behavior">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
         <div class="top"><div class="ic">🎯</div><div><h3 data-i18n="i_behavior_h">Behavior Lab</h3></div></div>
         <p class="pitch" data-i18n="i_behavior_p">Drag-block visual programming. <em>If wall → turn. If line lost → beep.</em> Generates equivalent MakeCode at the bottom.</p>
+        <a class="open-lab-btn" href="behavior-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="trick">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
         <div class="top"><div class="ic">🐾</div><div><h3 data-i18n="i_trick_h">Trick Lab</h3></div></div>
         <p class="pitch" data-i18n="i_trick_p">Train your bot. Clap a pattern → bot learns. <em>Clap-clap = spin.</em> Kid teaches robot, not the other way around.</p>
+        <a class="open-lab-btn" href="trick-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="hunt">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
         <div class="top"><div class="ic">🗺</div><div><h3 data-i18n="i_hunt_h">Treasure Hunt Lab</h3></div></div>
         <p class="pitch" data-i18n="i_hunt_p">Phone shows virtual map; bot is "blind". Kid pieces together what's in the room from sensor reports. Pirate vibes.</p>
+        <a class="open-lab-btn" href="hunt-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="mirror">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
         <div class="top"><div class="ic">🪞</div><div><h3 data-i18n="i_mirror_h">Mirror Lab</h3></div></div>
         <p class="pitch" data-i18n="i_mirror_p">One bot mimics another via radio. Pure two-bot symmetry play. Foundation for swarm work.</p>
+        <a class="open-lab-btn" href="mirror-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="personality">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
         <div class="top"><div class="ic">🧠</div><div><h3 data-i18n="i_pers_h">Personality Lab</h3></div></div>
         <p class="pitch" data-i18n="i_pers_p">Mix your own robot personality. 4 sliders (boldness · chattiness · sleepiness · explorer-ness). Save as named profiles.</p>
+        <a class="open-lab-btn" href="personality-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
     </div>
@@ -363,55 +437,63 @@
 
   <!-- ============ 🥷 HACK ============ -->
   <section class="sec hack">
-    <h2 data-i18n="cl_hack_h">🥷 Hack — see the matrix</h2>
+    <h2 data-i18n="cl_hack_h">🥷 Hack — see the matrix</h2><span class="section-count" data-i18n="count_hack">8 LABS</span>
     <p class="lead" data-i18n="cl_hack_lead">Look under the hood. Sniff packets, bend protocols, clone signals, encrypt bot-chat.</p>
     <div class="cards">
       <div class="idea" data-id="ble">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
         <div class="top"><div class="ic">📡</div><div><h3 data-i18n="i_ble_h">BLE Sniffer Lab</h3></div></div>
         <p class="pitch" data-i18n="i_ble_p">Live hex dump of every byte phone ↔ bot. Annotated decoder. Replay any past command. Mr. Robot vibes.</p>
+        <a class="open-lab-btn" href="ble-sniffer-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="protocol">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
         <div class="top"><div class="ic">🧬</div><div><h3 data-i18n="i_proto_h">Protocol Lab</h3></div></div>
         <p class="pitch" data-i18n="i_proto_p">Invent your own command verbs. Define <code>WIGGLE</code> = motors L=100, R=−100 for 200ms. Compiles and runs.</p>
+        <a class="open-lab-btn" href="protocol-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="fuzz">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
         <div class="top"><div class="ic">🥷</div><div><h3 data-i18n="i_fuzz_h">Fuzz Lab</h3></div></div>
         <p class="pitch" data-i18n="i_fuzz_p">Send malformed bytes; see what breaks. Auto-stops on real damage. Leaderboard for smallest crashing payload.</p>
+        <a class="open-lab-btn" href="fuzz-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="identity">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
         <div class="top"><div class="ic">🎭</div><div><h3 data-i18n="i_id_h">Identity Lab</h3></div></div>
         <p class="pitch" data-i18n="i_id_p">Change the bot's BLE name &amp; MAC. Pretend to be <code>NotARobot</code>. Save multiple identities.</p>
+        <a class="open-lab-btn" href="identity-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="ircap">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
         <div class="top"><div class="ic">🔓</div><div><h3 data-i18n="i_ircap_h">IR Capture Lab</h3></div></div>
         <p class="pitch" data-i18n="i_ircap_p">Clone any TV/AC remote. Point, capture, replay. Bot becomes a universal remote. Includes mischief mode.</p>
+        <a class="open-lab-btn" href="ircap-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="cipher">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
         <div class="top"><div class="ic">🔐</div><div><h3 data-i18n="i_cipher_h">Cipher Lab</h3></div></div>
         <p class="pitch" data-i18n="i_cipher_p">Two bots talk in encrypted radio. Caesar → ROT13 → XOR. Kid breaks the cipher. Crypto kindergarten.</p>
+        <a class="open-lab-btn" href="cipher-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="walkie">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
         <div class="top"><div class="ic">📻</div><div><h3 data-i18n="i_walkie_h">Walkie Lab</h3></div></div>
         <p class="pitch" data-i18n="i_walkie_p">Off-grid bot ↔ bot radio chat. No phone. Foundation for swarm work.</p>
+        <a class="open-lab-btn" href="walkie-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="worm">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts">+BOTS</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
         <div class="top"><div class="ic">🦠</div><div><h3 data-i18n="i_worm_h">Worm Lab</h3></div></div>
         <p class="pitch" data-i18n="i_worm_p">Multi-bot radio chain propagation. Visualize the spread on phone. Then: build a stop-the-worm command.</p>
+        <a class="open-lab-btn" href="worm-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
     </div>
@@ -419,37 +501,42 @@
 
   <!-- ============ 🔧 BUILD ============ -->
   <section class="sec build">
-    <h2 data-i18n="cl_build_h">🔧 Build — extend the hardware</h2>
+    <h2 data-i18n="cl_build_h">🔧 Build — extend the hardware</h2><span class="section-count" data-i18n="count_build">5 LABS</span>
     <p class="lead" data-i18n="cl_build_lead">Add components, print accessories, measure power. The lab kit grows with the kid.</p>
     <div class="cards">
       <div class="idea" data-id="copilot">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts_mb">+MICRO:BIT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts_mb">+MICRO:BIT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
         <div class="top"><div class="ic">🛰</div><div><h3 data-i18n="i_copilot_h">Co-Pilot Lab</h3></div></div>
         <p class="pitch" data-i18n="i_copilot_p">Pair a 2nd micro:bit as a radio gateway. <strong>Foundation lab</strong> — unlocks Lights wand, Walkie, Cipher, Worm, Add-on. Sidesteps BLE/NeoPixel timing limits.</p>
+        <a class="open-lab-btn" href="copilot-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="mod">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts_kit">+KIT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts_kit">+KIT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
         <div class="top"><div class="ic">🛠</div><div><h3 data-i18n="i_mod_h">Mod Lab</h3></div></div>
         <p class="pitch" data-i18n="i_mod_p">Interactive wiring guide for add-ons: 2nd servo · OLED · gas sensor · color sensor. SVG schematics + MakeCode + "test it" buttons.</p>
+        <a class="open-lab-btn" href="mod-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="cad">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts_3d">+3D PRINT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts_3d">+3D PRINT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
         <div class="top"><div class="ic">📐</div><div><h3 data-i18n="i_cad_h">CAD Lab</h3></div></div>
         <p class="pitch" data-i18n="i_cad_p">Gallery of 3D-printable bot accessories: servo claw, sensor mount, FPV phone holder, parade hat. Download STL.</p>
+        <a class="open-lab-btn" href="cad-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="power">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
         <div class="top"><div class="ic">⚡</div><div><h3 data-i18n="i_power_h">Power Lab</h3></div></div>
         <p class="pitch" data-i18n="i_power_p">Real-time current draw + runtime simulator. <em>"What if I add 10 NeoPixels?"</em> Engineering-grade.</p>
+        <a class="open-lab-btn" href="power-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="addon">
-        <div class="badges"><span class="badge parts" data-i18n="badge_parts_i2c">+I²C SENSOR</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge parts" data-i18n="badge_parts_i2c">+I²C SENSOR</span><span class="badge hack" data-i18n="badge_hack">HACKER</span></div>
         <div class="top"><div class="ic">🤖</div><div><h3 data-i18n="i_addon_h">Add-on Lab</h3></div></div>
         <p class="pitch" data-i18n="i_addon_p">Plug-and-play I²C sensor pairing wizard. Detects gas / IMU / color / ToF. Exposes new readings to other labs.</p>
+        <a class="open-lab-btn" href="addon-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
     </div>
@@ -457,36 +544,41 @@
 
   <!-- ============ 👁 SENSE ============ -->
   <section class="sec sense">
-    <h2 data-i18n="cl_sense_h">👁 Sense — the bot's superpowers</h2>
+    <h2 data-i18n="cl_sense_h">👁 Sense — the bot's superpowers</h2><span class="section-count" data-i18n="count_sense">3 LABS</span>
     <p class="lead" data-i18n="cl_sense_lead">Compass, logging, diagnostics. The grown-up engineering side of the toolkit.</p>
     <div class="cards">
       <div class="idea" data-id="compass">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge beg" data-i18n="badge_beg">EASY</span></div>
         <div class="top"><div class="ic">🧭</div><div><h3 data-i18n="i_comp_h">Compass Lab</h3></div></div>
         <p class="pitch" data-i18n="i_comp_p">Drive due north. Magnetic treasure hunt with metal objects. Uses the built-in micro:bit compass.</p>
+        <a class="open-lab-btn" href="compass-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="logger">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
         <div class="top"><div class="ic">📊</div><div><h3 data-i18n="i_log_h">Logger Lab</h3></div></div>
         <p class="pitch" data-i18n="i_log_p">Record all sensor readings, plot multi-line graphs, export CSV. For older kids and STEM teachers.</p>
+        <a class="open-lab-btn" href="logger-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
       <div class="idea" data-id="diag">
-        <div class="badges"><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
+        <div class="badges"><span class="badge shipped" data-i18n="badge_shipped">✅ SHIPPED</span><span class="badge bare" data-i18n="badge_bare">USES YOUR BOT</span><span class="badge std" data-i18n="badge_std">STANDARD</span></div>
         <div class="top"><div class="ic">🩺</div><div><h3 data-i18n="i_diag_h">Diagnostic Lab</h3></div></div>
         <p class="pitch" data-i18n="i_diag_p">Robot Checkup. Tests every subsystem. Green/yellow/red per system. Sells reliability to teachers.</p>
+        <a class="open-lab-btn" href="diagnostic-lab.html" target="_self" data-i18n="open_lab">Open lab →</a>
         <div class="vote-row"></div>
       </div>
     </div>
   </section>
 
-  <!-- Send picks -->
+  <!-- Tell-us-favorites: was "Send your top 3 picks". Now that every idea is
+       shipped, the form pivots from voting-on-future-builds to feedback-on-
+       shipped-labs. Same wiring (mailto + star list) — just reframed copy. -->
   <div class="send-row">
-    <h2 data-i18n="send_h">📩 Send your top 3 picks</h2>
-    <p class="picks-preview" id="picksPreview" data-i18n="send_empty">Star up to 3 ideas above, then click below to email your picks.</p>
-    <a id="sendBtn" class="send-btn" href="#" aria-disabled="true" data-i18n="send_btn">📩 Send my picks</a>
-    <a class="gh-link" href="https://github.com/abourdim/maqueen-lab/issues/new?labels=lab-idea&title=New+lab+idea&body=Describe+your+lab+idea+here..." target="_blank" rel="noopener" data-i18n="gh_link">🐛 Or open a GitHub issue with a brand-new idea →</a>
+    <h2 data-i18n="send_h">📩 Tell us your favorites</h2>
+    <p class="picks-preview" id="picksPreview" data-i18n="send_empty">Star up to 3 labs you love, then click below to email your favorites — we polish what kids actually use.</p>
+    <a id="sendBtn" class="send-btn" href="#" aria-disabled="true" data-i18n="send_btn">📩 Send my favorites</a>
+    <a class="gh-link" href="https://github.com/abourdim/maqueen-lab/issues/new?labels=lab-idea&title=New+lab+idea&body=Describe+your+lab+idea+here..." target="_blank" rel="noopener" data-i18n="gh_link">🐛 Got a brand-new idea? Open a GitHub issue →</a>
   </div>
 
   <a class="back" href="index.html" data-i18n="back_labs">← Back to Labs hub</a>
@@ -540,10 +632,10 @@ function paint() {
       const card = document.querySelector('.idea[data-id="' + id + '"]');
       return card ? card.querySelector('h3').textContent.trim() : id;
     });
-    const subject = encodeURIComponent('My top 3 lab wishes');
-    const body    = encodeURIComponent('I want these labs:\n\n' +
+    const subject = encodeURIComponent('My favorite Maqueen labs');
+    const body    = encodeURIComponent('My favorite labs:\n\n' +
       names.map((n, i) => (i + 1) + '. ' + n).join('\n') +
-      '\n\n— sent from the Maqueen Lab wishlist');
+      '\n\n— sent from the Maqueen Lab wishlist (all shipped!)');
     btn.href = 'mailto:contact@workshop-diy.org?subject=' + subject + '&body=' + body;
     prev.textContent = ((T[currentLang] && T[currentLang].send_picked) || 'Your picks: ') + names.join(' · ');
   }
@@ -576,10 +668,18 @@ document.addEventListener('click', e => {
 const T = {
   en: {
     header_title:    'Maqueen Lab // Wishlist',
-    header_subtitle: 'Vote on the labs we should build next',
-    hero_badge:      '▸ WISHLIST',
-    hero_title:      'Lab Wishlist',
-    hero_sub:        '27 lab ideas waiting to be built. Click 👍 to vote — pick up to <b>3 favorites</b> with the ⭐ button — then send your top 3 to the team. We build what kids ask for.',
+    header_subtitle: 'All 27 lab ideas shipped — this is the feature index',
+    hero_badge:      '▸ ALL SHIPPED',
+    hero_title:      'Lab Wishlist — All Shipped 🎉',
+    hero_sub:        'Every one of our 27 wishlist ideas is now a working lab. Click any card to open its lab — this page is now your feature index. Star the ones you love and tell us which to polish next.',
+    stats_line:      '27 / 27 LABS SHIPPED',
+    open_lab:        'Open lab →',
+    badge_shipped:   '✅ SHIPPED',
+    count_play:      '6 LABS',
+    count_smart:     '5 LABS',
+    count_hack:      '8 LABS',
+    count_build:     '5 LABS',
+    count_sense:     '3 LABS',
     tally_starred:   'starred',
     tally_votes:     'votes',
     star_label:      'Top 3',
@@ -663,19 +763,27 @@ const T = {
     i_log_p: 'Record all sensor readings, plot multi-line graphs, export CSV. For older kids and STEM teachers.',
     i_diag_h: 'Diagnostic Lab',
     i_diag_p: 'Robot Checkup. Tests every subsystem. Green/yellow/red per system. Sells reliability to teachers.',
-    send_h:        '📩 Send your top 3 picks',
-    send_empty:    'Star up to 3 ideas above, then click below to email your picks.',
-    send_picked:   'Your picks: ',
-    send_btn:      '📩 Send my picks',
-    gh_link:       '🐛 Or open a GitHub issue with a brand-new idea →',
+    send_h:        '📩 Tell us your favorites',
+    send_empty:    'Star up to 3 labs you love, then click below to email your favorites — we polish what kids actually use.',
+    send_picked:   'Your favorites: ',
+    send_btn:      '📩 Send my favorites',
+    gh_link:       '🐛 Got a brand-new idea? Open a GitHub issue →',
     back_labs:     '← Back to Labs hub'
   },
   fr: {
     header_title:    'Maqueen Lab // Wishlist',
-    header_subtitle: 'Vote pour les labos à construire en priorité',
-    hero_badge:      '▸ WISHLIST',
-    hero_title:      'Wishlist des Labos',
-    hero_sub:        "27 idées de labos à construire. Clique sur 👍 pour voter — choisis jusqu'à <b>3 favoris</b> avec ⭐ — puis envoie ton top 3 à l'équipe. On construit ce que les enfants demandent.",
+    header_subtitle: 'Les 27 labos sont en ligne — voici l\'index des fonctionnalités',
+    hero_badge:      '▸ TOUS LIVRÉS',
+    hero_title:      'Wishlist des Labos — Tout est livré 🎉',
+    hero_sub:        "Chacune de nos 27 idées de wishlist est maintenant un labo fonctionnel. Clique sur une carte pour ouvrir son labo — cette page est devenue ton index. Mets en favori ceux que tu aimes pour qu'on les peaufine.",
+    stats_line:      '27 / 27 LABOS LIVRÉS',
+    open_lab:        'Ouvrir le labo →',
+    badge_shipped:   '✅ LIVRÉ',
+    count_play:      '6 LABOS',
+    count_smart:     '5 LABOS',
+    count_hack:      '8 LABOS',
+    count_build:     '5 LABOS',
+    count_sense:     '3 LABOS',
     tally_starred:   'favoris',
     tally_votes:     'votes',
     star_label:      'Top 3',
@@ -754,19 +862,27 @@ const T = {
     i_log_p: "Enregistre toutes les lectures capteurs, trace des graphes multi-lignes, exporte en CSV. Pour les plus grands et les profs STEM.",
     i_diag_h: 'Labo Diagnostic',
     i_diag_p: "Check-up Robot. Teste chaque sous-système. Vert/jaune/rouge par système. Vend la fiabilité aux profs.",
-    send_h:        '📩 Envoie ton top 3',
-    send_empty:    "Mets jusqu'à 3 idées en favoris au-dessus, puis clique pour les envoyer.",
-    send_picked:   'Tes choix : ',
-    send_btn:      '📩 Envoyer mes choix',
-    gh_link:       "🐛 Ou ouvre une issue GitHub avec une idée toute neuve →",
+    send_h:        '📩 Dis-nous tes labos préférés',
+    send_empty:    "Mets jusqu'à 3 labos en favoris, puis clique pour les envoyer — on peaufine ce que les enfants utilisent vraiment.",
+    send_picked:   'Tes favoris : ',
+    send_btn:      '📩 Envoyer mes favoris',
+    gh_link:       "🐛 Une idée toute neuve ? Ouvre une issue GitHub →",
     back_labs:     '← Retour au hub Labos'
   },
   ar: {
     header_title:    'مكوين لاب // قائمة الأمنيات',
-    header_subtitle: 'صوّت على المختبرات التي يجب بناؤها تالياً',
-    hero_badge:      '▸ قائمة الأمنيات',
-    hero_title:      'قائمة أمنيات المختبرات',
-    hero_sub:        '٢٧ فكرة مختبر تنتظر البناء. اضغط 👍 للتصويت — اختر حتى <b>٣ مفضلين</b> بزر ⭐ — ثم أرسل أفضل ٣ إلى الفريق. نبني ما يطلبه الأطفال.',
+    header_subtitle: 'تم بناء جميع المختبرات الـ٢٧ — هذه الصفحة هي فهرس الميزات',
+    hero_badge:      '▸ تم البناء بالكامل',
+    hero_title:      'قائمة أمنيات المختبرات — تم بناؤها كلها 🎉',
+    hero_sub:        'كل فكرة من أفكار قائمة الأمنيات الـ٢٧ أصبحت مختبراً عاملاً. اضغط على أي بطاقة لفتح مختبرها — هذه الصفحة أصبحت فهرس الميزات. ضع نجمة على ما يعجبك لنحسّنه.',
+    stats_line:      '٢٧ / ٢٧ مختبراً جاهزاً',
+    open_lab:        'افتح المختبر ←',
+    badge_shipped:   '✅ جاهز',
+    count_play:      '٦ مختبرات',
+    count_smart:     '٥ مختبرات',
+    count_hack:      '٨ مختبرات',
+    count_build:     '٥ مختبرات',
+    count_sense:     '٣ مختبرات',
     tally_starred:   'مفضل',
     tally_votes:     'صوت',
     star_label:      'أفضل ٣',
@@ -845,11 +961,11 @@ const T = {
     i_log_p: 'سجّل كل قراءات المستشعرات، ارسم رسوماً متعدّدة الخطوط، صدّر CSV. للأكبر سنّاً ومعلّمي STEM.',
     i_diag_h: 'مختبر التشخيص',
     i_diag_p: 'فحص الروبوت. يختبر كل نظام فرعي. أخضر/أصفر/أحمر لكل نظام. يبيع الموثوقية للمعلّمين.',
-    send_h:        '📩 أرسل أفضل ٣ اختيارات',
-    send_empty:    'ضع نجمة على ٣ أفكار في الأعلى، ثم اضغط للإرسال.',
-    send_picked:   'اختياراتك: ',
-    send_btn:      '📩 أرسل اختياراتي',
-    gh_link:       '🐛 أو افتح إصدار GitHub بفكرة جديدة كلّياً ←',
+    send_h:        '📩 أخبرنا بمختبراتك المفضّلة',
+    send_empty:    'ضع نجمة على حتى ٣ مختبرات تحبّها، ثم اضغط للإرسال — نحسّن ما يستخدمه الأطفال فعلاً.',
+    send_picked:   'مفضّلاتك: ',
+    send_btn:      '📩 أرسل مفضّلاتي',
+    gh_link:       '🐛 لديك فكرة جديدة كلّياً؟ افتح إصدار GitHub ←',
     back_labs:     '← الرجوع إلى مركز المختبرات'
   }
 };

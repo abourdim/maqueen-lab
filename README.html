@@ -156,22 +156,22 @@ and auto-opens your default browser unless `MAQUEEN_NO_BROWSER=1` is set.
 | Surface | Path | Purpose |
 |---|---|---|
 | **Main app** | `index.html` | Full Maqueen + Playground cockpit (real BLE) |
-| **Labs** | `labs/index.html` | 8 single-purpose, kid-friendly experiments |
+| **Labs** | `labs/index.html` | 34 single-purpose, kid-friendly experiments (full wishlist shipped) |
 | **Docs** | `docs/index.html` | User Guide, Pinout, Plan, Schematics (EN/FR/AR) |
 | **Workshops** | `workshops/hub.html` | Printable A4 manual, booklet, cheat-cards, flyer, poster |
 
-The **8 Labs** (each connects via the same `js/ble.js`, mounts a pinned right-rail logger faithful to the main app):
+The **34 Labs** (each connects via the same `js/ble.js`, mounts a pinned right-rail logger faithful to the main app):
 
-| Lab | What it teaches |
-|---|---|
-| **Joystick** | Drive the robot with a virtual stick; speed + tank-steer modes |
-| **Distance** | Live ultrasonic radar; parking helper, alarm, theremin |
-| **Music** | Buzzer notes, piano, 8-step sequencer, dance |
-| **Servos** | S1/S2 sliders, choreography record/replay |
-| **IR** | IR remote keys, line-follower IR pair preview |
-| **Lights** | 4× NeoPixel ambiences, painter, IR line-follower with LEDs |
-| **Vision** | Use your webcam to drive the robot (face / pose) |
-| **Co-Pilot** | Voice commands → robot moves |
+| Group | Count | Highlights |
+|---|---|---|
+| **Core** | 8 | Joystick (30 drive modes) · Distance (11 modes) · IR · Vision (webcam) · Music (sequencer) · Servos (choreography) · Lights (NeoPixels) · Co-Pilot (voice) |
+| **🎮 Play** | 6 | Race (lap timer + ghost replay) · Swarm (2-4 bots) · Sumo (bracket) · Drawing (spirograph + SVG export) · Storyteller (scene cards) · Slow (zen smoothness) |
+| **🐙 Smart & social** | 5 | Behavior (drag-block → MakeCode TS) · Trick (clap-pattern training) · Treasure Hunt (blind-bot map) · Mirror (4 modes) · Personality (4 sliders) |
+| **🥷 Hack** | 8 | BLE Sniffer (hex + decoder) · Protocol (author your own verbs) · Fuzz (6 strategies) · Identity (8 absurd names) · IR Capture (universal remote) · Cipher (5 algorithms) · Walkie (off-grid radio) · Worm (propagation game) |
+| **🔧 Build** | 4 | Mod (wiring guide) · Add-on (I²C wizard) · Power (current + sim) · CAD (3D-print gallery) |
+| **👁 Sense** | 3 | Compass (drive due north + treasure hunt) · Logger (7-channel CSV) · Diagnostic (Robot Checkup, 11 tests) |
+
+Plus the **🪞 Living Twin** and **🛩 Cockpit Lab** specials. Browse `labs/index.html` for the live grid, or `labs/wishlist.html` for the full feature index — every wishlist idea is now shipped.
 
 ---
 
@@ -293,22 +293,22 @@ et ouvre ton navigateur par défaut sauf si `MAQUEEN_NO_BROWSER=1` est défini.
 | Surface | Chemin | Rôle |
 |---|---|---|
 | **App principale** | `index.html` | Cockpit complet Maqueen + Playground (BLE réel) |
-| **Labs** | `labs/index.html` | 8 expériences mono-thèmes pour enfants |
+| **Labs** | `labs/index.html` | 34 expériences mono-thèmes pour enfants (wishlist complète livrée) |
 | **Docs** | `docs/index.html` | Guide, Brochage, Plan, Schémas (EN/FR/AR) |
 | **Workshops** | `workshops/hub.html` | Manuel A4 imprimable, livret, cartes mémo, flyer, poster |
 
-Les **8 Labs** (chacun se connecte via le même `js/ble.js` et monte un journal de messages fidèle à l'app principale) :
+Les **34 Labs** (chacun se connecte via le même `js/ble.js` et monte un journal de messages fidèle à l'app principale) :
 
-| Labo | Ce qu'il enseigne |
-|---|---|
-| **Joystick** | Pilote le robot avec un stick virtuel ; modes vitesse + char |
-| **Distance** | Radar ultrason en direct ; aide au parking, alarme, thérémine |
-| **Musique** | Notes au buzzer, piano, séquenceur 8 pas, danse |
-| **Servos** | Sliders S1/S2, enregistrement/replay de chorégraphie |
-| **IR** | Touches télécommande IR, aperçu de la paire IR du suivi de ligne |
-| **Lumières** | 4× ambiances NeoPixel, peintre, suivi de ligne IR avec LEDs |
-| **Vision** | Pilote le robot avec ta webcam (visage / posture) |
-| **Co-Pilote** | Commandes vocales → mouvements du robot |
+| Groupe | Compte | Faits saillants |
+|---|---|---|
+| **Cœur** | 8 | Joystick (30 modes) · Distance (11 modes) · IR · Vision (webcam) · Musique (séquenceur) · Servos · Lumières · Co-Pilote (voix) |
+| **🎮 Jeu** | 6 | Course (chrono + replay fantôme) · Essaim (2-4 bots) · Sumo (bracket) · Dessin (spirographe + SVG) · Conteur (cartes scènes) · Lent (zen) |
+| **🐙 Intelligence & social** | 5 | Comportement (blocs → MakeCode TS) · Truc (claquements) · Chasse au Trésor (carte aveugle) · Miroir (4 modes) · Personnalité (4 curseurs) |
+| **🥷 Hack** | 8 | Sniffer BLE · Protocole (verbes) · Fuzz · Identité · Capture IR · Chiffrement (5 algos) · Talkie · Ver |
+| **🔧 Construire** | 4 | Mod (câblage) · Add-on (I²C) · Énergie (sim) · CAO (impression 3D) |
+| **👁 Détecter** | 3 | Boussole · Logger (7 canaux CSV) · Diagnostic (Bilan robot, 11 tests) |
+
+Plus les spéciaux **🪞 Jumeau Vivant** et **🛩 Cockpit Lab**. Parcours `labs/index.html` pour la grille en direct, ou `labs/wishlist.html` pour l'index complet — toute la wishlist est livrée.
 
 ---
 
@@ -430,22 +430,22 @@ DFRobot Maqueen Lite v4 (ROB0148) — روبوت تعليمي مبنيّ على 
 | السطح | المسار | الغرض |
 |---|---|---|
 | **التطبيق الرئيسي** | `index.html` | كوكبيت Maqueen + Playground الكامل (BLE حقيقي) |
-| **Labs** | `labs/index.html` | 8 تجارب مركَّزة للأطفال |
+| **Labs** | `labs/index.html` | 34 تجربة مركَّزة للأطفال (قائمة الأمنيات الكاملة مُنجَزة) |
 | **Docs** | `docs/index.html` | الدليل، خريطة الأطراف، الخطّة، المخطَّطات (EN/FR/AR) |
 | **Workshops** | `workshops/hub.html` | دليل A4 قابل للطباعة، كتيِّب، بطاقات، منشور، ملصق |
 
-**8 المختبرات** (كلّ منها يتّصل عبر نفس `js/ble.js` ويثبِّت سجلًّا أمينًا للتطبيق الرئيسي) :
+**34 المختبرات** (كلّ منها يتّصل عبر نفس `js/ble.js` ويثبِّت سجلًّا أمينًا للتطبيق الرئيسي) :
 
-| المختبر | ما يعلِّمه |
-|---|---|
-| **Joystick** | قُد الروبوت بعصا افتراضيّة ؛ أوضاع السرعة + قيادة الدبّابة |
-| **Distance** | رادار صوتيّ مباشر ؛ مساعد ركن، إنذار، ثيرمين |
-| **Music** | نغمات الجرس، بيانو، مسلسل 8 خطوات، رقص |
-| **Servos** | شريحتا S1/S2، تسجيل/إعادة تشغيل تصميم رقص |
-| **IR** | مفاتيح التحكّم IR، معاينة زوج IR لمتابعة الخطّ |
-| **Lights** | 4× أجواء NeoPixel، رسّام، متابعة خطّ IR مع LEDs |
-| **Vision** | استخدم كاميرا الويب لقيادة الروبوت (وجه / وضعيّة) |
-| **Co-Pilot** | أوامر صوتيّة ← حركات الروبوت |
+| المجموعة | العدد | أبرز المختبرات |
+|---|---|---|
+| **الأساس** | 8 | Joystick (٣٠ نمطاً) · Distance (١١ نمطاً) · IR · Vision (كاميرا) · Music · Servos · Lights · Co-Pilot (صوت) |
+| **🎮 لعب** | 6 | سباق (مؤقّت + شبح) · سرب (٢-٤ روبوتات) · سومو (بطولة) · رسم (سبيروغراف + SVG) · راوي القصص · بطيء (زن) |
+| **🐙 ذكاء واجتماعي** | 5 | السلوك (كتل → MakeCode TS) · حيلة (نقرات) · صيد الكنز (خريطة عمياء) · مرآة (٤ أنماط) · شخصيّة (٤ شرائط) |
+| **🥷 هاك** | 8 | متشمِّم BLE · بروتوكول (أفعال) · فز · هويّة · التقاط IR · تشفير (٥ خوارزميّات) · لاسلكي · دودة |
+| **🔧 بناء** | 4 | Mod (تركيب) · Add-on (I²C) · طاقة (محاكاة) · CAD (طباعة ٣D) |
+| **👁 استشعار** | 3 | بوصلة · مسجِّل (٧ قنوات CSV) · فحص الروبوت (١١ اختبار) |
+
+بالإضافة إلى **🪞 التوأم الحيّ** و **🛩 مختبر الكوكبيت**. تصفّح `labs/index.html` للشبكة المباشرة، أو `labs/wishlist.html` للفهرس الكامل — كلّ أفكار قائمة الأمنيات قد أُنجزت.
 
 ---
 
