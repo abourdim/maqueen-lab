@@ -270,6 +270,6 @@ Numbered by when each file enters the picture:
 
 See also:
 - [../README.md](../README.md) — project overview
-- [../SETUP.md](../SETUP.md) — buyer 5-minute setup
-- [../CHANGELOG.md](../CHANGELOG.md) — version history
+- [quickstart-card.html](quickstart-card.html) — buyer 5-minute setup (printable A4)
+- [../docs/CHANGELOG.md](../docs/CHANGELOG.md) — version history
 - [README.md](README.md) — short layout reference

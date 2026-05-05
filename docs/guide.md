@@ -111,7 +111,7 @@ The `.hex` is **not** auto-compiled. Re-build it in MakeCode and re-flash when t
 
 ### Pinout reference
 
-Open [pinout.html](../pinout.html) for the full pin map, I2C register layout, conflict warnings, and source-traced evidence for every pin assignment.
+Open [pinout.html](pinout.html) for the full pin map, I2C register layout, conflict warnings, and source-traced evidence for every pin assignment.
 
 ---
 
