@@ -5157,13 +5157,14 @@ label.mq-map-btn {
      without `min-width: 0` on a grid item, fixed-width children would
      prevent the column from contracting. */
   min-width: 0;
-  /* Center the main app within its grid column on wide screens; cap at
-     1100 so cards don't get visually stretched on ultrawide monitors.
-     This replaces the shell-level centering that was pulling the rail
-     away from the viewport's right edge. */
+  /* Push the app HARD against the rail (margin-left: auto) so there's
+     no gap between the journal and main content. On wide screens the
+     leftover space lands on the LEFT side of the viewport. The 1100px
+     cap on cards still prevents the layout from stretching unusably
+     wide; the body background fills any leftover left-side gutter. */
   width: 100%;
   max-width: 1100px;
-  margin: 0 auto;
+  margin: 0 0 0 auto;
 }
 
 /* SPACE OPTIMIZATION: with CONNECT moved into the rail (above the
