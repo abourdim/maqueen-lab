@@ -1,26 +1,8 @@
 <!DOCTYPE html>
-<!--
-  ═══════════════════════════════════════════════════════════════════════
-  ⚠️  REWRITE PER PRODUCT — DO NOT SHIP AS-IS
-  ───────────────────────────────────────────────────────────────────────
-  apply-template.mjs only substituted identifiers (Maqueen Lab,
-  v0.1.54, https://abourdim.github.io/maqueen-lab/, etc.). The feature content, steps,
-  shortcuts, and examples below were inherited from the template's
-  source product (maqueen-lab) and WILL BE WRONG for your product
-  unless you rewrite them.
-  
-  Before including this file in a buyer ZIP:
-    1. Delete this banner.
-    2. Rewrite every mention of specific features, shortcuts,
-       tab names, hardware interactions, etc. to match your product.
-    3. Verify with: grep -iE "servo|chart\.js|3d board|joystick|
-       accelerometer|compass|led matrix|8 tabs|sensors tab" this-file.
-  ═══════════════════════════════════════════════════════════════════════
--->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Maqueen Lab — [TODO — 3-word tagline] with Code!</title>
+<title>Maqueen Lab — Plug. Pair. Play.</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Righteous&family=Orbitron:wght@500&family=Tajawal:wght@400;500;700&display=swap');
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -41,7 +23,7 @@
 
   .header { text-align: center; margin-bottom: 12mm; position: relative; }
   .header .icon { font-size: 56px; margin-bottom: 4px; }
-  .header h1 { font-family: 'Righteous', sans-serif; font-size: 58px; color: #22c55e; letter-spacing: 2px; text-shadow: 0 0 40px rgba(34,197,94,.2); line-height: 1.05; }
+  .header h1 { font-family: 'Righteous', sans-serif; font-size: 70px; color: #22c55e; letter-spacing: 4px; text-shadow: 0 0 40px rgba(34,197,94,.2); line-height: 1.05; }
   .header h2 { font-family: 'Righteous', sans-serif; font-size: 28px; color: #22d3ee; margin-top: 6px; }
   .header .line { width: 60%; height: 3px; background: linear-gradient(90deg, transparent, rgba(34,197,94,.5), transparent); margin: 10px auto 0; }
 
@@ -62,6 +44,15 @@
   .rule-text { flex: 1; }
   .rule-text h3 { font-family: 'Righteous', sans-serif; font-size: 22px; color: #22c55e; }
   .rule-text p { font-size: 15px; color: #94a3b8; margin-top: 2px; }
+  .rule-text p code {
+    font-family: 'Orbitron', monospace;
+    background: rgba(34,211,238,.08);
+    border: 1px solid rgba(34,211,238,.25);
+    color: #22d3ee;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
 
   .motto-wrap { text-align: center; margin-top: 4mm; }
   .motto {
@@ -96,7 +87,7 @@
 
   <div class="header">
     <div class="icon">🎮</div>
-    <h1>[TODO — 3-word classroom tagline]</h1>
+    <h1>Plug. Pair. Play.</h1>
     <h2>Maqueen Lab &bull; Classroom Guide</h2>
     <div class="led-row">
       <div class="led off"></div><div class="led"></div><div class="led"></div><div class="led"></div><div class="led off"></div>
@@ -105,15 +96,13 @@
   </div>
 
   <div class="rules">
-    <!-- REWRITE PER PRODUCT — the 5 rule cards below are shells.
-         Replace each <h3> and <p> with a product-specific step. -->
 
     <div class="rule">
       <div class="rule-num">1</div>
       <div class="rule-icon">🔌</div>
       <div class="rule-text">
-        <h3>[TODO — Step 1 heading]</h3>
-        <p>[TODO — what the student does first, specific to Maqueen Lab]</p>
+        <h3>Power up the bot</h3>
+        <p>Slide the white switch on your Maqueen to <strong>ON</strong>. The blue power LED lights up — your robot is awake.</p>
       </div>
     </div>
 
@@ -121,8 +110,8 @@
       <div class="rule-num">2</div>
       <div class="rule-icon">🌐</div>
       <div class="rule-text">
-        <h3>[TODO — Step 2 heading]</h3>
-        <p>[TODO — second step, specific to Maqueen Lab]</p>
+        <h3>Open the Lab</h3>
+        <p>In Chrome or Edge, visit <code>maqueen-lab.app</code> — no install, no account, no app store. Just a browser tab.</p>
       </div>
     </div>
 
@@ -130,8 +119,8 @@
       <div class="rule-num">3</div>
       <div class="rule-icon">📡</div>
       <div class="rule-text">
-        <h3>[TODO — Step 3 heading]</h3>
-        <p>[TODO — third step, specific to Maqueen Lab]</p>
+        <h3>Pair via Bluetooth</h3>
+        <p>Click <strong>Connect</strong>, pick your <code>BBC micro:bit [name]</code> from the list. The status dot turns green — you're live.</p>
       </div>
     </div>
 
@@ -139,8 +128,8 @@
       <div class="rule-num">4</div>
       <div class="rule-icon">🎛️</div>
       <div class="rule-text">
-        <h3>[TODO — Step 4 heading]</h3>
-        <p>[TODO — fourth step — typically the marquee feature of Maqueen Lab]</p>
+        <h3>Pick a Lab — 34 ways to play</h3>
+        <p>🏁 Race · 🥊 Sumo · ✏️ Spirograph · 📡 BLE Sniffer · 🐾 Clap-trick · 🪞 Living Twin · 🩺 Diagnostic… one URL, one focused activity.</p>
       </div>
     </div>
 
@@ -148,8 +137,8 @@
       <div class="rule-num">5</div>
       <div class="rule-icon">📈</div>
       <div class="rule-text">
-        <h3>[TODO — Step 5 heading]</h3>
-        <p>[TODO — final step / wow-moment / what they take away]</p>
+        <h3>Code your own way</h3>
+        <p>Drag-block rules in <strong>Behavior Lab</strong> generate real <code>MakeCode TypeScript</code> at the bottom. Copy it. Hack it. Level up.</p>
       </div>
     </div>
   </div>
@@ -162,7 +151,7 @@
   </div>
 
   <div class="footer">
-    <span class="brand">Maqueen Lab v0.1.54</span>
+    <span class="brand">Maqueen Lab v1.3</span>
     <span> &bull; Print on A3, hang it proud in the lab!</span>
   </div>
 
