@@ -437,6 +437,207 @@
         </div>
       </a>
 
+      <!-- ═══════════════ 🎮 PLAY group ═══════════════ -->
+
+      <!-- Race Lab — line-following race with lap timer, leaderboard, ghost replay.
+           Two track shapes (oval / figure-8). Ghost = best lap stored per shape. -->
+      <a class="card" href="race-lab.html">
+        <div class="top">
+          <div class="ic">🏁</div>
+          <div>
+            <h3 data-i18n="card_race_h">Race Lab</h3>
+            <div class="filename">labs/race-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_race_p">Line-following race on a printed track. <strong>Lap timer · leaderboard · ghost replay</strong> · 3-2-1-GO countdown. Two shapes (oval · figure-8), AUTO line follower or MANUAL WASD, PID-style sliders, auto-tune spinner. Best laps persisted per track shape.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_race_tag">Play</span>
+          <span class="chip use" data-i18n="card_race_use">Lap timer · ghost</span>
+        </div>
+      </a>
+
+      <!-- Swarm Lab — control 2-4 bots from one phone. Each slot holds its own
+           BluetoothDevice (Web Bluetooth allows multiple). Demo simulates bots
+           on the canvas when fewer than 2 paired. -->
+      <a class="card" href="swarm-lab.html">
+        <div class="top">
+          <div class="ic">🐙</div>
+          <div>
+            <h3 data-i18n="card_swarm_h">Swarm Lab</h3>
+            <div class="filename">labs/swarm-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_swarm_p">Control <strong>2–4 bots</strong> from one phone. 4 slots (A/B/C/D) each with its own BLE pairing. Formations (Line · Triangle · Square · Diamond · Free), action rack (Simultaneous Start · Follow the Leader · Mirror · Spin Chorus · Stop All), per-slot mini-joystick + LED + beep.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_swarm_tag">Play</span>
+          <span class="chip use" data-i18n="card_swarm_use">+BOTS · 4 slots</span>
+        </div>
+      </a>
+
+      <!-- Sumo Lab — two bots in a ring, push opponent off the IR-marked edge.
+           60-second matches, HP, ring-out detection, single-elimination
+           bracket with up to 8 fighters persisted to localStorage. -->
+      <a class="card" href="sumo-lab.html">
+        <div class="top">
+          <div class="ic">🥊</div>
+          <div>
+            <h3 data-i18n="card_sumo_h">Sumo Lab</h3>
+            <div class="filename">labs/sumo-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_sumo_p">Two bots, one ring. Push the other off the <strong>IR-marked edge</strong>. 60-second matches with HP and ring-out detection. WASD vs Arrow keys. 4 tactics (Charge · Spin · Wedge · Defend). Single-elimination bracket up to 8 fighters.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_sumo_tag">Play</span>
+          <span class="chip use" data-i18n="card_sumo_use">+BOTS · brackets</span>
+        </div>
+      </a>
+
+      <!-- Drawing Lab — clip a felt-tip pen, drive shapes. 3 modes: Polygon
+           (math), Spirograph (hypotrochoid), Free (touch). Save planned
+           path as SVG. Pen-up/down isn't HW-controllable — labelled. -->
+      <a class="card" href="drawing-lab.html">
+        <div class="top">
+          <div class="ic">✏️</div>
+          <div>
+            <h3 data-i18n="card_drawing_h">Drawing Lab</h3>
+            <div class="filename">labs/drawing-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_drawing_p">Clip a felt-tip pen and let the bot draw. <strong>3 modes</strong> — Polygon (math, sides/length sliders), Spirograph (hypotrochoid R/r/d), Free (touch + Catmull-Rom smoothing). Save planned path as SVG. Print the move sequence. Take the drawing home.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_drawing_tag">Play</span>
+          <span class="chip use" data-i18n="card_drawing_use">+PEN · SVG export</span>
+        </div>
+      </a>
+
+      <!-- Storyteller Lab — bot drives between scene cards, each card triggers
+           sound/light/motion. Kid scripts the narrative. Print scene cards.
+           3 preset stories. JSON import/export. -->
+      <a class="card" href="story-lab.html">
+        <div class="top">
+          <div class="ic">📜</div>
+          <div>
+            <h3 data-i18n="card_story_h">Storyteller Lab</h3>
+            <div class="filename">labs/story-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_story_p">Bot drives between scene-cards on the floor. Each card triggers a <strong>sound · light · motion</strong>. Drag-handle scene reorder, icon picker (20 emoji), narration captions, beep / LED / dance / melody effects. 3 preset stories. Print scene cards as 10×10 cm tiles.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_story_tag">Play</span>
+          <span class="chip use" data-i18n="card_story_use">+CARDS · scenes</span>
+        </div>
+      </a>
+
+      <!-- Slow Lab — move as slowly + smoothly as possible. Smoothness scoring
+           via jerk integration. Surprisingly meditative; tests motor calibration
+           in disguise. 4 achievements. -->
+      <a class="card" href="slow-lab.html">
+        <div class="top">
+          <div class="ic">🐌</div>
+          <div>
+            <h3 data-i18n="card_slow_h">Slow Lab</h3>
+            <div class="filename">labs/slow-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_slow_p">Move <strong>as slowly as possible</strong>. Smoothness scoring via jerk integration. Trail color encodes smoothness (green smooth → red jerky). Pressure-sensitive throttle, micro-step pulse mode, achievements (Snail · Glacier · Statue · Zen ⭐⭐⭐). Surprisingly meditative.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_slow_tag">Play</span>
+          <span class="chip use" data-i18n="card_slow_use">Zen · smoothness</span>
+        </div>
+      </a>
+
+      <!-- ═══════════════ 🐙 SMART & SOCIAL group ═══════════════ -->
+
+      <!-- Behavior Lab — drag-block visual programming. Rule canvas (WHEN ->
+           DO -> THEN), live MakeCode TypeScript codegen, run in-browser at
+           10 Hz, demo sensors when not connected. -->
+      <a class="card" href="behavior-lab.html">
+        <div class="top">
+          <div class="ic">🎯</div>
+          <div>
+            <h3 data-i18n="card_behavior_h">Behavior Lab</h3>
+            <div class="filename">labs/behavior-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_behavior_p">Drag-block visual programming. Build rules — <em>"if wall ahead, turn right"</em> — and watch the bot follow them in real time. <strong>Live MakeCode TypeScript codegen</strong> at the bottom. 5 WHEN blocks, 6 DO blocks, THEN-wait. Demo-mode sensors when offline.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_behavior_tag">Smart</span>
+          <span class="chip use" data-i18n="card_behavior_use">Rules · MakeCode</span>
+        </div>
+      </a>
+
+      <!-- Trick Lab — train your bot with clap patterns. Mic input via
+           getUserMedia, RMS peak detection, ±150 ms tolerance match.
+           Spacebar fallback when permission denied. -->
+      <a class="card" href="trick-lab.html">
+        <div class="top">
+          <div class="ic">🐾</div>
+          <div>
+            <h3 data-i18n="card_trick_h">Trick Lab</h3>
+            <div class="filename">labs/trick-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_trick_p">Train your bot with <strong>clap patterns</strong>. Record a clap rhythm, pick a trick action (spin · forward burst · LED rainbow · beep tune…), perform it. Mic peak detection with ±150 ms tolerance. Trick library persisted. Spacebar fallback if mic denied.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_trick_tag">Smart</span>
+          <span class="chip use" data-i18n="card_trick_use">Audio · pattern</span>
+        </div>
+      </a>
+
+      <!-- Treasure Hunt Lab — phone shows virtual map, bot is "blind". Kid
+           pieces together what's in the room from sensor reports. 10x10
+           grid, 3 treasures, randomized walls. Pirate vibes. -->
+      <a class="card" href="hunt-lab.html">
+        <div class="top">
+          <div class="ic">🗺</div>
+          <div>
+            <h3 data-i18n="card_hunt_h">Treasure Hunt Lab</h3>
+            <div class="filename">labs/hunt-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_hunt_p">Phone shows a <strong>virtual map</strong>; bot is "blind". Kid pieces together what's in the room from sensor reports. 10×10 grid · 3 treasures · randomized walls · pirate-ship icon. Score = -1 per move, find all 3 to win. Best-time / fewest-moves persisted.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_hunt_tag">Smart</span>
+          <span class="chip use" data-i18n="card_hunt_use">Map · pirate</span>
+        </div>
+      </a>
+
+      <!-- Mirror Lab — one bot mimics another via host-bridged radio. Two
+           independent BluetoothDevice instances. 4 modes: direct, inverted,
+           delayed, blind echo. -->
+      <a class="card" href="mirror-lab.html">
+        <div class="top">
+          <div class="ic">🪞</div>
+          <div>
+            <h3 data-i18n="card_mirror_h">Mirror Lab</h3>
+            <div class="filename">labs/mirror-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_mirror_p">One bot <strong>mimics another</strong>. Pair LEADER + FOLLOWER. 4 modes: direct mirror · inverted (L↔R flipped) · delayed (1 s echo) · blind echo (dialogue). 8-direction drive pad, lag-compensation slider, sync-pulse + latency dashboard. Foundation for swarm work.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_mirror_tag">Smart</span>
+          <span class="chip use" data-i18n="card_mirror_use">+BOTS · 4 modes</span>
+        </div>
+      </a>
+
+      <!-- Personality Lab — mix robot personality with 4 sliders. Drives a
+           live wandering preview AND (when enabled) the real bot at the
+           same cadence. 5 default profiles + custom save. -->
+      <a class="card" href="personality-lab.html">
+        <div class="top">
+          <div class="ic">🧠</div>
+          <div>
+            <h3 data-i18n="card_pers_h">Personality Lab</h3>
+            <div class="filename">labs/personality-lab.html</div>
+          </div>
+        </div>
+        <p data-i18n="card_pers_p">Mix your own robot personality with <strong>4 sliders</strong> — 🦁 boldness · 💬 chattiness · 💤 sleepiness · 🧭 explorer-ness. Live wandering cartoon preview matches the cadence sent to the real bot. 5 defaults (Daredevil · Zen · Robot · Goof · Sleepy) + custom profiles.</p>
+        <div class="meta-row">
+          <span class="chip tag" data-i18n="card_pers_tag">Smart</span>
+          <span class="chip use" data-i18n="card_pers_use">4 sliders · profiles</span>
+        </div>
+      </a>
+
     </div>
   </section>
 

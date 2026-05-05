@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Treasure Hunt Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css" />
+<link rel="stylesheet" href="../docs/doc-shell.css" />
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  /* ---------- Palette: cyan / amber / neon / red / white only ---------- */
+  :root{
+    --panel:#121821; --panel2:#1a2230; --ink:#e8eef6; --muted:#90a0b3;
+    --line:#26313f; --cyan:#22d3ee; --amber:#f59e0b; --neon:#a3e635; --red:#ef4444;
+    --white:#ffffff; --accent:var(--cyan);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg,#0a1018);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+  a{color:var(--accent);text-decoration:none}
+
+  .wd-header{display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  .wd-header h1{font-size:16px;margin:0 8px 0 0;color:var(--accent)}
+  .wd-header .grow{flex:1}
+  .wd-header select,.wd-header button,.lang-pill,.theme-link{
+    background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit
+  }
+  .lang-pills{display:inline-flex;gap:4px}
+  .lang-pill.active{background:var(--accent);color:#000;border-color:var(--accent)}
+
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--panel2)}
+  .pill.ok{background:color-mix(in srgb,var(--neon) 28%,var(--panel2));border-color:var(--neon);color:var(--ink)}
+  .pill.bad{background:color-mix(in srgb,var(--red) 28%,var(--panel2));border-color:var(--red);color:var(--ink)}
+  .pill.warn{background:color-mix(in srgb,var(--amber) 28%,var(--panel2));border-color:var(--amber);color:var(--ink)}
+
+  .btn{background:var(--accent);color:#000;border:none;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer;font:inherit}
+  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:500}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn.amber{background:var(--amber);color:#000}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+  .card h2{margin:0 0 4px;font-size:16px;color:var(--accent)}
+  .card .sub{color:var(--muted);margin-bottom:10px;font-size:12px}
+
+  /* ---------- Hero strip ---------- */
+  .hero{padding:18px 20px 6px;text-align:center}
+  .hero h1{margin:0;color:var(--amber);font-size:1.6rem;letter-spacing:.04em}
+  .hero p{margin:4px auto 0;color:var(--muted);max-width:780px}
+
+  /* ---------- App layout ---------- */
+  .lab-wrap{max-width:1200px;margin:0 auto;padding:14px 16px 60px}
+  .app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+  @media (max-width:980px){ .app{grid-template-columns:1fr} }
+
+  /* ---------- Map ---------- */
+  .map-wrap{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px;position:relative}
+  .map-wrap.win{border-color:var(--neon);box-shadow:0 0 0 3px color-mix(in srgb,var(--neon) 30%,transparent)}
+  #mapCanvas{display:block;width:100%;height:auto;background:
+      radial-gradient(circle at 30% 20%, color-mix(in srgb,var(--cyan) 14%,#0a1018), #0a1018 70%);
+      border-radius:10px;image-rendering:pixelated}
+  .map-overlay{display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+  .legend span{display:inline-flex;align-items:center;gap:4px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+  .lg-fog{background:#0a1018;border:1px solid var(--line)}
+  .lg-explored{background:color-mix(in srgb,var(--cyan) 30%,#0a1018)}
+  .lg-path{background:color-mix(in srgb,var(--amber) 40%,#0a1018)}
+  .lg-wall{background:var(--red)}
+  .lg-treasure{background:var(--amber)}
+
+  /* ---------- D-pad ---------- */
+  .dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px;justify-content:center;margin:8px auto}
+  .dpad button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:22px;cursor:pointer}
+  .dpad button:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel2))}
+  .dpad button:active{transform:translateY(1px)}
+  .dpad .b-up{grid-column:2;grid-row:1}
+  .dpad .b-left{grid-column:1;grid-row:2}
+  .dpad .b-stop{grid-column:2;grid-row:2;background:var(--red);color:#fff;border-color:var(--red)}
+  .dpad .b-right{grid-column:3;grid-row:2}
+  .dpad .b-down{grid-column:2;grid-row:3}
+
+  /* ---------- Sensor cards ---------- */
+  .sensors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sensors .meter{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+  .meter .lbl{color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+  .meter .val{font-size:22px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .meter.hit .val{color:var(--red)}
+  .meter.clear .val{color:var(--neon)}
+
+  .score-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .score-row .big{font-size:22px;font-weight:800;color:var(--amber);font-variant-numeric:tabular-nums}
+
+  /* ---------- Action log ---------- */
+  .actions{max-height:220px;overflow-y:auto;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;line-height:1.55}
+  .actions .ev{padding:2px 0;border-bottom:1px dashed color-mix(in srgb,var(--line) 80%,transparent)}
+  .actions .ev:last-child{border-bottom:none}
+  .actions .ev.hit{color:var(--red)}
+  .actions .ev.find{color:var(--amber);font-weight:700}
+  .actions .ev.move{color:var(--cyan)}
+  .actions .ev.win{color:var(--neon);font-weight:800}
+
+  /* ---------- Sound chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--amber) 18%,var(--panel2));border:1px solid var(--amber);color:var(--ink);font-size:11px;animation:popIn .25s ease-out}
+  .chip.fade{opacity:0;transition:opacity .6s}
+  @keyframes popIn{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+
+  .scoreboard{margin-top:8px}
+  .scoreboard .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:2px 0}
+  .scoreboard .row b{color:var(--ink)}
+
+  .mock-banner{background:color-mix(in srgb,var(--amber) 22%,var(--panel2));border:1px dashed var(--amber);padding:6px 10px;border-radius:8px;font-size:12px;margin-bottom:8px;text-align:center}
+  .hide{display:none !important}
+
+  /* WIN burst */
+  .burst{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:80px;text-shadow:0 0 30px var(--amber);animation:burstIn .8s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes burstIn{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+
+  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:inherit;font-size:11px}
+
+  /* Theme bridge */
+  :root{
+    --panel:  var(--bg-card,  #121821);
+    --panel2: var(--bg-soft,  #1a2230);
+    --line:   var(--border,   #26313f);
+    --muted:  var(--steel,    #90a0b3);
+    --ink:    var(--text,     #e8eef6);
+  }
+  :root{ --accent: var(--cyan, #22d3ee); }
+  html[data-theme="forest"]{ --accent: var(--neon, #a3e635); }
+  html[data-theme="paper"] { --accent: var(--amber, #f59e0b); }
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <h1>🏴‍☠️ Treasure Hunt Lab</h1>
+  <span class="pill" id="connPill">Disconnected</span>
+  <span class="grow"></span>
+  <select class="wd-select" id="themeSelect" aria-label="Theme">
+    <option value="carbon">▣ Carbon</option>
+    <option value="forest">▣ Forest</option>
+    <option value="steel">▣ Steel</option>
+    <option value="paper">☼ Paper</option>
+    <option value="pearl">☼ Pearl</option>
+  </select>
+  <a class="theme-link" href="../index.html">🤖 Robot App</a>
+  <a class="theme-link" href="../docs/index.html">🗂️ Catalog</a>
+  <a class="theme-link" href="index.html">🧪 Labs</a>
+  <a class="theme-link" href="../workshops/hub.html">🏠 Hub</a>
+</header>
+
+<section class="hero">
+  <h1>🏴‍☠️ Pirate Treasure Hunt</h1>
+  <p>Phone shows the virtual map; your bot is <strong>blind</strong>. Drive it around with the d-pad — each step reports distance + IR. Piece together what's in the room and find <strong>3 hidden treasures</strong>.</p>
+</section>
+
+<div class="lab-wrap">
+
+<div id="mockBanner" class="mock-banner">
+  ⚓ <strong>Demo mode</strong> — no robot connected. Drive moves the virtual ship; sensors are simulated against the secret map.
+</div>
+
+<div class="app">
+
+  <!-- ───────── LEFT — virtual map ───────── -->
+  <section class="map-wrap" id="mapWrap">
+    <canvas id="mapCanvas" width="600" height="600" aria-label="Treasure hunt map"></canvas>
+    <div class="map-overlay">
+      <div class="legend">
+        <span><i class="lg-fog"></i>fog</span>
+        <span><i class="lg-explored"></i>explored</span>
+        <span><i class="lg-path"></i>path tile</span>
+        <span><i class="lg-wall"></i>wall</span>
+        <span><i class="lg-treasure"></i>treasure</span>
+      </div>
+      <div>
+        <span class="pill" id="headingPill">Heading: N</span>
+        <span class="pill" id="cellPill">Cell: 5,5</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── RIGHT — controls + log ───────── -->
+  <aside>
+
+    <div class="card">
+      <h2>🎮 Drive</h2>
+      <div class="sub">Each press = one step (≈200 ms forward / 90° turn). Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows.</div>
+      <div class="dpad" role="group" aria-label="drive">
+        <button class="b-up" id="btnFwd" title="Forward (W / ↑)">⬆</button>
+        <button class="b-left" id="btnLeft" title="Turn left (A / ←)">⟲</button>
+        <button class="b-stop" id="btnStop" title="Stop (Space)">■</button>
+        <button class="b-right" id="btnRight" title="Turn right (D / →)">⟳</button>
+        <button class="b-down" id="btnBack" title="Back (S / ↓)">⬇</button>
+      </div>
+      <div style="display:flex;gap:6px;justify-content:center;margin-top:6px">
+        <button class="btn ghost" id="connectBtn">🔌 Connect</button>
+        <button class="btn amber" id="newGameBtn">🏴 New game</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📡 Last sensor poll</h2>
+      <div class="sub">Reports come back after every step.</div>
+      <div class="sensors">
+        <div class="meter" id="mDist"><div class="lbl">Distance</div><div class="val">— mm</div></div>
+        <div class="meter" id="mIRL"><div class="lbl">IR-L</div><div class="val">—</div></div>
+        <div class="meter" id="mIRR"><div class="lbl">IR-R</div><div class="val">—</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💰 Score</h2>
+      <div class="score-row">
+        <div><div class="lbl" style="color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase">Treasures</div><div class="big"><span id="found">0</span> / 3</div></div>
+        <div><div class="lbl" style="color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase">Steps</div><div class="big" style="color:var(--cyan)" id="steps">0</div></div>
+        <div><div class="lbl" style="color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase">Score</div><div class="big" style="color:var(--neon)" id="score">0</div></div>
+      </div>
+      <div class="chips" id="chipsHost" aria-live="polite"></div>
+      <div class="scoreboard" id="scoreboard">
+        <div class="row"><span>Best score</span><b id="bestScore">—</b></div>
+        <div class="row"><span>Fewest moves</span><b id="bestMoves">—</b></div>
+        <div class="row"><span>Best time</span><b id="bestTime">—</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📜 Action log</h2>
+      <div class="sub">Last 20 events.</div>
+      <div class="actions" id="actLog"></div>
+    </div>
+
+  </aside>
+
+</div>
+
+</div>
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<script>
+/* ============================================================
+ * Treasure Hunt Lab — virtual map, blind bot, sim-or-live BLE.
+ * ============================================================ */
+(function(){
+  'use strict';
+
+  // ---------- Constants ----------
+  const GRID = 10;          // 10×10 cells
+  const TILE = 60;          // canvas px per cell  (60×10 = 600)
+  const MAP_PX = GRID * TILE;
+  const TREASURE_COUNT = 3;
+  const WALL_COUNT = 8;     // randomized walls (axis-aligned 1-cell)
+  const STEP_MS = 200;      // forward step duration
+  const STORAGE_KEY = 'hunt-lab.scores';
+
+  // Headings: 0=N,1=E,2=S,3=W
+  const HD = [
+    {dx:0,dy:-1,label:'N'},
+    {dx:1,dy:0, label:'E'},
+    {dx:0,dy:1, label:'S'},
+    {dx:-1,dy:0,label:'W'}
+  ];
+
+  // ---------- Game state ----------
+  const state = {
+    bot:{x:5,y:5,h:0},
+    walls:new Set(),     // "x,y" cells that are walls
+    treasures:[],        // [{x,y,found:false}]
+    visited:new Set(),
+    pathTiles:new Set(), // cells where IR sensed a "line" (mock-only flavor)
+    detectedWalls:new Set(),
+    foundCount:0,
+    steps:0,
+    startedAt:0,
+    won:false,
+    sensors:{dist:null, irL:null, irR:null},
+    log:[]
+  };
+
+  // ---------- Persistence ----------
+  function loadBest(){
+    try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch(e){ return {}; }
+  }
+  function saveBest(payload){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); }catch(e){}
+  }
+  function fmtTime(ms){
+    if(!ms || ms<0) return '—';
+    const s = Math.floor(ms/1000), m = Math.floor(s/60);
+    return (m? m+'m ':'')+(s%60)+'s';
+  }
+  function refreshScoreboard(){
+    const best = loadBest();
+    document.getElementById('bestScore').textContent = (best.score!=null)? best.score : '—';
+    document.getElementById('bestMoves').textContent = (best.moves!=null)? best.moves : '—';
+    document.getElementById('bestTime').textContent  = fmtTime(best.timeMs);
+  }
+
+  // ---------- Map generation ----------
+  function key(x,y){ return x+','+y; }
+  function inBounds(x,y){ return x>=0 && x<GRID && y>=0 && y<GRID; }
+  function rand(n){ return Math.floor(Math.random()*n); }
+
+  function newMap(){
+    state.bot = {x:5,y:5,h:0};
+    state.walls.clear();
+    state.visited.clear();
+    state.pathTiles.clear();
+    state.detectedWalls.clear();
+    state.treasures = [];
+    state.foundCount = 0;
+    state.steps = 0;
+    state.won = false;
+    state.startedAt = Date.now();
+    state.sensors = {dist:null, irL:null, irR:null};
+    state.log = [];
+
+    // Place walls — never on bot's start, never blocking it in
+    const occupied = new Set([key(state.bot.x, state.bot.y)]);
+    let tries = 0;
+    while(state.walls.size < WALL_COUNT && tries < 200){
+      tries++;
+      const x = rand(GRID), y = rand(GRID);
+      if(occupied.has(key(x,y))) continue;
+      state.walls.add(key(x,y));
+      occupied.add(key(x,y));
+    }
+
+    // Place treasures
+    while(state.treasures.length < TREASURE_COUNT){
+      const x = rand(GRID), y = rand(GRID);
+      if(occupied.has(key(x,y))) continue;
+      state.treasures.push({x,y,found:false});
+      occupied.add(key(x,y));
+    }
+
+    // Bot starts on a visited cell
+    state.visited.add(key(state.bot.x, state.bot.y));
+    document.getElementById('mapWrap').classList.remove('win');
+    const burst = document.querySelector('.burst');
+    if(burst) burst.remove();
+  }
+
+  // ---------- Sensor simulation (only used in DEMO mode) ----------
+  // Distance: distance to nearest wall in front of bot, in mm. 25 cm per cell ≈ 250 mm.
+  function simSensors(){
+    const {x,y,h} = state.bot;
+    const dir = HD[h];
+    let cx = x, cy = y, dist = 0;
+    for(let i=0;i<GRID;i++){
+      cx += dir.dx; cy += dir.dy; dist++;
+      if(!inBounds(cx,cy) || state.walls.has(key(cx,cy))) break;
+    }
+    const distMM = Math.max(40, dist*250 - 30 + Math.floor(Math.random()*20));
+
+    // IR sensors: simulate a "path tile" reading using a deterministic noise
+    // pattern over the grid so kids can chart paths. Use cell hash as a seed.
+    function cellHash(cx,cy){
+      const h = ((cx*73856093) ^ (cy*19349663)) & 0xff;
+      return h;
+    }
+    const left = ( cellHash(x,y) % 7 === 0 ) ? 1 : 0;   // ~14% line under L
+    const right= ( cellHash(x+1,y) % 7 === 0 ) ? 1 : 0;
+    return { dist:distMM, irL:left, irR:right };
+  }
+
+  // ---------- Step / movement ----------
+  function tryForward(){
+    const dir = HD[state.bot.h];
+    const nx = state.bot.x + dir.dx, ny = state.bot.y + dir.dy;
+    if(!inBounds(nx,ny)){
+      bumped('edge of room');
+      return false;
+    }
+    if(state.walls.has(key(nx,ny))){
+      state.detectedWalls.add(key(nx,ny));
+      bumped('wall ahead');
+      return false;
+    }
+    state.bot.x = nx; state.bot.y = ny;
+    state.visited.add(key(nx,ny));
+    return true;
+  }
+  function tryBack(){
+    const dir = HD[state.bot.h];
+    const nx = state.bot.x - dir.dx, ny = state.bot.y - dir.dy;
+    if(!inBounds(nx,ny) || state.walls.has(key(nx,ny))){
+      bumped('blocked behind');
+      return false;
+    }
+    state.bot.x = nx; state.bot.y = ny;
+    state.visited.add(key(nx,ny));
+    return true;
+  }
+  function bumped(why){
+    addEvent('💥 bumped — '+why, 'hit');
+    chip('💥', 'bonk!');
+  }
+  function turn(delta){
+    state.bot.h = (state.bot.h + delta + 4) % 4;
+    addEvent('↺ turned '+(delta===1?'right':'left')+' (now '+HD[state.bot.h].label+')', 'move');
+  }
+
+  function checkTreasure(){
+    const t = state.treasures.find(t=> !t.found && t.x===state.bot.x && t.y===state.bot.y);
+    if(t){
+      t.found = true;
+      state.foundCount++;
+      addEvent('💰 TREASURE FOUND! ('+state.foundCount+'/'+TREASURE_COUNT+')', 'find');
+      chip('💰', 'doubloons!');
+      if(state.foundCount >= TREASURE_COUNT) winGame();
+    }
+  }
+
+  function winGame(){
+    state.won = true;
+    const elapsed = Date.now() - state.startedAt;
+    const score = computeScore();
+    addEvent('🏆 ALL TREASURES FOUND in '+state.steps+' steps · '+fmtTime(elapsed)+' · score '+score, 'win');
+    chip('🏆','victory!');
+    document.getElementById('mapWrap').classList.add('win');
+    const burst = document.createElement('div');
+    burst.className = 'burst'; burst.textContent='🏴‍☠️💰';
+    document.getElementById('mapWrap').appendChild(burst);
+
+    // Persist best (highest score, lowest moves, lowest time)
+    const prev = loadBest();
+    const next = {
+      score:  Math.max(prev.score||-Infinity, score),
+      moves:  Math.min(prev.moves||Infinity, state.steps),
+      timeMs: Math.min(prev.timeMs||Infinity, elapsed),
+      ts: Date.now()
+    };
+    if(!isFinite(next.moves)) next.moves = state.steps;
+    if(!isFinite(next.timeMs)) next.timeMs = elapsed;
+    if(!isFinite(next.score)) next.score = score;
+    saveBest(next);
+    refreshScoreboard();
+  }
+
+  function computeScore(){
+    // base 100 per treasure, minus 1 per step. Minimum 0.
+    return Math.max(0, state.foundCount*100 - state.steps);
+  }
+
+  // ---------- Action log + sound chips ----------
+  function addEvent(text, kind){
+    state.log.push({text, kind, ts:Date.now()});
+    if(state.log.length > 20) state.log.shift();
+    renderLog();
+    if(window.LabLogger && LabLogger.addLogLine){
+      LabLogger.addLogLine(text, kind==='hit'?'warn': kind==='find'?'success': kind==='win'?'success': 'info');
+    }
+  }
+  function renderLog(){
+    const host = document.getElementById('actLog');
+    host.innerHTML = state.log.map(e=>
+      '<div class="ev '+ (e.kind||'') +'">'+ escapeHtml(e.text) +'</div>'
+    ).join('');
+    host.scrollTop = host.scrollHeight;
+  }
+  function escapeHtml(s){ return String(s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]); }
+
+  function chip(emoji, label){
+    const host = document.getElementById('chipsHost');
+    const c = document.createElement('span');
+    c.className = 'chip';
+    c.innerHTML = '<span>'+emoji+'</span><span>'+escapeHtml(label)+'</span>';
+    host.appendChild(c);
+    setTimeout(()=>{ c.classList.add('fade'); }, 1400);
+    setTimeout(()=>{ c.remove(); }, 2200);
+    while(host.children.length > 5) host.firstChild.remove();
+  }
+
+  // ---------- Sensor pane ----------
+  function renderSensors(){
+    const dEl = document.getElementById('mDist');
+    const lEl = document.getElementById('mIRL');
+    const rEl = document.getElementById('mIRR');
+    dEl.querySelector('.val').textContent = (state.sensors.dist==null? '— mm' : state.sensors.dist+' mm');
+    lEl.querySelector('.val').textContent = (state.sensors.irL==null? '—' : state.sensors.irL);
+    rEl.querySelector('.val').textContent = (state.sensors.irR==null? '—' : state.sensors.irR);
+    dEl.classList.toggle('hit', state.sensors.dist!=null && state.sensors.dist<200);
+    dEl.classList.toggle('clear', state.sensors.dist!=null && state.sensors.dist>=600);
+    lEl.classList.toggle('hit', state.sensors.irL===1);
+    rEl.classList.toggle('hit', state.sensors.irR===1);
+  }
+
+  function ingestSensors(s){
+    state.sensors = s;
+    // Use IR=1 to mark "path tile" under wheels  (mock-flavor signal)
+    if(s.irL===1 || s.irR===1){
+      state.pathTiles.add(key(state.bot.x, state.bot.y));
+    }
+    // Use distance to detect wall directly ahead (≤ ~270 mm = next cell)
+    if(s.dist!=null && s.dist <= 270){
+      const dir = HD[state.bot.h];
+      const wx = state.bot.x + dir.dx, wy = state.bot.y + dir.dy;
+      if(inBounds(wx,wy) && state.walls.has(key(wx,wy))){
+        state.detectedWalls.add(key(wx,wy));
+      } else if(inBounds(wx,wy)){
+        // unknown obstacle — still mark it so kids see the deduction
+        state.detectedWalls.add(key(wx,wy));
+      }
+    }
+    renderSensors();
+    addEvent('📡 sensors · dist '+s.dist+'mm · IR '+s.irL+'/'+s.irR, 'move');
+    drawMap();
+  }
+
+  // ---------- Live BLE plumbing ----------
+  function sendVerb(verb){
+    try{
+      if(window.bleScheduler && typeof bleScheduler.send==='function'){ bleScheduler.send(verb); return true; }
+      if(typeof sendLine === 'function' && typeof isConnected !== 'undefined' && isConnected){
+        sendLine(verb); return true;
+      }
+    }catch(e){ console.warn('sendVerb failed', e); }
+    return false;
+  }
+  // Subscribe to RX lines without trampling the lab-logger hook.
+  (function hookRx(){
+    window.RobiBle = window.RobiBle || {};
+    const prior = window.RobiBle.onRxLine;
+    window.RobiBle.onRxLine = (line)=>{
+      if(prior) try{ prior(line); }catch(e){}
+      onBleLine(line);
+    };
+  })();
+
+  // Buffer up partial sensor reports between polls.
+  const rx = { dist:null, irL:null, irR:null };
+  function onBleLine(line){
+    if(typeof line!=='string') return;
+    let m;
+    if((m = line.match(/^DIST:\s*([\d.]+)/i))){
+      // distance comes back in cm from the bot — convert to mm.
+      rx.dist = Math.round(parseFloat(m[1]) * 10);
+    } else if((m = line.match(/^IR:\s*(\d+)\s*,\s*(\d+)/i))){
+      rx.irL = parseInt(m[1],10) > 0 ? 1 : 0;
+      rx.irR = parseInt(m[2],10) > 0 ? 1 : 0;
+    }
+  }
+
+  // Poll the bot for fresh sensor readings, wait briefly, then ingest.
+  function liveSensorPoll(){
+    rx.dist = null; rx.irL = null; rx.irR = null;
+    sendVerb('POLL DIST');
+    sendVerb('POLL IR');
+    setTimeout(()=>{
+      const got = {
+        dist: rx.dist!=null ? rx.dist : state.sensors.dist,
+        irL:  rx.irL!=null  ? rx.irL  : 0,
+        irR:  rx.irR!=null  ? rx.irR  : 0
+      };
+      // Fall back to sim if we got nothing back at all (bot offline mid-step).
+      if(rx.dist==null && rx.irL==null && rx.irR==null){
+        ingestSensors(simSensors());
+      } else {
+        ingestSensors(got);
+      }
+    }, 220);
+  }
+
+  // ---------- Step orchestration ----------
+  let stepBusy = false;
+  async function doStep(kind){
+    if(stepBusy || state.won) return;
+    stepBusy = true;
+    try{
+      let movedOk = true;
+      if(kind==='fwd'){
+        addEvent('⬆ step forward', 'move');
+        if(connected){
+          sendVerb('FORWARD '+STEP_MS);
+        }
+        movedOk = tryForward();
+      } else if(kind==='back'){
+        addEvent('⬇ step back', 'move');
+        if(connected){
+          sendVerb('BACKWARD '+STEP_MS);
+        }
+        movedOk = tryBack();
+      } else if(kind==='left'){
+        if(connected) sendVerb('TURN_LEFT 90');
+        turn(-1);
+      } else if(kind==='right'){
+        if(connected) sendVerb('TURN_RIGHT 90');
+        turn(1);
+      } else if(kind==='stop'){
+        if(connected) sendVerb('STOP');
+        addEvent('■ STOP', 'hit');
+        return;
+      }
+      state.steps++;
+      updateScore();
+      checkTreasure();
+      drawMap();
+
+      // Poll sensors after the move
+      if(connected){
+        liveSensorPoll();
+      } else {
+        // simulator path
+        ingestSensors(simSensors());
+      }
+    } finally {
+      // brief lockout so button-mashing doesn't desync the canvas
+      setTimeout(()=>{ stepBusy = false; }, 80);
+    }
+  }
+
+  function updateScore(){
+    document.getElementById('found').textContent = state.foundCount;
+    document.getElementById('steps').textContent = state.steps;
+    document.getElementById('score').textContent = computeScore();
+    document.getElementById('headingPill').textContent = 'Heading: '+HD[state.bot.h].label;
+    document.getElementById('cellPill').textContent = 'Cell: '+state.bot.x+','+state.bot.y;
+  }
+
+  // ---------- Canvas drawing ----------
+  const cnv = document.getElementById('mapCanvas');
+  const ctx = cnv.getContext('2d');
+
+  function drawMap(){
+    ctx.clearRect(0,0,MAP_PX,MAP_PX);
+
+    // Fog base
+    ctx.fillStyle = '#0a1018';
+    ctx.fillRect(0,0,MAP_PX,MAP_PX);
+
+    // Visited (explored) cells
+    for(const k of state.visited){
+      const [x,y] = k.split(',').map(Number);
+      ctx.fillStyle = 'rgba(34,211,238,0.16)'; // cyan @ 16%
+      ctx.fillRect(x*TILE, y*TILE, TILE, TILE);
+    }
+    // Path tiles (IR sensed)
+    for(const k of state.pathTiles){
+      const [x,y] = k.split(',').map(Number);
+      ctx.fillStyle = 'rgba(245,158,11,0.35)';
+      ctx.fillRect(x*TILE+6, y*TILE+6, TILE-12, TILE-12);
+    }
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(38,49,63,0.7)';
+    ctx.lineWidth = 1;
+    for(let i=0;i<=GRID;i++){
+      ctx.beginPath(); ctx.moveTo(i*TILE,0); ctx.lineTo(i*TILE,MAP_PX); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,i*TILE); ctx.lineTo(MAP_PX,i*TILE); ctx.stroke();
+    }
+
+    // Detected walls
+    for(const k of state.detectedWalls){
+      const [x,y] = k.split(',').map(Number);
+      drawWallTile(x,y);
+    }
+
+    // Treasures (only show once found)
+    state.treasures.forEach(t=>{
+      if(t.found) drawTreasure(t.x, t.y);
+    });
+
+    // Bot ship
+    drawShip(state.bot.x, state.bot.y, state.bot.h);
+  }
+
+  function drawWallTile(x,y){
+    const px = x*TILE, py = y*TILE;
+    ctx.fillStyle = '#3a1418';
+    ctx.fillRect(px+3, py+3, TILE-6, TILE-6);
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px+3, py+3, TILE-6, TILE-6);
+    // brick hatch
+    ctx.strokeStyle = 'rgba(239,68,68,0.55)';
+    ctx.beginPath();
+    ctx.moveTo(px+3, py+TILE/2); ctx.lineTo(px+TILE-3, py+TILE/2);
+    ctx.moveTo(px+TILE/2, py+3); ctx.lineTo(px+TILE/2, py+TILE-3);
+    ctx.stroke();
+  }
+
+  function drawTreasure(x,y){
+    const cx = x*TILE+TILE/2, cy = y*TILE+TILE/2;
+    ctx.font = (TILE*0.7)+'px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('💰', cx, cy+2);
+  }
+
+  function drawShip(x,y,h){
+    const cx = x*TILE+TILE/2, cy = y*TILE+TILE/2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(h * Math.PI/2);
+    // Hull
+    ctx.fillStyle = '#1a2230';
+    ctx.strokeStyle = '#22d3ee';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-TILE*0.32, TILE*0.18);
+    ctx.lineTo(TILE*0.32, TILE*0.18);
+    ctx.lineTo(TILE*0.22, TILE*0.32);
+    ctx.lineTo(-TILE*0.22, TILE*0.32);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // Mast
+    ctx.strokeStyle = '#e8eef6';
+    ctx.beginPath();
+    ctx.moveTo(0, TILE*0.18); ctx.lineTo(0, -TILE*0.36);
+    ctx.stroke();
+    // Sail
+    ctx.fillStyle = '#e8eef6';
+    ctx.beginPath();
+    ctx.moveTo(0, -TILE*0.34);
+    ctx.lineTo(TILE*0.22, -TILE*0.06);
+    ctx.lineTo(0, -TILE*0.06);
+    ctx.closePath(); ctx.fill();
+    // Skull
+    ctx.fillStyle = '#0a1018';
+    ctx.font = (TILE*0.18)+'px serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('☠', TILE*0.10, -TILE*0.18);
+    // Heading nose
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.moveTo(0, -TILE*0.42);
+    ctx.lineTo(-6, -TILE*0.32);
+    ctx.lineTo(6, -TILE*0.32);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  // ---------- BLE connect button + status ----------
+  let connected = false;
+  window.RobiBle = window.RobiBle || {};
+  const priorStatus = window.RobiBle.onStatus;
+  window.RobiBle.onStatus = (state2, name)=>{
+    if(priorStatus) try{ priorStatus(state2, name); }catch(e){}
+    connected = !!state2;
+    const pill = document.getElementById('connPill');
+    pill.textContent = connected ? ('Connected'+(name? ' · '+name:'')) : 'Disconnected';
+    pill.className = 'pill '+(connected?'ok':'bad');
+    document.getElementById('mockBanner').classList.toggle('hide', connected);
+    const cb = document.getElementById('connectBtn');
+    cb.textContent = connected ? '⏏ Disconnect' : '🔌 Connect';
+  };
+
+  document.getElementById('connectBtn').addEventListener('click', async ()=>{
+    try{
+      if(connected){
+        if(typeof disconnect === 'function') disconnect();
+      } else {
+        if(typeof connect === 'function') await connect();
+      }
+    }catch(e){ console.warn(e); addEvent('connect failed: '+e.message, 'hit'); }
+  });
+
+  // ---------- Input wiring ----------
+  document.getElementById('btnFwd').addEventListener('click', ()=> doStep('fwd'));
+  document.getElementById('btnBack').addEventListener('click', ()=> doStep('back'));
+  document.getElementById('btnLeft').addEventListener('click', ()=> doStep('left'));
+  document.getElementById('btnRight').addEventListener('click', ()=> doStep('right'));
+  document.getElementById('btnStop').addEventListener('click', ()=> doStep('stop'));
+  document.getElementById('newGameBtn').addEventListener('click', ()=>{
+    addEvent('🏴 NEW GAME — map reshuffled', 'find');
+    chip('🎲','reshuffle!');
+    newMap();
+    updateScore();
+    renderSensors();
+    drawMap();
+  });
+
+  document.addEventListener('keydown', (e)=>{
+    // Don't hijack typing in form fields.
+    if(e.target && /^(input|textarea|select)$/i.test(e.target.tagName)) return;
+    let kind = null;
+    switch(e.key){
+      case 'ArrowUp': case 'w': case 'W': kind='fwd'; break;
+      case 'ArrowDown': case 's': case 'S': kind='back'; break;
+      case 'ArrowLeft': case 'a': case 'A': kind='left'; break;
+      case 'ArrowRight': case 'd': case 'D': kind='right'; break;
+      case ' ': case 'Spacebar': kind='stop'; break;
+    }
+    if(kind){ e.preventDefault(); doStep(kind); }
+  });
+
+  // ---------- Theme ----------
+  const themeSel = document.getElementById('themeSelect');
+  const savedTheme = localStorage.getItem('robi.theme') || 'carbon';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  themeSel.value = savedTheme;
+  themeSel.addEventListener('change', ()=>{
+    document.documentElement.setAttribute('data-theme', themeSel.value);
+    try{ localStorage.setItem('robi.theme', themeSel.value); }catch(e){}
+  });
+
+  // ---------- Mount lab logger ----------
+  function mountLogger(){
+    if(window.LabLogger && LabLogger.mount){
+      try{ LabLogger.mount(document.getElementById('labLogger'), {surface:'Treasure Hunt Lab'}); }catch(e){}
+    } else {
+      // Try again shortly — script has `defer`.
+      setTimeout(mountLogger, 80);
+    }
+  }
+
+  // ---------- Boot ----------
+  newMap();
+  refreshScoreboard();
+  updateScore();
+  renderSensors();
+  drawMap();
+  mountLogger();
+  addEvent('⚓ Map ready — '+TREASURE_COUNT+' treasures hidden, '+state.walls.size+' walls placed.', 'move');
+
+})();
+</script>
+
+</body>
+</html>

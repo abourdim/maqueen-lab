@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Swarm Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<!-- ble-shim + ble.js loaded for convention; the swarm uses its own
+     multi-device manager (SwarmBle) since js/ble.js holds a single
+     global writeChar and cannot drive 2-4 robots at once. -->
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  :root {
+    --panel:  var(--bg-card, #0f1620);
+    --panel2: var(--bg-soft, #0a1018);
+    --border: var(--border, #1f2a3a);
+    --text:   var(--text, #e6edf3);
+    --muted:  var(--steel, #94a3b8);
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+  }
+
+  body { margin: 0; min-height: 100vh; background: var(--bg, #0a1018); color: var(--text); font-family: var(--font-body, system-ui, sans-serif); }
+  .lab-wrap { max-width: 1200px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  /* HERO */
+  .lab-hero { text-align: center; padding: 18px 12px 12px; }
+  .lab-hero h1 { font-family: var(--font-display, inherit); color: var(--cyan); font-size: clamp(1.7rem, 4.5vw, 2.4rem); margin: 0 0 6px; }
+  .lab-hero p { color: var(--muted); margin: 0 auto 12px; max-width: 720px; line-height: 1.5; }
+
+  /* SLOT GRID */
+  .slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+  @media (max-width: 720px) { .slot-grid { grid-template-columns: repeat(2, 1fr); } }
+  .slot {
+    background: var(--panel); border: 2px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .slot.connected { border-color: var(--neon); box-shadow: 0 0 0 1px color-mix(in srgb, var(--neon) 30%, transparent); }
+  .slot.demo { border-color: var(--amber); border-style: dashed; }
+  .slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .slot-tag { font-family: var(--font-display, monospace); font-size: 1.1rem; font-weight: 800; color: var(--cyan); letter-spacing: 0.05em; }
+  .slot.connected .slot-tag { color: var(--neon); }
+  .slot.demo .slot-tag { color: var(--amber); }
+  .slot-state { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); }
+  .slot.connected .slot-state { color: var(--neon); }
+  .slot-name { font-size: 0.78rem; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .slot-name.empty { color: var(--muted); font-style: italic; }
+  .slot-meta { display: flex; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--muted); }
+  .slot-meta .lbl { color: var(--muted); }
+  .slot-meta .val { color: var(--amber); }
+  .slot-btns { display: flex; gap: 4px; }
+  .slot-btns button {
+    flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--cyan);
+    background: transparent; color: var(--cyan); cursor: pointer; font-weight: 700;
+    font-size: 0.78rem; font-family: inherit;
+  }
+  .slot-btns button:hover { background: color-mix(in srgb, var(--cyan) 18%, transparent); }
+  .slot-btns button.disconnect { border-color: var(--red); color: var(--red); }
+  .slot-btns button.disconnect:hover { background: color-mix(in srgb, var(--red) 18%, transparent); }
+
+  /* MAIN GRID */
+  .main-grid { display: grid; grid-template-columns: 1fr 380px; gap: 16px; align-items: start; }
+  @media (max-width: 1000px) { .main-grid { grid-template-columns: 1fr; } }
+
+  /* FORMATION VIEW */
+  .stage { background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; }
+  .stage h2 { margin: 0 0 8px; color: var(--cyan); font-size: 1.1rem; font-family: var(--font-display, inherit); }
+  .form-controls { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .form-pill {
+    padding: 6px 12px; border-radius: 8px; border: 2px solid var(--border);
+    background: var(--panel2); color: var(--muted); cursor: pointer;
+    font-size: 0.78rem; font-weight: 700; font-family: inherit; letter-spacing: 0.04em;
+  }
+  .form-pill:hover { border-color: var(--cyan); color: var(--text); }
+  .form-pill.active { border-color: var(--cyan); background: var(--cyan); color: #0a1018; }
+  .canvas-wrap { position: relative; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  #stageCanvas { display: block; width: 100%; height: auto; touch-action: none; cursor: default; }
+  .canvas-wrap.free #stageCanvas { cursor: grab; }
+
+  /* SIDE PANEL */
+  .side { display: flex; flex-direction: column; gap: 12px; }
+  .panel { background: var(--panel); border: 1.5px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+  .panel h3 { margin: 0 0 8px; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber); font-family: var(--font-tech, monospace); }
+
+  /* ACTION RACK */
+  .action-rack { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .act-btn {
+    padding: 10px 8px; border-radius: 9px; border: 2px solid var(--border);
+    background: var(--panel2); color: var(--text); font-weight: 700;
+    cursor: pointer; font-family: inherit; font-size: 0.82rem;
+    display: flex; flex-direction: column; gap: 2px; line-height: 1.15;
+    transition: all 0.12s;
+  }
+  .act-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .act-btn .ico { font-size: 1.1rem; }
+  .act-btn .lbl { font-size: 0.78rem; }
+  .act-btn.start { border-color: var(--neon); color: var(--neon); }
+  .act-btn.start:hover { background: color-mix(in srgb, var(--neon) 14%, transparent); }
+  .act-btn.stop { border-color: var(--red); color: var(--red); grid-column: span 2; padding: 14px 8px; font-size: 0.95rem; }
+  .act-btn.stop:hover { background: var(--red); color: white; }
+
+  /* INDIVIDUAL ROWS */
+  .ind-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .ind-row:last-child { border-bottom: none; }
+  .ind-tag { width: 26px; font-family: var(--font-display, monospace); font-weight: 800; color: var(--cyan); }
+  .ind-row.connected .ind-tag { color: var(--neon); }
+  .ind-row.demo .ind-tag { color: var(--amber); }
+  .ind-joy { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; flex: 1; }
+  .ind-joy button {
+    padding: 5px 0; border-radius: 5px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); cursor: pointer;
+    font-size: 0.85rem; font-family: inherit;
+  }
+  .ind-joy button:hover, .ind-joy button.held { background: var(--cyan); color: #0a1018; border-color: var(--cyan); }
+  .ind-joy button.stop { color: var(--red); }
+  .ind-joy button.stop:hover { background: var(--red); color: white; border-color: var(--red); }
+  .ind-beep { padding: 5px 8px; border-radius: 5px; border: 1px solid var(--amber); background: transparent; color: var(--amber); cursor: pointer; font-size: 0.8rem; }
+  .ind-beep:hover { background: var(--amber); color: #0a1018; }
+  .ind-led { width: 28px; height: 22px; border: 1px solid var(--border); border-radius: 5px; padding: 0; cursor: pointer; background: #ff5566; }
+
+  /* DASHBOARD */
+  .dash-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .dash-cell { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+  .dash-cell .head { font-family: var(--font-display, monospace); font-weight: 800; font-size: 0.85rem; color: var(--muted); }
+  .dash-cell.on .head { color: var(--neon); }
+  .dash-cell.demo .head { color: var(--amber); }
+  .dash-cell .lat { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--cyan); }
+  .dash-cell .last { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .big-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .big-btn {
+    padding: 14px 8px; border-radius: 12px; border: none; cursor: pointer;
+    font-weight: 800; font-size: 1rem; letter-spacing: 0.04em; font-family: inherit;
+  }
+  .big-btn.go { background: var(--neon); color: #0a1018; }
+  .big-btn.halt { background: var(--red); color: white; }
+  .big-btn:hover { filter: brightness(1.08); }
+
+  /* DEMO BANNER */
+  .demo-banner {
+    margin: 0 0 12px; padding: 10px 14px; border-radius: 10px;
+    background: color-mix(in srgb, var(--amber) 12%, transparent);
+    border: 1px dashed var(--amber); color: var(--amber);
+    font-size: 0.85rem; display: none;
+  }
+  .demo-banner.on { display: block; }
+
+  /* MOBILE */
+  @media (max-width: 520px) { html, body { overflow-x: hidden; } }
+</style>
+</head>
+<body>
+
+<div class="wd-band wd-band-top"></div>
+<header class="wd-header">
+  <div class="title-block">
+    <div class="logo-mark">▣</div>
+    <div>
+      <h1 class="brand">Maqueen Lab // Swarm Lab</h1>
+      <div class="subtitle">Control 2-4 robots from one phone · formations, follow-the-leader, mirror, simultaneous start</div>
+    </div>
+  </div>
+  <div class="wd-header-right">
+    <a class="wd-select" href="../index.html" style="text-decoration:none;">🤖 Robot App</a>
+    <a class="wd-select" href="index.html" style="text-decoration:none;">🧪 Labs</a>
+    <a class="wd-select" href="../workshops/hub.html" style="text-decoration:none;">🏠 Hub</a>
+  </div>
+</header>
+
+<div class="lab-wrap">
+
+<section class="lab-hero">
+  <h1>🐝 Swarm Lab</h1>
+  <p>Two kids, four robots, one phone. Pair up to 4 Maqueens, drop them into a formation, then fire <code>Simultaneous Start</code>, <code>Follow the Leader</code>, or <code>Mirror Mode</code>. Each command goes to every connected bot in parallel.</p>
+</section>
+
+<div class="demo-banner" id="demoBanner">
+  <strong>DEMO MODE:</strong> Fewer than 2 robots connected — the canvas is showing simulated bots. Connect 2 or more real robots to drive them.
+</div>
+
+<!-- CONNECT PANEL: 4 slot cards -->
+<div class="slot-grid" id="slotGrid">
+  <!-- 4 slot cards filled by JS -->
+</div>
+
+<div class="main-grid">
+
+  <!-- LEFT: formation view + dashboard -->
+  <div class="stage">
+    <h2>🎯 Formation View</h2>
+    <div class="form-controls" id="formCtrls">
+      <button class="form-pill active" data-form="line">Line</button>
+      <button class="form-pill" data-form="triangle">Triangle</button>
+      <button class="form-pill" data-form="square">Square</button>
+      <button class="form-pill" data-form="diamond">Diamond</button>
+      <button class="form-pill" data-form="free">Free (drag)</button>
+    </div>
+    <div class="canvas-wrap" id="canvasWrap">
+      <canvas id="stageCanvas" width="600" height="500"></canvas>
+    </div>
+
+    <div class="panel" style="margin-top:12px;">
+      <h3>📊 Dashboard</h3>
+      <div class="dash-grid" id="dashGrid"></div>
+      <div class="big-row">
+        <button class="big-btn go" id="btnStartAll">▶ Start All</button>
+        <button class="big-btn halt" id="btnStopAll">■ Stop All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: action rack + individual rows -->
+  <div class="side">
+    <div class="panel">
+      <h3>⚡ Action Rack</h3>
+      <div class="action-rack">
+        <button class="act-btn start" data-act="sim-start"><span class="ico">▶</span><span class="lbl">Simultaneous Start</span></button>
+        <button class="act-btn" data-act="follow"><span class="ico">🚂</span><span class="lbl">Follow the Leader</span></button>
+        <button class="act-btn" data-act="mirror"><span class="ico">🪞</span><span class="lbl">Mirror Mode</span></button>
+        <button class="act-btn" data-act="spin"><span class="ico">🌀</span><span class="lbl">Spin Chorus</span></button>
+        <button class="act-btn stop" data-act="stop-all"><span class="ico">■</span><span class="lbl">Stop All</span></button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>🤖 Individual Control</h3>
+      <div id="indRows"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /.lab-wrap -->
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<script>
+'use strict';
+// =========================================================================
+// SWARM LAB — multi-device BLE manager (rolls our own; ble.js holds only
+// one writeChar global, which can't drive 4 robots at once).
+// =========================================================================
+const SLOT_TAGS = ['A', 'B', 'C', 'D'];
+const UART_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+
+// ---- Per-slot state ----
+function makeSlot(tag) {
+  return {
+    tag, device: null, server: null, writeChar: null,
+    connected: false, name: '', rssi: '--',
+    lastCmd: '', lastT: 0, lat: null,
+    color: { A:'#ff5566', B:'#22d3ee', C:'#a3e635', D:'#fbbf24' }[tag],
+    // Demo / formation positions (in canvas coords)
+    pos: { x: 0, y: 0 },
+    posTarget: { x: 0, y: 0 },
+    // Demo simulation state
+    sim: { x: 0, y: 0, heading: 0, vx: 0, vy: 0 },
+  };
+}
+const slots = SLOT_TAGS.map(makeSlot);
+const slotByTag = Object.fromEntries(slots.map(s => [s.tag, s]));
+
+// ---- LOGGER bridge ----
+function log(line, level) {
+  if (window.LabLogger && LabLogger.line) LabLogger.line(line, level || 'info');
+  else if (level === 'error') console.error('[swarm]', line);
+  else console.log('[swarm]', line);
+}
+// Re-route ble-shim output (so any noise from ble.js becomes lab-log lines)
+window.RobiBle = {
+  onLog: (l, lv) => log('[ble.js] ' + l, lv),
+  onStatus: () => {},
+  onRxLine: () => {},
+  onToast: (m, lv) => log('[toast] ' + m, lv),
+};
+
+// ---- BLE: connect a single slot ----
+async function connectSlot(slot) {
+  if (!navigator.bluetooth) {
+    log('Web Bluetooth not available in this browser', 'error');
+    return;
+  }
+  try {
+    log('[' + slot.tag + '] Requesting device...');
+    const device = await navigator.bluetooth.requestDevice({
+      filters: [
+        { namePrefix: 'BBC micro:bit' },
+        { namePrefix: 'BBC Micro:Bit' },
+        { namePrefix: 'uBit' },
+        { namePrefix: 'Ubit' },
+        { namePrefix: 'micro:bit' },
+        { namePrefix: 'Micro:Bit' },
+      ],
+      optionalServices: [UART_SERVICE],
+    });
+    slot.device = device;
+    slot.name = device.name || ('bot-' + slot.tag);
+    device.addEventListener('gattserverdisconnected', () => {
+      slot.connected = false; slot.server = null; slot.writeChar = null;
+      log('[' + slot.tag + '] disconnected', 'warn');
+      renderSlots(); renderInd(); renderDash(); recheckDemo();
+    });
+    log('[' + slot.tag + '] Connecting GATT...');
+    slot.server = await device.gatt.connect();
+    const svc = await slot.server.getPrimaryService(UART_SERVICE);
+    const chars = await svc.getCharacteristics();
+    // pick the first writable characteristic
+    let wc = null;
+    for (const c of chars) {
+      if (c.properties && (c.properties.writeWithoutResponse || c.properties.write)) { wc = c; break; }
+    }
+    if (!wc) throw new Error('no writable UART char');
+    slot.writeChar = wc;
+    slot.connected = true;
+    slot.rssi = '~ok';
+    log('[' + slot.tag + '] Connected to ' + slot.name);
+  } catch (err) {
+    log('[' + slot.tag + '] connect failed: ' + (err && err.message || err), 'error');
+    slot.connected = false; slot.device = null; slot.server = null; slot.writeChar = null;
+  }
+  renderSlots(); renderInd(); renderDash(); recheckDemo();
+}
+
+async function disconnectSlot(slot) {
+  try { if (slot.server && slot.server.connected) slot.server.disconnect(); } catch (_) {}
+  slot.connected = false; slot.server = null; slot.writeChar = null;
+  log('[' + slot.tag + '] disconnect requested');
+  renderSlots(); renderInd(); renderDash(); recheckDemo();
+}
+
+// ---- BLE: send a single line to one slot. Returns a Promise. ----
+const enc = new TextEncoder();
+async function sendTo(slot, line) {
+  slot.lastCmd = line;
+  slot.lastT = performance.now();
+  // In demo mode (or unconnected slot), simulate the effect on the canvas
+  applyDemoCommand(slot, line);
+  if (!slot.connected || !slot.writeChar) {
+    // No-op for real BLE; demo handles visual feedback
+    return Promise.resolve();
+  }
+  const data = enc.encode(line + '\n');
+  const t0 = performance.now();
+  try {
+    if (slot.writeChar.writeValueWithoutResponse) {
+      await slot.writeChar.writeValueWithoutResponse(data);
+    } else {
+      await slot.writeChar.writeValue(data);
+    }
+    slot.lat = Math.round(performance.now() - t0);
+  } catch (err) {
+    log('[' + slot.tag + '] tx error: ' + (err && err.message || err), 'error');
+    slot.lat = null;
+  }
+  return undefined;
+}
+
+// Broadcast: parallel sends to every connected slot (or every slot in demo)
+function broadcast(line, predicate) {
+  const tgt = slots.filter(s => (predicate ? predicate(s) : true));
+  return Promise.all(tgt.map(s => sendTo(s, line)));
+}
+
+// ---- COMMAND HELPERS ----
+function cmdMotor(L, R) { return 'M:' + Math.round(L) + ',' + Math.round(R); }
+function cmdStop()      { return 'M:0,0'; }
+function cmdBeep(f, ms) { return 'BUZZ:' + f + ',' + ms; }
+function cmdLED(r, g, b){ return 'LED:' + r + ',' + g + ',' + b; }
+
+// =========================================================================
+// FORMATIONS — compute target positions on a 600x500 canvas
+// =========================================================================
+const CW = 600, CH = 500;
+let formation = 'line';
+const FREE_SAVED = { x: [120, 240, 360, 480], y: [250, 250, 250, 250] };
+
+function layoutFor(name, count) {
+  const pts = [];
+  const cx = CW / 2, cy = CH / 2;
+  if (name === 'line') {
+    const step = CW / (count + 1);
+    for (let i = 0; i < count; i++) pts.push({ x: step * (i + 1), y: cy });
+  } else if (name === 'triangle') {
+    const r = 130;
+    const angles = [-Math.PI/2, Math.PI/6, 5*Math.PI/6, Math.PI/2];
+    for (let i = 0; i < count; i++) pts.push({ x: cx + r*Math.cos(angles[i]), y: cy + r*Math.sin(angles[i]) });
+    if (count === 4) pts[3] = { x: cx, y: cy }; // 4th in middle
+  } else if (name === 'square') {
+    const r = 130;
+    const angles = [-3*Math.PI/4, -Math.PI/4, Math.PI/4, 3*Math.PI/4];
+    for (let i = 0; i < count; i++) pts.push({ x: cx + r*Math.cos(angles[i]), y: cy + r*Math.sin(angles[i]) });
+  } else if (name === 'diamond') {
+    const r = 150;
+    const angles = [-Math.PI/2, 0, Math.PI/2, Math.PI];
+    for (let i = 0; i < count; i++) pts.push({ x: cx + r*Math.cos(angles[i]), y: cy + r*Math.sin(angles[i]) });
+  } else { /* free */
+    for (let i = 0; i < count; i++) pts.push({ x: FREE_SAVED.x[i], y: FREE_SAVED.y[i] });
+  }
+  return pts;
+}
+
+function applyFormation() {
+  const pts = layoutFor(formation, 4);
+  slots.forEach((s, i) => {
+    s.posTarget = pts[i];
+    if (formation !== 'free') {
+      s.pos = { x: pts[i].x, y: pts[i].y };
+      s.sim.x = pts[i].x; s.sim.y = pts[i].y; s.sim.vx = 0; s.sim.vy = 0;
+    }
+  });
+}
+
+// =========================================================================
+// DEMO SIMULATION — when 0/1 real bots are connected, every slot animates
+// on the canvas in response to commands.
+// =========================================================================
+let demoMode = true;
+function recheckDemo() {
+  const n = slots.filter(s => s.connected).length;
+  demoMode = n < 2;
+  document.getElementById('demoBanner').classList.toggle('on', demoMode);
+}
+
+// Apply a UART command to a slot's simulated body (used in demo + as overlay)
+function applyDemoCommand(slot, line) {
+  const m = line.match(/^M:(-?\d+),(-?\d+)$/);
+  if (m) {
+    const L = +m[1], R = +m[2];
+    // tank-mix: forward = (L+R)/2, turn = (R-L)/2
+    const fwd  = (L + R) / 2 / 255;
+    const turn = (R - L) / 2 / 255;
+    slot.sim.heading += turn * 0.18;
+    const sp = fwd * 2.4;
+    slot.sim.vx = Math.cos(slot.sim.heading) * sp;
+    slot.sim.vy = Math.sin(slot.sim.heading) * sp;
+    return;
+  }
+  if (line === 'STOP' || line === 'M:0,0') {
+    slot.sim.vx = 0; slot.sim.vy = 0;
+    return;
+  }
+  if (line.startsWith('LED:')) {
+    const p = line.slice(4).split(',').map(n => +n);
+    slot.color = 'rgb(' + (p[0]||0) + ',' + (p[1]||0) + ',' + (p[2]||0) + ')';
+  }
+  if (line.startsWith('BUZZ:')) {
+    slot._beepFlashUntil = performance.now() + 220;
+  }
+}
+
+// Drive demo physics every frame
+function tickDemo() {
+  slots.forEach(s => {
+    s.sim.x += s.sim.vx;
+    s.sim.y += s.sim.vy;
+    // wall bounce
+    if (s.sim.x < 24) { s.sim.x = 24; s.sim.heading = Math.PI - s.sim.heading; }
+    if (s.sim.x > CW-24) { s.sim.x = CW-24; s.sim.heading = Math.PI - s.sim.heading; }
+    if (s.sim.y < 24) { s.sim.y = 24; s.sim.heading = -s.sim.heading; }
+    if (s.sim.y > CH-24) { s.sim.y = CH-24; s.sim.heading = -s.sim.heading; }
+    s.sim.vx *= 0.985; s.sim.vy *= 0.985;
+  });
+}
+
+// =========================================================================
+// CANVAS RENDER
+// =========================================================================
+const canvas = document.getElementById('stageCanvas');
+const ctx = canvas.getContext('2d');
+
+function drawBot(s, x, y, heading) {
+  const R = 26;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(heading || 0);
+  // chassis
+  ctx.fillStyle = s.color || '#22d3ee';
+  ctx.strokeStyle = s.connected ? '#a3e635' : (demoMode ? '#fbbf24' : '#94a3b8');
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // direction wedge
+  ctx.fillStyle = 'rgba(10,16,24,0.85)';
+  ctx.beginPath();
+  ctx.moveTo(R, 0); ctx.lineTo(R*0.4, -R*0.55); ctx.lineTo(R*0.4, R*0.55); ctx.closePath();
+  ctx.fill();
+  // beep flash ring
+  if (s._beepFlashUntil && performance.now() < s._beepFlashUntil) {
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, R + 6, 0, Math.PI*2); ctx.stroke();
+  }
+  ctx.restore();
+  // tag label
+  ctx.save();
+  ctx.fillStyle = '#0a1018';
+  ctx.font = 'bold 14px var(--font-display, monospace)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(s.tag, x, y);
+  ctx.restore();
+}
+
+function renderCanvas() {
+  ctx.clearRect(0, 0, CW, CH);
+  // grid
+  ctx.strokeStyle = 'rgba(34, 211, 238, 0.08)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= CW; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); }
+  for (let y = 0; y <= CH; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke(); }
+  // border
+  ctx.strokeStyle = '#1f2a3a'; ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, CW-2, CH-2);
+
+  // In demo mode: show the simulated bots; in real-BLE mode the canvas
+  // shows current formation positions (we don't track real telemetry).
+  slots.forEach(s => {
+    const useDemo = demoMode || !s.connected;
+    const x = useDemo ? s.sim.x : s.pos.x;
+    const y = useDemo ? s.sim.y : s.pos.y;
+    const h = useDemo ? s.sim.heading : 0;
+    drawBot(s, x, y, h);
+  });
+}
+
+function loop() {
+  if (demoMode) tickDemo();
+  renderCanvas();
+  renderDash(); // refresh latency labels
+  requestAnimationFrame(loop);
+}
+
+// =========================================================================
+// CANVAS DRAG (free mode)
+// =========================================================================
+const wrap = document.getElementById('canvasWrap');
+function ptFromEvent(ev) {
+  const r = canvas.getBoundingClientRect();
+  const sx = canvas.width / r.width, sy = canvas.height / r.height;
+  return { x: (ev.clientX - r.left) * sx, y: (ev.clientY - r.top) * sy };
+}
+let dragSlot = null;
+canvas.addEventListener('pointerdown', (ev) => {
+  if (formation !== 'free') return;
+  const p = ptFromEvent(ev);
+  for (const s of slots) {
+    const dx = p.x - s.sim.x, dy = p.y - s.sim.y;
+    if (dx*dx + dy*dy < 32*32) { dragSlot = s; canvas.setPointerCapture(ev.pointerId); break; }
+  }
+});
+canvas.addEventListener('pointermove', (ev) => {
+  if (!dragSlot) return;
+  const p = ptFromEvent(ev);
+  dragSlot.sim.x = Math.max(24, Math.min(CW-24, p.x));
+  dragSlot.sim.y = Math.max(24, Math.min(CH-24, p.y));
+  dragSlot.pos.x = dragSlot.sim.x; dragSlot.pos.y = dragSlot.sim.y;
+  const i = SLOT_TAGS.indexOf(dragSlot.tag);
+  FREE_SAVED.x[i] = dragSlot.sim.x; FREE_SAVED.y[i] = dragSlot.sim.y;
+});
+canvas.addEventListener('pointerup', () => { dragSlot = null; });
+canvas.addEventListener('pointercancel', () => { dragSlot = null; });
+
+// =========================================================================
+// UI RENDER
+// =========================================================================
+function renderSlots() {
+  const root = document.getElementById('slotGrid');
+  root.innerHTML = slots.map(s => {
+    const cls = ['slot'];
+    if (s.connected) cls.push('connected');
+    else if (demoMode) cls.push('demo');
+    const stateLbl = s.connected ? '✓ ONLINE' : (demoMode ? 'SIM' : 'EMPTY');
+    return '<div class="' + cls.join(' ') + '" data-slot="' + s.tag + '">'
+      + '<div class="slot-head"><span class="slot-tag">BOT ' + s.tag + '</span>'
+      + '<span class="slot-state">' + stateLbl + '</span></div>'
+      + '<div class="slot-name ' + (s.connected ? '' : 'empty') + '">'
+      +   (s.connected ? s.name : 'no device') + '</div>'
+      + '<div class="slot-meta"><span class="lbl">RSSI</span><span class="val">' + s.rssi + '</span>'
+      +   '<span class="lbl">LAT</span><span class="val">' + (s.lat == null ? '--' : s.lat + 'ms') + '</span></div>'
+      + '<div class="slot-btns">'
+      +   (s.connected
+            ? '<button class="disconnect" data-disc="' + s.tag + '">⏻ Disconnect</button>'
+            : '<button data-conn="' + s.tag + '">▶ Connect</button>')
+      + '</div></div>';
+  }).join('');
+  root.querySelectorAll('[data-conn]').forEach(b => {
+    b.addEventListener('click', () => connectSlot(slotByTag[b.dataset.conn]));
+  });
+  root.querySelectorAll('[data-disc]').forEach(b => {
+    b.addEventListener('click', () => disconnectSlot(slotByTag[b.dataset.disc]));
+  });
+}
+
+function renderInd() {
+  const root = document.getElementById('indRows');
+  root.innerHTML = slots.map(s => {
+    const cls = ['ind-row'];
+    if (s.connected) cls.push('connected');
+    else if (demoMode) cls.push('demo');
+    return '<div class="' + cls.join(' ') + '" data-slot="' + s.tag + '">'
+      + '<span class="ind-tag">' + s.tag + '</span>'
+      + '<div class="ind-joy">'
+      +   '<button data-dir="up" title="forward">▲</button>'
+      +   '<button data-dir="left" title="left">◀</button>'
+      +   '<button data-dir="down" title="back">▼</button>'
+      +   '<button data-dir="right" title="right">▶</button>'
+      +   '<button class="stop" data-dir="stop" title="stop">■</button>'
+      + '</div>'
+      + '<button class="ind-beep" data-beep="1" title="beep">🔔</button>'
+      + '<input type="color" class="ind-led" data-led="1" value="' + (s.color || '#22d3ee') + '" title="LED color">'
+      + '</div>';
+  }).join('');
+  root.querySelectorAll('.ind-row').forEach(row => {
+    const tag = row.dataset.slot;
+    const slot = slotByTag[tag];
+    row.querySelectorAll('[data-dir]').forEach(b => {
+      b.addEventListener('pointerdown', (ev) => { ev.preventDefault(); b.classList.add('held'); fireDir(slot, b.dataset.dir); });
+      b.addEventListener('pointerup',   () => { b.classList.remove('held'); if (b.dataset.dir !== 'stop') sendTo(slot, cmdStop()); });
+      b.addEventListener('pointerleave',() => { b.classList.remove('held'); });
+    });
+    row.querySelector('[data-beep]').addEventListener('click', () => sendTo(slot, cmdBeep(880, 180)));
+    row.querySelector('[data-led]').addEventListener('input', (ev) => {
+      const hex = ev.target.value;
+      const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+      slot.color = hex;
+      sendTo(slot, cmdLED(r,g,b));
+    });
+  });
+}
+
+function fireDir(slot, dir) {
+  const SP = 180;
+  if (dir === 'up')    return sendTo(slot, cmdMotor(SP, SP));
+  if (dir === 'down')  return sendTo(slot, cmdMotor(-SP, -SP));
+  if (dir === 'left')  return sendTo(slot, cmdMotor(-SP, SP));
+  if (dir === 'right') return sendTo(slot, cmdMotor(SP, -SP));
+  if (dir === 'stop')  return sendTo(slot, cmdStop());
+}
+
+function renderDash() {
+  const root = document.getElementById('dashGrid');
+  // Light-touch update: rebuild only if structure changed
+  if (root.children.length !== 4) {
+    root.innerHTML = slots.map(s => '<div class="dash-cell" data-slot="' + s.tag + '">'
+      + '<div class="head">' + s.tag + '</div>'
+      + '<div class="lat">--</div>'
+      + '<div class="last">--</div></div>').join('');
+  }
+  slots.forEach((s) => {
+    const cell = root.querySelector('[data-slot="' + s.tag + '"]');
+    if (!cell) return;
+    cell.classList.toggle('on', s.connected);
+    cell.classList.toggle('demo', !s.connected && demoMode);
+    cell.querySelector('.lat').textContent = s.lat != null ? s.lat + ' ms' : (demoMode ? 'sim' : '--');
+    cell.querySelector('.last').textContent = s.lastCmd || '—';
+  });
+}
+
+// =========================================================================
+// FORMATION + ACTION RACK WIRING
+// =========================================================================
+document.getElementById('formCtrls').addEventListener('click', (ev) => {
+  const b = ev.target.closest('.form-pill'); if (!b) return;
+  document.querySelectorAll('.form-pill').forEach(p => p.classList.remove('active'));
+  b.classList.add('active');
+  formation = b.dataset.form;
+  document.getElementById('canvasWrap').classList.toggle('free', formation === 'free');
+  applyFormation();
+});
+
+document.querySelector('.action-rack').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('.act-btn'); if (!b) return;
+  const act = b.dataset.act;
+  if (act === 'sim-start') {
+    log('ACTION: simultaneous start (' + countActive() + ' targets)');
+    await broadcast(cmdMotor(180, 180));
+    setTimeout(() => broadcast(cmdStop()), 1500);
+  } else if (act === 'follow') {
+    runFollowLeader();
+  } else if (act === 'mirror') {
+    runMirror();
+  } else if (act === 'spin') {
+    runSpinChorus();
+  } else if (act === 'stop-all') {
+    log('ACTION: stop all');
+    await broadcast(cmdStop());
+  }
+});
+
+document.getElementById('btnStartAll').addEventListener('click', () => {
+  log('Start All');
+  broadcast(cmdMotor(150, 150));
+});
+document.getElementById('btnStopAll').addEventListener('click', () => {
+  log('Stop All');
+  broadcast(cmdStop());
+});
+
+// Helpers
+function countActive() { return slots.filter(s => s.connected).length || (demoMode ? 4 : 0); }
+function activeSlots() {
+  // In demo mode, all 4 act as targets; otherwise only connected ones.
+  return demoMode ? slots : slots.filter(s => s.connected);
+}
+
+// FOLLOW THE LEADER: A is leader; B/C/D mimic A's last command after offset
+function runFollowLeader() {
+  log('ACTION: follow the leader (A → B/C/D, 250/500/750ms)');
+  const seq = [
+    { L: 180, R: 180, t: 800 },   // forward
+    { L: 0,   R: 0,   t: 200 },
+    { L: -150,R: 150, t: 500 },   // turn left
+    { L: 180, R: 180, t: 800 },   // forward
+    { L: 150,R: -150, t: 500 },   // turn right
+    { L: 0,   R: 0,   t: 200 },
+  ];
+  const offsets = { A: 0, B: 250, C: 500, D: 750 };
+  let baseT = 0;
+  seq.forEach(step => {
+    slots.forEach(s => {
+      const off = offsets[s.tag];
+      setTimeout(() => sendTo(s, cmdMotor(step.L, step.R)), baseT + off);
+    });
+    baseT += step.t;
+  });
+  // safety stop
+  setTimeout(() => broadcast(cmdStop()), baseT + 800);
+}
+
+// MIRROR: all follow A but rows B/D have left/right flipped
+function runMirror() {
+  log('ACTION: mirror mode (B & D flip L/R)');
+  const seq = [
+    { L: 180, R: 180, t: 700 },
+    { L: -150,R: 150, t: 600 },
+    { L: 180, R: 180, t: 700 },
+    { L: 0,   R: 0,   t: 200 },
+  ];
+  const flip = { A:false, B:true, C:false, D:true };
+  let baseT = 0;
+  seq.forEach(step => {
+    slots.forEach(s => {
+      setTimeout(() => {
+        const L = flip[s.tag] ? step.R : step.L;
+        const R = flip[s.tag] ? step.L : step.R;
+        sendTo(s, cmdMotor(L, R));
+      }, baseT);
+    });
+    baseT += step.t;
+  });
+  setTimeout(() => broadcast(cmdStop()), baseT + 400);
+}
+
+// SPIN CHORUS: each bot spins for N ms staggered
+function runSpinChorus() {
+  log('ACTION: spin chorus (staggered 300ms)');
+  const SPIN_MS = 900;
+  slots.forEach((s, i) => {
+    setTimeout(() => {
+      sendTo(s, cmdMotor(180, -180));
+      setTimeout(() => sendTo(s, cmdStop()), SPIN_MS);
+    }, i * 300);
+  });
+}
+
+// =========================================================================
+// BOOT
+// =========================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  applyFormation();
+  renderSlots(); renderInd(); renderDash(); recheckDemo();
+  // kick off the canvas loop
+  requestAnimationFrame(loop);
+  log('Swarm Lab ready. Demo mode active until 2+ bots connect.');
+});
+</script>
+</body>
+</html>

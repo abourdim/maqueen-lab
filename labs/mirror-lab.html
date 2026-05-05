@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mirror Lab · Maqueen Lab</title>
+<meta name="description" content="One bot mimics another via radio. Pure two-bot symmetry play. Foundation for swarm work." />
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<!-- ble-shim.js + ble.js drive the LEADER. The FOLLOWER uses its own
+     independent BluetoothDevice instance managed by this page (browsers
+     happily allow several BluetoothDevice handles per origin). -->
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  /* ───── palette: cyan / amber / neon / red / white ───── */
+  :root{
+    --panel:#0f1620; --panel2:#0a1018; --border:#1f2a3a;
+    --text:#e6edf3; --muted:#94a3b8;
+    --cyan:#22d3ee; --amber:#fbbf24; --neon:#a3e635; --red:#ef4444; --white:#fff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(1200px 700px at 30% -10%,var(--bg-card,#0e2436) 0%,var(--bg,#0a1018) 60%) fixed;color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;min-height:100%}
+  a{color:var(--cyan)}
+
+  /* ───── header (workshop convention) ───── */
+  .wd-header{display:flex;gap:.6rem;align-items:center;padding:.6rem 1rem;background:var(--bg-card,#0a1722);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;flex-wrap:wrap}
+  .wd-header .title-block{display:flex;align-items:center;gap:.6rem}
+  .wd-header .logo-mark{font-size:1.6rem;color:var(--cyan)}
+  .wd-header h1.brand{font-size:1.05rem;margin:0;color:var(--cyan)}
+  .wd-header .subtitle{font-size:.75rem;color:var(--muted)}
+  .wd-header .spacer{flex:1}
+  .wd-header-right{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+  .wd-select{background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:.4rem .7rem;font-size:.82rem;cursor:pointer}
+  .wd-select:hover{border-color:var(--cyan)}
+
+  /* ───── layout ───── */
+  .lab-wrap{max-width:1280px;margin:0 auto;padding:18px 16px 60px}
+  .lab-hero{text-align:center;padding:8px 8px 12px}
+  .lab-hero h1{color:var(--cyan);font-size:clamp(1.5rem,4vw,2.1rem);margin:0 0 4px}
+  .lab-hero p{color:var(--muted);max-width:760px;margin:0 auto;line-height:1.5;font-size:.95rem}
+
+  /* ───── two-bot connection bar ───── */
+  .duo-bar{display:grid;grid-template-columns:1fr 88px 1fr;gap:10px;align-items:stretch;margin:14px 0 18px}
+  @media (max-width:760px){.duo-bar{grid-template-columns:1fr}.duo-bar .duo-link{display:none}}
+  .conn-card{background:var(--panel);border:2px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .conn-card.leader{border-left:4px solid var(--cyan)}
+  .conn-card.follower{border-left:4px solid var(--amber)}
+  .conn-card.connected{border-color:var(--neon)}
+  .conn-card .role{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .conn-card.leader .role{color:var(--cyan)}
+  .conn-card.follower .role{color:var(--amber)}
+  .conn-card .status{font-family:'JetBrains Mono',monospace;font-size:.82rem}
+  .conn-card .status .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--muted);margin-right:8px;box-shadow:0 0 8px transparent}
+  .conn-card.connected .status .dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+  .conn-card .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .conn-card button{padding:8px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;font-size:.85rem;font-family:inherit}
+  .conn-card.leader button{background:var(--cyan);color:#001923}
+  .conn-card.follower button{background:var(--amber);color:#1a1100}
+  .conn-card button.disconnect{background:var(--red);color:#fff}
+  .conn-card button:hover{filter:brightness(1.1)}
+  .conn-card .name{font-size:.78rem;color:var(--muted);font-family:'JetBrains Mono',monospace;word-break:break-all}
+  .duo-link{display:flex;align-items:center;justify-content:center;color:var(--neon);font-size:1.6rem;font-family:'JetBrains Mono',monospace}
+  .duo-link .arrow{opacity:.4;transition:opacity .2s}
+  .duo-link.active .arrow{opacity:1;animation:flow 1.6s ease-in-out infinite}
+  @keyframes flow{0%,100%{transform:translateX(-6px);opacity:.4}50%{transform:translateX(6px);opacity:1}}
+
+  /* ───── main grid (modes + stage + dashboard) ───── */
+  .main-grid{display:grid;grid-template-columns:240px 1fr 280px;gap:14px}
+  @media (max-width:1100px){.main-grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px}
+  .panel h3{margin:0 0 10px;font-size:.78rem;letter-spacing:.08em;color:var(--cyan);text-transform:uppercase;border-bottom:1px dashed var(--border);padding-bottom:6px}
+
+  /* ───── mode picker ───── */
+  .mode-list{display:flex;flex-direction:column;gap:6px}
+  .mode-pill{background:var(--panel2);border:2px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .12s;text-align:left}
+  .mode-pill:hover{border-color:var(--cyan);transform:translateX(2px)}
+  .mode-pill.active{border-color:var(--neon);background:color-mix(in srgb,var(--neon) 14%,var(--panel2));box-shadow:inset 3px 0 0 var(--neon)}
+  .mode-pill .mt{font-weight:700;font-size:.9rem;color:var(--text)}
+  .mode-pill .ms{font-size:.72rem;color:var(--muted);margin-top:2px}
+
+  /* ───── stage / mirror visual ───── */
+  .stage{display:flex;flex-direction:column;gap:14px}
+  .mirror-panel{background:var(--panel);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px}
+  svg.mirror{display:block;width:100%;height:auto;max-height:340px;background:radial-gradient(ellipse at center,var(--panel2) 0%,#000 90%);border-radius:10px;border:1px solid var(--border)}
+
+  /* ───── stimulus pad ───── */
+  .stim-panel{background:var(--panel);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px}
+  .pad-grid{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,72px);gap:8px;justify-content:center;margin:8px auto}
+  .pad-btn{background:var(--panel2);border:2px solid var(--border);border-radius:10px;color:var(--text);font-size:1.4rem;cursor:pointer;font-family:inherit;font-weight:800;transition:all .1s;user-select:none}
+  .pad-btn:hover{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 12%,var(--panel2))}
+  .pad-btn:active,.pad-btn.live{background:var(--cyan);color:#001923;border-color:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+  .pad-btn.stop{background:var(--red);color:#fff;border-color:var(--red)}
+  .pad-btn.stop:hover{filter:brightness(1.1)}
+  .extra-row{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  .extra-row button{padding:8px 16px;border-radius:10px;border:2px solid var(--border);background:var(--panel2);color:var(--text);font-weight:700;cursor:pointer;font-family:inherit;font-size:.85rem}
+  .extra-row button:hover{border-color:var(--amber);color:var(--amber)}
+  .extra-row button.beep{border-color:var(--amber);color:var(--amber)}
+  .extra-row button.spin{border-color:var(--neon);color:var(--neon)}
+  .extra-row button.estop{border-color:var(--red);color:var(--red)}
+
+  /* ───── dashboard ───── */
+  .dash-grid{display:flex;flex-direction:column;gap:10px}
+  .dash-card{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+  .dash-card .k{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .dash-card .v{font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:800;color:var(--cyan);line-height:1.1;margin-top:2px}
+  .dash-card .v.amber{color:var(--amber)}
+  .dash-card .v.neon{color:var(--neon)}
+  .dash-card .unit{font-size:.78rem;color:var(--muted);margin-left:4px}
+  .pulse-dot{width:14px;height:14px;border-radius:50%;background:var(--muted);box-shadow:0 0 8px transparent;display:inline-block;margin-right:8px;vertical-align:middle;transition:all .15s}
+  .pulse-dot.fire{background:var(--neon);box-shadow:0 0 14px var(--neon)}
+  .lag-row{display:flex;flex-direction:column;gap:6px}
+  .lag-row input[type=range]{accent-color:var(--cyan);width:100%}
+  .lag-row .vals{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:.74rem;color:var(--muted)}
+  .lag-row .vals b{color:var(--amber)}
+
+  /* ───── demo banner ───── */
+  .demo-banner{background:color-mix(in srgb,var(--amber) 14%,var(--panel));border:2px solid var(--amber);border-radius:10px;padding:10px 14px;margin-bottom:12px;color:var(--amber);font-size:.88rem}
+  .demo-banner.hidden{display:none}
+  .demo-banner b{color:var(--white)}
+
+  .stop-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;margin-top:8px;border-top:1px solid var(--border);flex-wrap:wrap}
+  .stop-btn{padding:10px 22px;border-radius:10px;background:var(--red);color:#fff;border:none;font-weight:800;font-size:.95rem;cursor:pointer;letter-spacing:.05em}
+  .stop-hint{color:var(--muted);font-size:.75rem}
+
+  .wd-footer{padding:14px;text-align:center;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border);margin-top:30px}
+  .wd-footer a{color:var(--cyan)}
+  .sep{margin:0 6px}
+
+  /* theme bridge */
+  :root{
+    --panel:var(--bg-card,#0f1620);
+    --panel2:var(--bg-soft,#0a1018);
+    --border:var(--border,#1f2a3a);
+    --text:var(--text,#e6edf3);
+    --muted:var(--steel,#94a3b8);
+  }
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <div class="title-block">
+    <div class="logo-mark">▣</div>
+    <div>
+      <h1 class="brand">🪞 Mirror Lab</h1>
+      <div class="subtitle">One bot mimics another · pure two-bot symmetry play</div>
+    </div>
+  </div>
+  <span class="spacer"></span>
+  <div class="wd-header-right">
+    <a class="wd-select" href="../index.html" style="text-decoration:none">🤖 Robot App</a>
+    <a class="wd-select" href="index.html" style="text-decoration:none">🧪 Labs</a>
+    <a class="wd-select" href="../workshops/hub.html" style="text-decoration:none">🏠 Hub</a>
+  </div>
+</header>
+
+<div class="lab-wrap">
+
+<section class="lab-hero">
+  <h1>🪞 Mirror Lab</h1>
+  <p>One bot mimics another via radio. Pure two-bot symmetry play. Foundation for swarm work.</p>
+</section>
+
+<div class="demo-banner hidden" id="demoBanner">
+  <b>DEMO MODE:</b> No follower paired yet. The right-hand cartoon bot will mimic the leader on screen only — no second robot will move. Click <b>Connect follower</b> to wire up a real second bot.
+</div>
+
+<!-- ── two-bot connection bar ── -->
+<div class="duo-bar">
+  <div class="conn-card leader" id="leaderCard">
+    <span class="role">▣ Leader · cyan</span>
+    <span class="status" id="leaderStatus"><span class="dot"></span>NOT CONNECTED</span>
+    <div class="row">
+      <button id="connectBtn">▶ Connect leader</button>
+    </div>
+    <span class="name" id="leaderName"></span>
+  </div>
+  <div class="duo-link" id="duoLink"><span class="arrow">⇄</span></div>
+  <div class="conn-card follower" id="followerCard">
+    <span class="role">▣ Follower · amber</span>
+    <span class="status" id="followerStatus"><span class="dot"></span>NOT CONNECTED</span>
+    <div class="row">
+      <button id="followerConnectBtn">▶ Connect follower</button>
+    </div>
+    <span class="name" id="followerName"></span>
+  </div>
+</div>
+
+<!-- ── main grid ── -->
+<div class="main-grid">
+
+  <!-- ── modes ── -->
+  <aside class="panel">
+    <h3>Mirror mode</h3>
+    <div class="mode-list" id="modeList">
+      <button class="mode-pill active" data-mode="direct" type="button">
+        <div class="mt">▶ Direct mirror</div>
+        <div class="ms">verbatim, zero offset</div>
+      </button>
+      <button class="mode-pill" data-mode="inverted" type="button">
+        <div class="mt">⇋ Inverted mirror</div>
+        <div class="ms">left ↔ right flipped</div>
+      </button>
+      <button class="mode-pill" data-mode="delayed" type="button">
+        <div class="mt">⏱ Delayed mirror</div>
+        <div class="ms">follower 1 s behind</div>
+      </button>
+      <button class="mode-pill" data-mode="blind" type="button">
+        <div class="mt">🗣 Blind echo</div>
+        <div class="ms">leader mimics follower's reactions</div>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── stage ── -->
+  <main class="stage">
+    <div class="mirror-panel">
+      <h3>Mirror visual</h3>
+      <svg class="mirror" id="mirrorSvg" viewBox="0 0 600 280" preserveAspectRatio="xMidYMid meet">
+        <!-- center axis -->
+        <line x1="300" y1="20" x2="300" y2="260" stroke="var(--border)" stroke-dasharray="4 4" />
+        <text x="300" y="14" text-anchor="middle" fill="var(--muted)" font-family="ui-monospace,monospace" font-size="10">MIRROR</text>
+
+        <!-- LEADER bot (left) -->
+        <g id="leaderBot" transform="translate(150,140)">
+          <circle r="58" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-dasharray="2 4" opacity="0.4"/>
+          <g id="leaderBody">
+            <rect x="-36" y="-26" width="72" height="52" rx="10" fill="#0a1722" stroke="var(--cyan)" stroke-width="2.5"/>
+            <circle cx="-22" cy="-10" r="5" fill="var(--cyan)"/>
+            <circle cx="22" cy="-10" r="5" fill="var(--cyan)"/>
+            <rect x="-44" y="6" width="10" height="22" rx="3" fill="var(--cyan)" opacity="0.7"/>
+            <rect x="34" y="6" width="10" height="22" rx="3" fill="var(--cyan)" opacity="0.7"/>
+            <text y="22" text-anchor="middle" fill="#001923" font-family="ui-monospace,monospace" font-size="10" font-weight="800">L</text>
+          </g>
+          <text y="86" text-anchor="middle" fill="var(--cyan)" font-family="ui-monospace,monospace" font-size="11" font-weight="700">LEADER</text>
+        </g>
+
+        <!-- FOLLOWER bot (right) -->
+        <g id="followerBot" transform="translate(450,140)">
+          <circle r="58" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="2 4" opacity="0.4"/>
+          <g id="followerBody">
+            <rect x="-36" y="-26" width="72" height="52" rx="10" fill="#0a1722" stroke="var(--amber)" stroke-width="2.5"/>
+            <circle cx="-22" cy="-10" r="5" fill="var(--amber)"/>
+            <circle cx="22" cy="-10" r="5" fill="var(--amber)"/>
+            <rect x="-44" y="6" width="10" height="22" rx="3" fill="var(--amber)" opacity="0.7"/>
+            <rect x="34" y="6" width="10" height="22" rx="3" fill="var(--amber)" opacity="0.7"/>
+            <text y="22" text-anchor="middle" fill="#1a1100" font-family="ui-monospace,monospace" font-size="10" font-weight="800">F</text>
+          </g>
+          <text y="86" text-anchor="middle" fill="var(--amber)" font-family="ui-monospace,monospace" font-size="11" font-weight="700">FOLLOWER</text>
+        </g>
+
+        <!-- relay arc -->
+        <path id="relayArc" d="M 200 110 Q 300 60 400 110" fill="none" stroke="var(--neon)" stroke-width="2" stroke-dasharray="6 6" opacity="0"/>
+      </svg>
+    </div>
+
+    <div class="stim-panel">
+      <h3>Stimulus · drives leader</h3>
+      <div class="pad-grid" id="padGrid">
+        <button class="pad-btn" data-dir="NW">↖</button>
+        <button class="pad-btn" data-dir="N">↑</button>
+        <button class="pad-btn" data-dir="NE">↗</button>
+        <button class="pad-btn" data-dir="W">←</button>
+        <button class="pad-btn stop" data-dir="STOP">⏹</button>
+        <button class="pad-btn" data-dir="E">→</button>
+        <button class="pad-btn" data-dir="SW">↙</button>
+        <button class="pad-btn" data-dir="S">↓</button>
+        <button class="pad-btn" data-dir="SE">↘</button>
+      </div>
+      <div class="extra-row">
+        <button class="spin" data-action="SPIN_L">↺ Spin L</button>
+        <button class="spin" data-action="SPIN_R">Spin R ↻</button>
+        <button class="beep" data-action="BEEP">♪ Beep</button>
+        <button class="estop" data-action="STOP">⏹ Stop</button>
+      </div>
+    </div>
+
+    <div class="stop-row">
+      <span class="stop-hint">Tip: press <b>Space</b> to STOP both bots</span>
+      <button class="stop-btn" id="stopBtn">⏹ STOP BOTH</button>
+    </div>
+  </main>
+
+  <!-- ── dashboard ── -->
+  <aside class="panel">
+    <h3>Dashboard</h3>
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="k">Sync</div>
+        <div class="v"><span class="pulse-dot" id="syncDot"></span><span id="syncLabel" style="font-size:1rem;color:var(--muted)">idle</span></div>
+      </div>
+      <div class="dash-card">
+        <div class="k">Latency</div>
+        <div class="v amber" id="latencyVal">— <span class="unit">ms</span></div>
+      </div>
+      <div class="dash-card">
+        <div class="k">Mirror score (lower = tighter)</div>
+        <div class="v neon" id="scoreVal">—</div>
+      </div>
+      <div class="dash-card lag-row">
+        <div class="k">Lag-compensation</div>
+        <input type="range" id="lagSlider" min="0" max="1000" step="10" value="0" />
+        <div class="vals"><span>0 ms</span><b id="lagVal">0 ms</b><span>1000 ms</span></div>
+      </div>
+      <div class="dash-card">
+        <div class="k">Relays sent</div>
+        <div class="v" id="relayCount">0</div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+</div>
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<footer class="wd-footer">
+  <span>powered by <a href="https://workshop-diy.org" target="_blank" rel="noopener">workshop-diy.org</a></span>
+  <span class="sep">·</span>
+  <span>Maqueen Lab · Mirror Lab</span>
+</footer>
+
+<script>
+/* ============================================================
+ * MIRROR LAB
+ * - LEADER: managed by ble-shim.js + ble.js (single-device shim).
+ *   All commands typed in by the user go to the leader via sendLine().
+ * - FOLLOWER: independent BluetoothDevice instance owned by this page.
+ *   Browsers permit multiple BluetoothDevice handles per origin, so we
+ *   call navigator.bluetooth.requestDevice() a second time.
+ * - Radio bridge is STUBBED. We don't actually send commands over radio
+ *   between the two bots — instead, this page acts as the bridge:
+ *   leader command → modulation (direct/inverted/delayed/blind) →
+ *   sendLine to follower's writeChar. Real radio-relay would belong in
+ *   firmware; this MVP fakes it from the host so symmetry play works
+ *   today with nothing but two paired bots.
+ * ============================================================ */
+(function () {
+  'use strict';
+
+  // ── DOM refs ──────────────────────────────────────────────
+  const leaderCard      = document.getElementById('leaderCard');
+  const leaderStatus    = document.getElementById('leaderStatus');
+  const leaderName      = document.getElementById('leaderName');
+  const connectBtnEl    = document.getElementById('connectBtn');
+
+  const followerCard    = document.getElementById('followerCard');
+  const followerStatus  = document.getElementById('followerStatus');
+  const followerName    = document.getElementById('followerName');
+  const followerBtn     = document.getElementById('followerConnectBtn');
+
+  const demoBanner      = document.getElementById('demoBanner');
+  const duoLink         = document.getElementById('duoLink');
+  const relayArc        = document.getElementById('relayArc');
+  const leaderBot       = document.getElementById('leaderBot');
+  const followerBot     = document.getElementById('followerBot');
+
+  const padGrid         = document.getElementById('padGrid');
+  const extraButtons    = document.querySelectorAll('.extra-row button');
+  const stopBtn         = document.getElementById('stopBtn');
+
+  const syncDot         = document.getElementById('syncDot');
+  const syncLabel       = document.getElementById('syncLabel');
+  const latencyVal      = document.getElementById('latencyVal');
+  const scoreVal        = document.getElementById('scoreVal');
+  const relayCountEl    = document.getElementById('relayCount');
+  const lagSlider       = document.getElementById('lagSlider');
+  const lagVal          = document.getElementById('lagVal');
+
+  // ── state ────────────────────────────────────────────────
+  let mirrorMode = 'direct';
+  let lagCompMs  = 0;
+  let relayCount = 0;
+  let latencyEMA = null;            // smoothed latency in ms
+  let scoreEMA   = null;            // mirror score (avg latency from start)
+  const SPEED    = 140;             // motor magnitude
+
+  // Independent FOLLOWER BLE state — must NOT collide with shim globals.
+  const follower = {
+    device: null,
+    server: null,
+    writeChar: null,
+    notifyChar: null,
+    connected: false,
+  };
+
+  // ── Mode picker ──────────────────────────────────────────
+  document.querySelectorAll('.mode-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('.mode-pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active');
+      mirrorMode = p.getAttribute('data-mode');
+      log('mode → ' + mirrorMode);
+    });
+  });
+
+  // ── Lag slider ───────────────────────────────────────────
+  lagSlider.addEventListener('input', () => {
+    lagCompMs = parseInt(lagSlider.value, 10) || 0;
+    lagVal.textContent = lagCompMs + ' ms';
+  });
+
+  // ── Logging helper (uses LabLogger when mounted) ─────────
+  function log(line, kind) {
+    if (window.LabLogger && typeof window.LabLogger.addLogLine === 'function') {
+      window.LabLogger.addLogLine(line, kind || 'info');
+    } else {
+      console.log('[mirror]', line);
+    }
+  }
+
+  // ── LEADER status hooks (via ble-shim's RobiBle bus) ─────
+  if (window.RobiBle) {
+    window.RobiBle.onStatus = function (state, name) {
+      leaderCard.classList.toggle('connected', !!state);
+      if (state) {
+        leaderStatus.innerHTML = '<span class="dot"></span>CONNECTED';
+        leaderName.textContent = name || '';
+        connectBtnEl.textContent = '⏏ Disconnect leader';
+        connectBtnEl.classList.add('disconnect');
+      } else {
+        leaderStatus.innerHTML = '<span class="dot"></span>NOT CONNECTED';
+        leaderName.textContent = '';
+        connectBtnEl.textContent = '▶ Connect leader';
+        connectBtnEl.classList.remove('disconnect');
+      }
+      updateLink();
+    };
+    window.RobiBle.onLog = function (line, level) {
+      log('leader · ' + line, level);
+    };
+    window.RobiBle.onRxLine = function (line) {
+      log('leader ← ' + line, 'rx');
+      // BLIND-ECHO: follower's reactions also drive the leader. We can't
+      // directly listen to follower's RX from leader's perspective, so
+      // here we treat any leader RX line as a chance to emit a small
+      // mirror nudge if we're in blind mode. Real implementations would
+      // forward follower's UART → leader.
+    };
+  }
+
+  // ── Stop button ──────────────────────────────────────────
+  stopBtn.addEventListener('click', () => fireStimulus('STOP'));
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && !/INPUT|TEXTAREA/i.test(e.target.tagName)) {
+      e.preventDefault();
+      fireStimulus('STOP');
+    }
+  });
+
+  // ── Stimulus pad ─────────────────────────────────────────
+  padGrid.querySelectorAll('.pad-btn').forEach(b => {
+    b.addEventListener('click', () => fireStimulus(b.getAttribute('data-dir')));
+  });
+  extraButtons.forEach(b => {
+    b.addEventListener('click', () => fireStimulus(b.getAttribute('data-action')));
+  });
+
+  // ── Mapping: cardinal → M:L,R verb ───────────────────────
+  const DIR_MOTOR = {
+    N:  [ SPEED,  SPEED],
+    S:  [-SPEED, -SPEED],
+    E:  [ SPEED, -SPEED],
+    W:  [-SPEED,  SPEED],
+    NE: [ SPEED,  SPEED * 0.4 | 0],
+    NW: [ SPEED * 0.4 | 0,  SPEED],
+    SE: [-SPEED, -SPEED * 0.4 | 0],
+    SW: [-SPEED * 0.4 | 0, -SPEED],
+  };
+
+  // ── Verb builders ────────────────────────────────────────
+  function verbForDir(dir) {
+    if (dir === 'STOP')    return 'STOP';
+    if (dir === 'BEEP')    return 'TONE:660,200';
+    if (dir === 'SPIN_L')  return 'M:-' + SPEED + ',' + SPEED;
+    if (dir === 'SPIN_R')  return 'M:' + SPEED + ',-' + SPEED;
+    const m = DIR_MOTOR[dir];
+    if (!m) return null;
+    return 'M:' + m[0] + ',' + m[1];
+  }
+
+  // Apply mirror modulation to leader verb → follower verb
+  function modulate(verb) {
+    if (verb === 'STOP') return 'STOP';
+    if (verb.startsWith('TONE')) return verb;          // beeps mirror as-is
+    if (verb.startsWith('M:')) {
+      const parts = verb.slice(2).split(',');
+      let L = parseInt(parts[0], 10), R = parseInt(parts[1], 10);
+      if (mirrorMode === 'inverted') {
+        // swap L/R → spatial mirror (left ↔ right)
+        const tmp = L; L = R; R = tmp;
+      }
+      // direct, delayed, blind all use same motor mapping (delayed only
+      // adjusts timing); inverted is the only spatial transform here.
+      return 'M:' + L + ',' + R;
+    }
+    return verb;
+  }
+
+  // ── Send to leader (via shim + ble.js) ───────────────────
+  function sendToLeader(verb) {
+    // Globals declared by ble-shim.js: isConnected, sendLine
+    if (typeof isConnected !== 'undefined' && isConnected && typeof sendLine === 'function') {
+      sendLine(verb);
+      return true;
+    }
+    return false;
+  }
+
+  // ── Send to follower (independent device) ────────────────
+  async function sendToFollower(verb) {
+    if (!follower.connected || !follower.writeChar) return false;
+    try {
+      const data = new TextEncoder().encode(verb + '\n');
+      await follower.writeChar.writeValue(data);
+      log('follower → ' + verb, 'tx');
+      return true;
+    } catch (err) {
+      log('follower TX error: ' + err, 'error');
+      return false;
+    }
+  }
+
+  // ── Cartoon animation hooks ─────────────────────────────
+  function animateBot(g, verb) {
+    if (!g) return;
+    g.style.transition = 'transform 0.28s ease-out';
+    let dx = 0, dy = 0, rot = 0;
+    if (verb === 'STOP') { dx = 0; dy = 0; }
+    else if (verb.startsWith('M:')) {
+      const [L, R] = verb.slice(2).split(',').map(n => parseInt(n, 10));
+      const fwd = (L + R) / 2;
+      const turn = (L - R) / 2;
+      dy = -fwd / SPEED * 14;
+      rot = turn / SPEED * 18;
+      dx = rot * 0.3;
+    }
+    // Preserve the base translate from the SVG (150,140) or (450,140).
+    const base = g === leaderBot ? [150, 140] : [450, 140];
+    g.setAttribute('transform',
+      `translate(${base[0] + dx},${base[1] + dy}) rotate(${rot})`);
+    if (verb === 'STOP') {
+      setTimeout(() => g.setAttribute('transform', `translate(${base[0]},${base[1]})`), 280);
+    }
+  }
+
+  // ── Sync pulse ───────────────────────────────────────────
+  function pulseSync() {
+    syncDot.classList.add('fire');
+    syncLabel.textContent = 'mirroring';
+    syncLabel.style.color = 'var(--neon)';
+    relayArc.style.opacity = '1';
+    setTimeout(() => {
+      syncDot.classList.remove('fire');
+      relayArc.style.opacity = '0';
+    }, 220);
+  }
+  function updateLink() {
+    const both = isLeaderConnected() && follower.connected;
+    duoLink.classList.toggle('active', both);
+  }
+  function isLeaderConnected() {
+    return typeof isConnected !== 'undefined' && isConnected;
+  }
+
+  // ── Latency & score (faked: round-trip = lagCompMs + small jitter,
+  //    or measure actual writeValue completion timing for follower) ──
+  function recordLatency(ms) {
+    latencyEMA = latencyEMA == null ? ms : (latencyEMA * 0.7 + ms * 0.3);
+    scoreEMA   = scoreEMA   == null ? ms : (scoreEMA   * 0.85 + ms * 0.15);
+    latencyVal.innerHTML = Math.round(latencyEMA) + ' <span class="unit">ms</span>';
+    scoreVal.textContent = Math.round(scoreEMA);
+  }
+
+  // ── The actual stimulus pipeline ─────────────────────────
+  async function fireStimulus(input) {
+    if (!input) return;
+    const verb = verbForDir(input);
+    if (!verb) return;
+
+    // Highlight pad
+    const padBtn = padGrid.querySelector('[data-dir="' + input + '"]');
+    if (padBtn) {
+      padBtn.classList.add('live');
+      setTimeout(() => padBtn.classList.remove('live'), 220);
+    }
+
+    log('leader ← stimulus ' + input + ' (' + verb + ')', 'tx');
+    sendToLeader(verb);
+    animateBot(leaderBot, verb);
+
+    // Compute follower verb under the active mirror mode.
+    const followerVerb = modulate(verb);
+    const delayMs = lagCompMs + (mirrorMode === 'delayed' ? 1000 : 0);
+    const t0 = performance.now();
+
+    setTimeout(async () => {
+      const sent = await sendToFollower(followerVerb);
+      animateBot(followerBot, followerVerb);
+      const dt = performance.now() - t0;
+      recordLatency(dt);
+      relayCount++;
+      relayCountEl.textContent = relayCount;
+      pulseSync();
+      log((sent ? 'follower ✓ ' : 'follower (demo) ') + followerVerb + '  +' + Math.round(dt) + 'ms', sent ? 'success' : 'info');
+
+      // Blind echo: when follower "reacts", we also nudge the leader
+      // back with a soft mirror of its own command. Real firmware would
+      // surface a sensor-based reaction; here we send the same verb back
+      // so the dialogue loop is observable.
+      if (mirrorMode === 'blind' && sent && verb.startsWith('M:')) {
+        setTimeout(() => {
+          sendToLeader(followerVerb);
+          animateBot(leaderBot, followerVerb);
+          log('leader ← blind echo from follower: ' + followerVerb, 'info');
+        }, 280);
+      }
+    }, delayMs);
+  }
+
+  // ── FOLLOWER connect / disconnect ───────────────────────
+  followerBtn.addEventListener('click', async () => {
+    if (follower.connected) {
+      try {
+        if (follower.notifyChar) { try { await follower.notifyChar.stopNotifications(); } catch {} }
+        if (follower.device && follower.device.gatt && follower.device.gatt.connected) {
+          follower.device.gatt.disconnect();
+        }
+      } catch (e) { /* swallow */ }
+      setFollowerConnected(false);
+      return;
+    }
+    if (!navigator.bluetooth) {
+      log('Web Bluetooth not available in this browser.', 'error');
+      return;
+    }
+    try {
+      followerBtn.disabled = true;
+      log('follower · requesting device…');
+      follower.device = await navigator.bluetooth.requestDevice({
+        filters: [
+          { namePrefix: 'BBC micro:bit' },
+          { namePrefix: 'BBC Micro:Bit' },
+          { namePrefix: 'uBit' },
+          { namePrefix: 'Ubit' },
+          { namePrefix: 'micro:bit' },
+          { namePrefix: 'Micro:Bit' },
+          { services: [UART_SERVICE_UUID] },
+        ],
+        optionalServices: [UART_SERVICE_UUID],
+      });
+      follower.device.addEventListener('gattserverdisconnected', () => {
+        log('follower disconnected unexpectedly', 'error');
+        setFollowerConnected(false);
+      });
+      log('follower · connecting…');
+      follower.server = await follower.device.gatt.connect();
+      const svc = await follower.server.getPrimaryService(UART_SERVICE_UUID);
+      const chars = await svc.getCharacteristics();
+      let writeC = null, notifyC = null;
+      for (const ch of chars) {
+        const id = ch.uuid.toLowerCase();
+        if (id.includes('6e400002')) writeC = ch;
+        else if (id.includes('6e400003')) notifyC = ch;
+      }
+      if (!writeC) {
+        for (const ch of chars) {
+          if (!writeC && (ch.properties.write || ch.properties.writeWithoutResponse)) writeC = ch;
+          if (!notifyC && (ch.properties.notify || ch.properties.indicate)) notifyC = ch;
+        }
+      }
+      if (!writeC) throw new Error('No UART write characteristic');
+      follower.writeChar = writeC;
+      follower.notifyChar = notifyC;
+      if (notifyC) {
+        await notifyC.startNotifications();
+        notifyC.addEventListener('characteristicvaluechanged', (ev) => {
+          const dv = ev.target.value;
+          let text = '';
+          for (let i = 0; i < dv.byteLength; i++) text += String.fromCharCode(dv.getUint8(i));
+          text.split(/\r?\n/).forEach(line => {
+            if (line.trim()) log('follower ← ' + line, 'rx');
+          });
+        });
+      }
+      setFollowerConnected(true, follower.device.name);
+      log('follower · connected.', 'success');
+      // Hello to firmware
+      sendToFollower('HELLO');
+    } catch (err) {
+      log('follower connect failed: ' + err, 'error');
+      setFollowerConnected(false);
+    } finally {
+      followerBtn.disabled = false;
+    }
+  });
+
+  function setFollowerConnected(state, name) {
+    follower.connected = !!state;
+    followerCard.classList.toggle('connected', !!state);
+    if (state) {
+      followerStatus.innerHTML = '<span class="dot"></span>CONNECTED';
+      followerName.textContent = name || '';
+      followerBtn.textContent = '⏏ Disconnect follower';
+      followerBtn.classList.add('disconnect');
+    } else {
+      followerStatus.innerHTML = '<span class="dot"></span>NOT CONNECTED';
+      followerName.textContent = '';
+      followerBtn.textContent = '▶ Connect follower';
+      followerBtn.classList.remove('disconnect');
+      follower.writeChar = null;
+      follower.notifyChar = null;
+    }
+    refreshDemoBanner();
+    updateLink();
+  }
+
+  function refreshDemoBanner() {
+    // Show banner whenever leader is connected but follower is not
+    // (so the user knows the cartoon mirror still works).
+    const showDemo = isLeaderConnected() && !follower.connected;
+    demoBanner.classList.toggle('hidden', !showDemo);
+  }
+
+  // Periodic refresh — leader connection state changes via RobiBle.onStatus,
+  // but the demo banner also depends on leader state, so re-check.
+  setInterval(refreshDemoBanner, 800);
+
+  // ── lab-logger mount ────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.LabLogger && typeof window.LabLogger.mount === 'function') {
+      window.LabLogger.mount(document.getElementById('labLogger'), { surface: 'Mirror Lab' });
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>

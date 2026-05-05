@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trick Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<style>
+  /* Palette: cyan, amber, neon, red, white. No rainbow / pink / violet. */
+  :root {
+    --panel: #0e1c28;
+    --panel2: #142838;
+    --border: #1d3a52;
+    --text: #eaf6ff;
+    --muted: #7d99b3;
+    --cyan: #22d3ee;
+    --amber: #f59e0b;
+    --neon: #a3e635;
+    --red: #ef4444;
+    --white: #ffffff;
+    --shadow: 0 6px 20px rgba(0,0,0,.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { font-family: 'Segoe UI', Tahoma, system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  html[dir="rtl"] body { font-family: 'Tahoma', 'Segoe UI', sans-serif; }
+
+  /* Header */
+  .wd-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; background: var(--panel);
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .wd-header h1 { font-size: 1.15rem; color: var(--cyan); display: flex; align-items: center; gap: 8px; }
+  .wd-header h1 .em { font-size: 1.4rem; }
+  .wd-header .spacer { flex: 1; }
+  .wd-header select, .wd-header a, .wd-header button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 8px; font-size: .9rem; cursor: pointer;
+    text-decoration: none; font-family: inherit;
+  }
+  .wd-header a:hover, .wd-header button:hover, .wd-header select:hover { border-color: var(--cyan); }
+
+  /* Layout */
+  .app-layout { display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 56px); }
+  @media (max-width: 900px) { .app-layout { grid-template-columns: 1fr; } }
+  .sidebar { background: var(--panel); border-right: 1px solid var(--border); padding: 14px; }
+  .stage { padding: 18px; overflow-y: auto; }
+
+  /* Sidebar */
+  .conn-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel2); border: 1px solid var(--border);
+    padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; font-size: .9rem;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .dot.on { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--cyan); color: #001018; border: 0;
+    padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 700;
+    font-family: inherit; font-size: .95rem; width: 100%; margin-bottom: 8px;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.amber { background: var(--amber); color: #1a1000; }
+  .btn.red { background: var(--red); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  .btn.neon { background: var(--neon); color: #051000; }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+  .status-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: .78rem; font-weight: 700; letter-spacing: .5px;
+    border: 1px solid var(--border); background: var(--panel2);
+    color: var(--muted);
+  }
+  .status-chip.real { color: var(--neon); border-color: var(--neon); background: rgba(163,230,53,.1); }
+  .status-chip.demo { color: var(--amber); border-color: var(--amber); background: rgba(245,158,11,.1); }
+  .status-chip.deny { color: var(--red); border-color: var(--red); background: rgba(239,68,68,.1); }
+
+  /* Stage panels */
+  .panel {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .panel h2 { font-size: 1.3rem; color: var(--cyan); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .panel .hint { color: var(--muted); font-size: .9rem; margin-bottom: 14px; }
+
+  /* Big clap meter */
+  .meter-wrap {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; margin-bottom: 14px;
+  }
+  .meter-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+  .meter-row .lab { color: var(--muted); font-size: .85rem; min-width: 90px; }
+  .meter {
+    flex: 1; min-width: 200px;
+    height: 22px; background: var(--panel); border-radius: 11px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .meter-bar {
+    height: 100%; background: linear-gradient(90deg, var(--neon), var(--amber), var(--red));
+    width: 0%; transition: width .04s linear;
+  }
+  .clap-flash {
+    display: inline-block; min-width: 60px; text-align: center;
+    font-size: 1.3rem; font-weight: 800; color: var(--muted);
+    transition: color .15s, transform .15s;
+  }
+  .clap-flash.bang { color: var(--amber); transform: scale(1.4); }
+
+  /* Timeline */
+  .timeline-wrap {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px;
+  }
+  .timeline {
+    position: relative; height: 64px;
+    background: linear-gradient(90deg, var(--panel) 0%, var(--panel) 100%);
+    border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .tl-grid {
+    position: absolute; inset: 0;
+    background-image: repeating-linear-gradient(90deg, transparent 0, transparent 24.9%, var(--border) 25%, var(--border) 25.1%);
+  }
+  .tl-axis {
+    position: absolute; left: 0; right: 0; bottom: 6px;
+    display: flex; justify-content: space-between;
+    font-size: .7rem; color: var(--muted); padding: 0 4px;
+  }
+  .tl-cursor {
+    position: absolute; top: 0; bottom: 0; width: 2px;
+    background: var(--cyan); box-shadow: 0 0 6px var(--cyan);
+    left: 0%; transition: left .08s linear;
+  }
+  .tl-clap {
+    position: absolute; top: 50%; transform: translate(-50%, -50%);
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--amber); box-shadow: 0 0 10px var(--amber);
+    border: 2px solid #1a1000;
+  }
+  .tl-clap.match { background: var(--neon); box-shadow: 0 0 12px var(--neon); border-color: #051000; }
+
+  .pattern-preview {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: monospace; color: var(--cyan); font-size: 1.05rem;
+    letter-spacing: 1px;
+  }
+  .pattern-preview .pp-dot { color: var(--amber); }
+  .pattern-preview .pp-gap { color: var(--muted); }
+
+  /* Trick library */
+  .trick-list { display: flex; flex-direction: column; gap: 8px; }
+  .trick-row {
+    display: grid; grid-template-columns: 1fr 1.4fr 1fr auto;
+    gap: 10px; align-items: center;
+    background: var(--panel2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .trick-row.matched { border-color: var(--neon); box-shadow: 0 0 0 2px rgba(163,230,53,.18); }
+  .trick-row .name { font-weight: 700; color: var(--cyan); }
+  .trick-row .action { color: var(--muted); font-size: .85rem; }
+  .trick-row .del-btn {
+    background: transparent; color: var(--red); border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: 8px; cursor: pointer; font-family: inherit;
+  }
+  .trick-row .del-btn:hover { border-color: var(--red); }
+  @media (max-width: 700px) {
+    .trick-row { grid-template-columns: 1fr 1fr; }
+    .trick-row .action { grid-column: 1 / -1; }
+  }
+
+  /* Save form */
+  .save-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-top: 12px; }
+  @media (max-width: 700px) { .save-form { grid-template-columns: 1fr; } }
+  input[type=text], select {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    padding: 9px 12px; border-radius: 8px; font-family: inherit; width: 100%;
+  }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .hide { display: none !important; }
+  .kbd { display: inline-block; background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-family: monospace; font-size: .8rem; }
+
+  .perm-card {
+    background: rgba(239,68,68,.08); border: 1px solid var(--red);
+    border-radius: 10px; padding: 12px 14px; color: var(--text);
+  }
+  .perm-card h4 { color: var(--red); margin-bottom: 4px; }
+  .perm-card p { color: var(--muted); font-size: .88rem; }
+
+  /* Theme bridge */
+  :root {
+    --panel:  var(--bg-card,  #0e1c28);
+    --panel2: var(--bg-soft,  #142838);
+    --border: var(--border,   #1d3a52);
+    --text:   var(--text,     #eaf6ff);
+    --muted:  var(--steel,    #7d99b3);
+  }
+  :root { --accent: var(--cyan, #22d3ee); }
+  html[data-theme="forest"] { --accent: var(--neon, #a3e635); }
+  html[data-theme="paper"]  { --accent: var(--amber, #f59e0b); }
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <h1><span class="em">🪄</span> Trick Lab</h1>
+  <span class="spacer"></span>
+  <select class="wd-select" id="themeSelect" aria-label="Theme">
+    <option value="carbon">▣ Carbon</option>
+    <option value="forest">▣ Forest</option>
+    <option value="steel">▣ Steel</option>
+    <option value="paper">☼ Paper</option>
+    <option value="pearl">☼ Pearl</option>
+  </select>
+  <a href="../index.html">🤖 Robot App</a>
+  <a href="index.html">🧪 Labs</a>
+  <a href="../workshops/hub.html">🏠 Hub</a>
+</header>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="conn-pill">
+      <span class="dot" id="connDot"></span>
+      <span id="connText">Disconnected</span>
+    </div>
+    <button class="btn" id="btnConnect">🔌 Connect</button>
+    <button class="btn red" id="btnStop" title="Spacebar stops motion / Shift+Space simulates clap in DEMO">🛑 STOP</button>
+
+    <div style="margin-top:14px;">
+      <div style="font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Mic Status</div>
+      <span class="status-chip" id="micChip">⚪ idle</span>
+    </div>
+
+    <div style="margin-top:18px;font-size:.85rem;color:var(--muted);line-height:1.55;">
+      <div><b style="color:var(--text);">How it works</b></div>
+      <ol style="margin:6px 0 0 18px;">
+        <li>Hit <b>🎤 Listen</b> — clap a pattern.</li>
+        <li><b>Save</b> trick + pick a robot action.</li>
+        <li>Hit <b>🎯 Perform</b> — clap again. Bot matches the pattern and does the trick.</li>
+      </ol>
+      <div style="margin-top:10px;font-size:.8rem;">
+        DEMO: tap <span class="kbd">Shift</span>+<span class="kbd">Space</span> to fake a clap if mic is unavailable.
+      </div>
+    </div>
+  </aside>
+
+  <main class="stage">
+
+    <!-- ============== METER ============== -->
+    <section class="panel">
+      <h2>🔊 Clap Meter</h2>
+      <p class="hint">Volume of incoming sound. Each peak above threshold registers as a clap.</p>
+      <div class="meter-wrap">
+        <div class="meter-row">
+          <span class="lab">Loudness</span>
+          <div class="meter"><div class="meter-bar" id="meterBar"></div></div>
+          <span class="clap-flash" id="clapFlash">CLAP?</span>
+        </div>
+      </div>
+      <div id="permCard" class="perm-card hide">
+        <h4>🔒 Mic permission needed</h4>
+        <p>Your browser blocked microphone access. Allow it in the address bar, or use DEMO mode (<span class="kbd">Shift</span>+<span class="kbd">Space</span> to fake claps).</p>
+      </div>
+    </section>
+
+    <!-- ============== RECORD ============== -->
+    <section class="panel">
+      <h2>🎤 1. Record a Trick</h2>
+      <p class="hint">Click <b>Listen</b>, clap a pattern within 4 seconds, then save it with a name and a robot action.</p>
+
+      <div class="row" style="margin-bottom:12px;">
+        <button class="btn amber" id="btnRecord" style="width:auto;">🎤 Listen (4s)</button>
+        <button class="btn ghost" id="btnRecordCancel" style="width:auto;" disabled>✖ Cancel</button>
+        <span id="recStatus" style="color:var(--muted);font-size:.9rem;"></span>
+      </div>
+
+      <div class="timeline-wrap">
+        <div class="timeline" id="recordTimeline">
+          <div class="tl-grid"></div>
+          <div class="tl-cursor" id="recCursor"></div>
+          <div class="tl-axis"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span></div>
+        </div>
+        <div style="margin-top:10px;">
+          Pattern: <span class="pattern-preview" id="recPattern"><span class="pp-gap">— no claps yet —</span></span>
+        </div>
+      </div>
+
+      <div class="save-form">
+        <input type="text" id="trickName" placeholder="Name (e.g. Spin)" maxlength="24" />
+        <select id="trickAction">
+          <option value="spin">🌀 Spin</option>
+          <option value="forward">⬆️ Forward burst</option>
+          <option value="backward">⬇️ Backward burst</option>
+          <option value="rainbow">🌈 LED rainbow</option>
+          <option value="beep">🎵 Beep tune</option>
+          <option value="stop">⏸ Stop</option>
+        </select>
+        <button class="btn neon" id="btnSaveTrick" style="width:auto;" disabled>💾 Save trick</button>
+      </div>
+    </section>
+
+    <!-- ============== PERFORM ============== -->
+    <section class="panel">
+      <h2>🎯 2. Perform Tricks</h2>
+      <p class="hint">Open listening — clap one of your saved patterns. The bot matches within ±150 ms per clap and fires the action.</p>
+
+      <div class="row" style="margin-bottom:12px;">
+        <button class="btn neon" id="btnPerform" style="width:auto;">🎯 Listen for tricks</button>
+        <button class="btn ghost" id="btnPerformStop" style="width:auto;" disabled>■ Stop</button>
+        <span id="perfStatus" style="color:var(--muted);font-size:.9rem;"></span>
+      </div>
+
+      <div class="timeline-wrap">
+        <div class="timeline" id="performTimeline">
+          <div class="tl-grid"></div>
+          <div class="tl-cursor" id="perfCursor"></div>
+          <div class="tl-axis"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============== LIBRARY ============== -->
+    <section class="panel">
+      <h2>📚 Trick Library</h2>
+      <p class="hint">Saved tricks. Click 🗑 to remove.</p>
+      <div class="trick-list" id="trickList"></div>
+    </section>
+
+  </main>
+</div>
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<!-- BLE shim + adapter -->
+<script src="../js/ble-shim.js" onerror="this.dataset.missing=1"></script>
+<script src="../js/ble.js" onerror="this.dataset.missing=1"></script>
+<script src="lab-logger.js?v=6" defer></script>
+
+<script>
+(() => {
+  'use strict';
+
+  // ============ THEME ============
+  let theme = localStorage.getItem('robi.theme') || 'carbon';
+  function applyTheme(t) {
+    const ok = ['carbon','forest','steel','paper','pearl'];
+    if (ok.indexOf(t) === -1) t = 'carbon';
+    theme = t;
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('robi.theme', t); } catch(e){}
+    const sel = document.getElementById('themeSelect');
+    if (sel) sel.value = t;
+  }
+
+  // ============ BLE ADAPTER ============
+  const BLE = {
+    connected: false,
+    send(line) {
+      if (typeof sendLine === 'function' && typeof isConnected !== 'undefined' && isConnected) {
+        try { sendLine(line); return true; } catch(e) { console.warn('BLE send', e); return false; }
+      }
+      return false;
+    },
+    async connect() {
+      if (typeof connect === 'function') {
+        try { await connect(); } catch(e) { console.warn('connect', e); setConn(false); }
+      } else {
+        alert('BLE driver not available.');
+      }
+    },
+    disconnect() {
+      if (typeof disconnect === 'function') { try { disconnect(); } catch(_){} }
+    },
+    buzz(freq, ms) { this.send('BUZZ:' + Math.round(freq) + ',' + Math.round(ms)); },
+    motors(L, R)   { this.send('M:' + Math.round(L) + ',' + Math.round(R)); },
+    led(r, g, b)   { this.send('LED:' + (r|0) + ',' + (g|0) + ',' + (b|0)); },
+    stopAll()      { this.send('STOP'); }
+  };
+  window.RobiBle = window.RobiBle || {};
+  window.RobiBle.onStatus = (c) => { BLE.connected = !!c; setConn(!!c); };
+
+  function setConn(on) {
+    const dot = document.getElementById('connDot');
+    const txt = document.getElementById('connText');
+    const btn = document.getElementById('btnConnect');
+    dot.classList.toggle('on', !!on);
+    txt.textContent = on ? 'Connected' : 'Disconnected';
+    btn.textContent = on ? '🔌 Disconnect' : '🔌 Connect';
+  }
+
+  // ============ AUDIO PREVIEW (tones for beep tune) ============
+  let audioCtx = null;
+  function ac() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  let activeOscs = [];
+  function previewTone(freq, ms) {
+    try {
+      const ctx = ac();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.value = freq;
+      gain.gain.value = 0.0001;
+      osc.connect(gain); gain.connect(ctx.destination);
+      const t = ctx.currentTime;
+      gain.gain.exponentialRampToValueAtTime(0.18, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + ms/1000);
+      osc.start(t);
+      osc.stop(t + ms/1000 + 0.05);
+      activeOscs.push(osc);
+      osc.onended = () => { activeOscs = activeOscs.filter(o => o !== osc); };
+    } catch(e) {}
+  }
+  function silenceAllAudio() {
+    activeOscs.forEach(o => { try { o.stop(); } catch(_){} });
+    activeOscs = [];
+  }
+
+  // ============ ACTIONS (DO commands) ============
+  const ACTIONS = {
+    spin: {
+      label: '🌀 Spin',
+      run: () => {
+        BLE.motors(120, -120);
+        setTimeout(() => BLE.motors(0, 0), 700);
+      }
+    },
+    forward: {
+      label: '⬆️ Forward burst',
+      run: () => {
+        BLE.motors(100, 100);
+        setTimeout(() => BLE.motors(0, 0), 600);
+      }
+    },
+    backward: {
+      label: '⬇️ Backward burst',
+      run: () => {
+        BLE.motors(-100, -100);
+        setTimeout(() => BLE.motors(0, 0), 600);
+      }
+    },
+    rainbow: {
+      label: '🌈 LED rainbow',
+      run: () => {
+        // Cycle through palette: cyan → amber → neon → red → off (no pink/violet)
+        const seq = [[34,211,238],[245,158,11],[163,230,53],[239,68,68],[0,0,0]];
+        seq.forEach((c, i) => setTimeout(() => BLE.led(c[0], c[1], c[2]), i * 220));
+      }
+    },
+    beep: {
+      label: '🎵 Beep tune',
+      run: () => {
+        // Short 4-note hop
+        const notes = [[523,180],[659,180],[784,180],[1047,260]];
+        let acc = 0;
+        notes.forEach(([f, d]) => {
+          setTimeout(() => { previewTone(f, d); BLE.buzz(f, d); }, acc);
+          acc += d + 20;
+        });
+      }
+    },
+    stop: {
+      label: '⏸ Stop',
+      run: () => { BLE.stopAll(); BLE.motors(0, 0); }
+    }
+  };
+
+  // ============ MIC + CLAP DETECTOR ============
+  // Algorithm:
+  //   1. AnalyserNode → time-domain samples → RMS each frame.
+  //   2. Maintain a slow-moving baseline (exponential average).
+  //   3. Peak fires when rms > baseline * GAIN AND > MIN_RMS AND
+  //      now - lastPeakAt > REFRACTORY (200 ms).
+  //   4. Each peak: timestamp pushed to current capture buffer.
+  const REFRACTORY_MS = 200;
+  const MIN_RMS       = 0.06;     // floor — silence shouldn't trigger
+  const GAIN_OVER_BG  = 2.2;      // peak must be 2.2× background
+  const BG_DECAY      = 0.96;     // baseline EMA — slower means more sensitive
+  const WINDOW_MS     = 4000;     // 4 second clap window
+  const MATCH_TOL_MS  = 150;      // ±150 ms per clap to count as a match
+
+  let micMode = 'idle'; // idle | real | demo | denied
+  let micStream = null, micCtx = null, micAnalyser = null, micRAF = null;
+  let bgRMS = 0.05;
+  let lastPeakAt = -1e9;
+
+  // Capture state: 'off' | 'record' | 'perform'
+  let captureMode = 'off';
+  let captureStart = 0;
+  let captureClaps = []; // ms offsets within window
+
+  function setMicChip(mode, label) {
+    const chip = document.getElementById('micChip');
+    chip.classList.remove('real', 'demo', 'deny');
+    if (mode === 'real') { chip.classList.add('real'); chip.textContent = '🟢 REAL MIC'; }
+    else if (mode === 'demo') { chip.classList.add('demo'); chip.textContent = '🟡 DEMO'; }
+    else if (mode === 'denied') { chip.classList.add('deny'); chip.textContent = '🔴 NEEDS PERMISSION'; }
+    else { chip.textContent = '⚪ idle'; }
+    if (label) chip.textContent = label;
+  }
+
+  async function ensureMic() {
+    if (micMode === 'real' && micStream && micStream.active) return true;
+    if (micMode === 'demo') return true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      micMode = 'demo'; setMicChip('demo');
+      return true;
+    }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = micCtx.createMediaStreamSource(micStream);
+      micAnalyser = micCtx.createAnalyser();
+      micAnalyser.fftSize = 1024;
+      src.connect(micAnalyser);
+      micMode = 'real';
+      setMicChip('real');
+      document.getElementById('permCard').classList.add('hide');
+      startMicLoop();
+      return true;
+    } catch(e) {
+      micMode = 'denied';
+      setMicChip('denied');
+      document.getElementById('permCard').classList.remove('hide');
+      // Auto-fallback to DEMO so the lab is still usable
+      setTimeout(() => {
+        micMode = 'demo';
+        setMicChip('demo');
+      }, 1200);
+      return false;
+    }
+  }
+
+  function startMicLoop() {
+    if (!micAnalyser) return;
+    const buf = new Uint8Array(micAnalyser.fftSize);
+    const meterBar = document.getElementById('meterBar');
+    const clapFlash = document.getElementById('clapFlash');
+    const loop = () => {
+      if (!micAnalyser) return;
+      micAnalyser.getByteTimeDomainData(buf);
+      let sum = 0;
+      for (let i = 0; i < buf.length; i++) {
+        const v = (buf[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / buf.length);
+
+      // Update baseline (slow EMA, only if not a peak)
+      bgRMS = bgRMS * BG_DECAY + rms * (1 - BG_DECAY);
+
+      // Meter visual
+      meterBar.style.width = Math.min(100, rms * 280) + '%';
+
+      // Peak detection
+      const now = performance.now();
+      if (rms > MIN_RMS && rms > bgRMS * GAIN_OVER_BG && (now - lastPeakAt) > REFRACTORY_MS) {
+        lastPeakAt = now;
+        onClap(now);
+        clapFlash.classList.add('bang');
+        clapFlash.textContent = '👏 CLAP';
+        setTimeout(() => {
+          clapFlash.classList.remove('bang');
+          clapFlash.textContent = 'CLAP?';
+        }, 180);
+      }
+      micRAF = requestAnimationFrame(loop);
+    };
+    loop();
+  }
+
+  function stopMic() {
+    if (micRAF) cancelAnimationFrame(micRAF); micRAF = null;
+    if (micAnalyser) { try { micAnalyser.disconnect(); } catch(_){} micAnalyser = null; }
+    if (micCtx) { try { micCtx.close(); } catch(_){} micCtx = null; }
+    if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+    micMode = 'idle';
+    setMicChip('idle');
+    document.getElementById('meterBar').style.width = '0%';
+  }
+
+  // ============ CLAP HANDLER (router) ============
+  function onClap(nowMs) {
+    if (captureMode === 'off') return;
+    const offset = nowMs - captureStart;
+    if (offset < 0 || offset > WINDOW_MS) return;
+    captureClaps.push(offset);
+    if (captureMode === 'record') {
+      drawTimeline('recordTimeline', captureClaps, []);
+      renderRecPattern(captureClaps);
+    } else if (captureMode === 'perform') {
+      drawTimeline('performTimeline', captureClaps, []);
+      // Live match check after each clap
+      tryPerformMatch();
+    }
+  }
+
+  // ============ TIMELINE DRAW ============
+  function drawTimeline(id, claps, matchedIdxs) {
+    const tl = document.getElementById(id);
+    // Remove old clap dots, keep grid/cursor/axis
+    [...tl.querySelectorAll('.tl-clap')].forEach(n => n.remove());
+    claps.forEach((ms, i) => {
+      const dot = document.createElement('div');
+      dot.className = 'tl-clap' + (matchedIdxs && matchedIdxs.indexOf(i) !== -1 ? ' match' : '');
+      dot.style.left = ((ms / WINDOW_MS) * 100) + '%';
+      tl.appendChild(dot);
+    });
+  }
+
+  function moveCursor(id, fracOrMs) {
+    const c = document.getElementById(id);
+    if (!c) return;
+    const pct = Math.max(0, Math.min(100, (fracOrMs / WINDOW_MS) * 100));
+    c.style.left = pct + '%';
+  }
+
+  function renderRecPattern(claps) {
+    const el = document.getElementById('recPattern');
+    if (!claps.length) { el.innerHTML = '<span class="pp-gap">— no claps yet —</span>'; return; }
+    el.innerHTML = patternToDots(claps);
+  }
+
+  // Visual: dots and gap markers. Threshold for visible gap = 350 ms.
+  function patternToDots(claps) {
+    if (!claps.length) return '<span class="pp-gap">—</span>';
+    let out = '<span class="pp-dot">●</span>';
+    for (let i = 1; i < claps.length; i++) {
+      const gap = claps[i] - claps[i-1];
+      if (gap > 600) out += '<span class="pp-gap">  ___  </span>';
+      else if (gap > 350) out += '<span class="pp-gap"> _ </span>';
+      else out += ' ';
+      out += '<span class="pp-dot">●</span>';
+    }
+    return out;
+  }
+
+  // ============ RECORD FLOW ============
+  let recordRAF = null;
+  let recordTO = null;
+
+  async function startRecord() {
+    await ensureMic();
+    captureMode = 'record';
+    captureClaps = [];
+    captureStart = performance.now();
+    drawTimeline('recordTimeline', [], []);
+    renderRecPattern([]);
+    document.getElementById('btnRecord').disabled = true;
+    document.getElementById('btnRecordCancel').disabled = false;
+    document.getElementById('btnSaveTrick').disabled = true;
+    document.getElementById('recStatus').textContent = 'Listening… clap a pattern!';
+
+    const tick = () => {
+      const elapsed = performance.now() - captureStart;
+      moveCursor('recCursor', elapsed);
+      if (elapsed < WINDOW_MS && captureMode === 'record') {
+        recordRAF = requestAnimationFrame(tick);
+      }
+    };
+    tick();
+
+    recordTO = setTimeout(finishRecord, WINDOW_MS + 50);
+  }
+
+  function finishRecord() {
+    if (captureMode !== 'record') return;
+    captureMode = 'off';
+    if (recordRAF) cancelAnimationFrame(recordRAF); recordRAF = null;
+    if (recordTO) { clearTimeout(recordTO); recordTO = null; }
+    moveCursor('recCursor', WINDOW_MS);
+    document.getElementById('btnRecord').disabled = false;
+    document.getElementById('btnRecordCancel').disabled = true;
+    if (captureClaps.length === 0) {
+      document.getElementById('recStatus').textContent = 'No claps detected. Try again louder, or use Shift+Space in DEMO.';
+      document.getElementById('btnSaveTrick').disabled = true;
+    } else {
+      document.getElementById('recStatus').textContent =
+        captureClaps.length + ' clap' + (captureClaps.length === 1 ? '' : 's') + ' captured. Name it & save.';
+      document.getElementById('btnSaveTrick').disabled = false;
+      // Auto-suggest a name
+      const ni = document.getElementById('trickName');
+      if (!ni.value.trim()) ni.value = 'Trick ' + (tricks.length + 1);
+    }
+  }
+
+  function cancelRecord() {
+    if (captureMode !== 'record') return;
+    captureMode = 'off';
+    if (recordRAF) cancelAnimationFrame(recordRAF); recordRAF = null;
+    if (recordTO) { clearTimeout(recordTO); recordTO = null; }
+    moveCursor('recCursor', 0);
+    captureClaps = [];
+    drawTimeline('recordTimeline', [], []);
+    renderRecPattern([]);
+    document.getElementById('btnRecord').disabled = false;
+    document.getElementById('btnRecordCancel').disabled = true;
+    document.getElementById('btnSaveTrick').disabled = true;
+    document.getElementById('recStatus').textContent = 'Cancelled.';
+  }
+
+  // ============ PERSISTENCE ============
+  // Shape: localStorage key 'trick-lab.tricks' = JSON array of:
+  //   { id, name, action, pattern: [ms,...], created }
+  const STORAGE_KEY = 'trick-lab.tricks';
+  let tricks = loadTricks();
+
+  function loadTricks() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch(_) { return []; }
+  }
+  function saveTricks() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tricks)); } catch(_){}
+  }
+
+  function saveCurrentTrick() {
+    if (!captureClaps.length) return;
+    const claps = captureClaps.slice();
+    const name = (document.getElementById('trickName').value || 'Trick ' + (tricks.length + 1)).trim();
+    const action = document.getElementById('trickAction').value;
+    const trick = {
+      id: 't_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      name, action, pattern: claps, created: Date.now()
+    };
+    tricks.push(trick);
+    saveTricks();
+    renderLibrary();
+    document.getElementById('recStatus').textContent = 'Saved "' + name + '"!';
+    document.getElementById('btnSaveTrick').disabled = true;
+    document.getElementById('trickName').value = '';
+    flash('💾 Trick saved');
+  }
+
+  function renderLibrary() {
+    const list = document.getElementById('trickList');
+    list.innerHTML = '';
+    if (!tricks.length) {
+      list.innerHTML = '<div style="color:var(--muted);font-style:italic;padding:8px 4px;">No tricks yet. Record one above!</div>';
+      return;
+    }
+    tricks.forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'trick-row';
+      row.dataset.id = t.id;
+      row.innerHTML =
+        '<div class="name">' + escapeHtml(t.name) + '</div>' +
+        '<div class="pattern-preview">' + patternToDots(t.pattern) + '</div>' +
+        '<div class="action">' + (ACTIONS[t.action] ? ACTIONS[t.action].label : t.action) + '</div>' +
+        '<button class="del-btn" data-id="' + t.id + '" title="Delete">🗑</button>';
+      list.appendChild(row);
+    });
+    list.querySelectorAll('.del-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const id = b.dataset.id;
+        tricks = tricks.filter(x => x.id !== id);
+        saveTricks();
+        renderLibrary();
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  // ============ PERFORM FLOW ============
+  let performActive = false;
+  let performRAF = null;
+  let performWindowStart = 0;
+  // Sliding window: claps older than WINDOW_MS expire.
+
+  async function startPerform() {
+    await ensureMic();
+    performActive = true;
+    captureMode = 'perform';
+    captureStart = performance.now();
+    performWindowStart = captureStart;
+    captureClaps = [];
+    drawTimeline('performTimeline', [], []);
+    document.getElementById('btnPerform').disabled = true;
+    document.getElementById('btnPerformStop').disabled = false;
+    document.getElementById('perfStatus').textContent = 'Listening for tricks…';
+
+    const tick = () => {
+      if (!performActive) return;
+      const now = performance.now();
+      const elapsed = now - captureStart;
+      // Sliding window: when we exceed window, slide forward
+      if (elapsed > WINDOW_MS) {
+        // Drop claps older than (elapsed - WINDOW_MS)
+        const cutoff = elapsed - WINDOW_MS;
+        captureClaps = captureClaps.map(c => c - cutoff).filter(c => c >= 0);
+        captureStart = now - WINDOW_MS;
+        drawTimeline('performTimeline', captureClaps, []);
+      }
+      moveCursor('perfCursor', Math.min(WINDOW_MS, now - captureStart));
+      performRAF = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  function stopPerform() {
+    performActive = false;
+    captureMode = 'off';
+    if (performRAF) cancelAnimationFrame(performRAF); performRAF = null;
+    moveCursor('perfCursor', 0);
+    document.getElementById('btnPerform').disabled = false;
+    document.getElementById('btnPerformStop').disabled = true;
+    document.getElementById('perfStatus').textContent = 'Stopped.';
+    [...document.querySelectorAll('.trick-row')].forEach(r => r.classList.remove('matched'));
+  }
+
+  // ============ MATCHING ============
+  // Strategy: align both patterns to first clap (offset = clap[0]).
+  // Then for each saved-clap, check there's a captured-clap within ±MATCH_TOL_MS
+  // at the same relative offset. Both clap counts must equal.
+  function patternsMatch(captured, saved) {
+    if (captured.length !== saved.length) return false;
+    if (captured.length === 0) return false;
+    if (captured.length === 1) return true; // single clap = match if both 1
+    const cBase = captured[0];
+    const sBase = saved[0];
+    for (let i = 1; i < captured.length; i++) {
+      const cRel = captured[i] - cBase;
+      const sRel = saved[i] - sBase;
+      if (Math.abs(cRel - sRel) > MATCH_TOL_MS) return false;
+    }
+    return true;
+  }
+
+  let lastFiredAt = 0;
+  function tryPerformMatch() {
+    if (!performActive || !captureClaps.length || !tricks.length) return;
+    // Throttle: don't fire same trick twice within 1s
+    const now = performance.now();
+    for (const t of tricks) {
+      if (patternsMatch(captureClaps, t.pattern)) {
+        if (now - lastFiredAt < 1000) return;
+        lastFiredAt = now;
+        fireTrick(t);
+        return;
+      }
+    }
+    // No match — but only log "no match" when claps count >= longest saved (avoid noise)
+    const maxSaved = tricks.reduce((m, t) => Math.max(m, t.pattern.length), 0);
+    if (captureClaps.length >= maxSaved) {
+      document.getElementById('perfStatus').textContent = 'No match. Keep clapping…';
+      // Reset window after a no-match attempt so the user can try again clean
+      setTimeout(() => {
+        if (performActive) {
+          captureClaps = [];
+          captureStart = performance.now();
+          drawTimeline('performTimeline', [], []);
+          document.getElementById('perfStatus').textContent = 'Listening for tricks…';
+        }
+      }, 800);
+    }
+  }
+
+  function fireTrick(trick) {
+    document.getElementById('perfStatus').textContent = '✨ MATCH: "' + trick.name + '" → ' +
+      (ACTIONS[trick.action] ? ACTIONS[trick.action].label : trick.action);
+    // Highlight the row
+    [...document.querySelectorAll('.trick-row')].forEach(r => {
+      r.classList.toggle('matched', r.dataset.id === trick.id);
+    });
+    setTimeout(() => {
+      [...document.querySelectorAll('.trick-row')].forEach(r => r.classList.remove('matched'));
+    }, 1500);
+    // Mark all captured clap dots as matched
+    drawTimeline('performTimeline', captureClaps, captureClaps.map((_, i) => i));
+    // Run the action
+    const a = ACTIONS[trick.action];
+    if (a) a.run();
+    // Reset window for next trick
+    setTimeout(() => {
+      if (performActive) {
+        captureClaps = [];
+        captureStart = performance.now();
+        drawTimeline('performTimeline', [], []);
+      }
+    }, 900);
+    flash('✨ ' + trick.name);
+  }
+
+  // ============ DEMO MODE ============
+  // Shift+Space simulates a clap regardless of mic state.
+  // Plain Space = STOP (when not in input).
+  function setupKeys() {
+    window.addEventListener('keydown', e => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
+      if (e.code === 'Space' && e.shiftKey) {
+        e.preventDefault();
+        // simulate clap
+        if (micMode === 'idle') { micMode = 'demo'; setMicChip('demo'); }
+        const now = performance.now();
+        if (now - lastPeakAt > REFRACTORY_MS) {
+          lastPeakAt = now;
+          // visual flash
+          const flashEl = document.getElementById('clapFlash');
+          flashEl.classList.add('bang');
+          flashEl.textContent = '👏 CLAP';
+          setTimeout(() => { flashEl.classList.remove('bang'); flashEl.textContent = 'CLAP?'; }, 180);
+          // visual meter pop
+          const mb = document.getElementById('meterBar');
+          mb.style.width = '70%';
+          setTimeout(() => { mb.style.width = '0%'; }, 200);
+          onClap(now);
+        }
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        stopEverything();
+      }
+    });
+  }
+
+  // ============ STOP ============
+  function stopEverything() {
+    silenceAllAudio();
+    if (BLE.connected) { BLE.stopAll(); BLE.motors(0, 0); BLE.led(0, 0, 0); }
+    cancelRecord();
+    stopPerform();
+  }
+
+  // ============ FLASH MSG ============
+  function flash(msg) {
+    const old = document.getElementById('__flash');
+    if (old) old.remove();
+    const d = document.createElement('div');
+    d.id = '__flash';
+    d.textContent = msg;
+    d.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--neon);color:#051000;padding:10px 18px;border-radius:10px;font-weight:700;z-index:9999;box-shadow:var(--shadow);';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1600);
+  }
+
+  // ============ INIT ============
+  function init() {
+    applyTheme(theme);
+    setConn(false);
+    setMicChip('idle');
+    renderLibrary();
+
+    document.getElementById('themeSelect').addEventListener('change', e => applyTheme(e.target.value));
+    document.getElementById('btnConnect').addEventListener('click', () => {
+      if (BLE.connected) BLE.disconnect(); else BLE.connect();
+    });
+    document.getElementById('btnStop').addEventListener('click', stopEverything);
+
+    document.getElementById('btnRecord').addEventListener('click', startRecord);
+    document.getElementById('btnRecordCancel').addEventListener('click', cancelRecord);
+    document.getElementById('btnSaveTrick').addEventListener('click', saveCurrentTrick);
+
+    document.getElementById('btnPerform').addEventListener('click', startPerform);
+    document.getElementById('btnPerformStop').addEventListener('click', stopPerform);
+
+    setupKeys();
+
+    if (window.LabLogger) LabLogger.mount('#labLogger', { surface: 'Trick Lab' });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

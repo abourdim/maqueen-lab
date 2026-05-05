@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Race Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css" />
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<link rel="stylesheet" href="../docs/doc-shell.css" />
+<style>
+  /* ---------- Fallback shell ---------- */
+  :root{
+    --panel:#121821; --panel2:#1a2230; --ink:#e8eef6; --muted:#90a0b3;
+    --line:#26313f; --cyan:#22d3ee; --amber:#f59e0b; --neon:#a3e635; --red:#ef4444;
+    --white:#ffffff; --accent:var(--cyan);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+  a{color:var(--accent);text-decoration:none}
+  .wd-header{display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .wd-header h1{font-size:16px;margin:0 8px 0 0;color:var(--accent)}
+  .wd-header .grow{flex:1}
+  .wd-header select,.wd-header button,.lang-pill,.theme-link{
+    background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit
+  }
+  .lang-pills{display:inline-flex;gap:4px}
+  .lang-pill.active{background:var(--accent);color:#000;border-color:var(--accent)}
+
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:var(--panel2)}
+  .pill.ok{background:color-mix(in srgb,var(--neon) 28%,var(--panel2));border-color:var(--neon);color:var(--ink)}
+  .pill.bad{background:color-mix(in srgb,var(--red) 28%,var(--panel2));border-color:var(--red);color:var(--ink)}
+  .pill.warn{background:color-mix(in srgb,var(--amber) 28%,var(--panel2));border-color:var(--amber);color:var(--ink)}
+  .pill.cyan{background:color-mix(in srgb,var(--cyan) 28%,var(--panel2));border-color:var(--cyan);color:var(--ink)}
+  .pill.demo{background:color-mix(in srgb,var(--amber) 36%,var(--panel2));border-color:var(--amber);color:var(--ink);font-weight:700;letter-spacing:.08em}
+
+  .btn{background:var(--accent);color:#000;border:none;border-radius:8px;padding:9px 16px;font-weight:700;cursor:pointer}
+  .btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line);font-weight:500}
+  .btn.danger{background:var(--red);color:#fff}
+  .btn.big{font-size:18px;padding:14px 28px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+  .card h2{margin:0 0 4px;font-size:16px;color:var(--accent)}
+  .card .sub{color:var(--muted);margin-bottom:10px;font-size:12px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  input[type=range]{accent-color:var(--accent);width:100%}
+  input[type=number],input[type=text],select{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+
+  /* ---------- Race-Lab layout ---------- */
+  .race-grid{
+    display:grid;
+    grid-template-columns: 280px 1fr 300px;
+    gap:12px;
+    padding:12px;
+    min-height:calc(100vh - 52px);
+  }
+  @media (max-width: 1100px){
+    .race-grid{grid-template-columns: 1fr;}
+  }
+
+  /* ---------- Top timer strip ---------- */
+  .timer-strip{
+    grid-column: 1 / -1;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;
+  }
+  .clock{
+    font:700 56px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:var(--accent);font-variant-numeric:tabular-nums;
+    min-width: 280px;letter-spacing:1px;
+  }
+  .lap-counter{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+  .lap-counter strong{color:var(--ink);font-size:22px;font-variant-numeric:tabular-nums}
+  .timer-pills{display:flex;gap:8px;flex-wrap:wrap}
+  .timer-pills .pill{font-size:13px;padding:6px 12px}
+
+  /* ---------- Track canvas ---------- */
+  .track-card{display:flex;flex-direction:column;gap:8px}
+  .track-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #trackCanvas{
+    background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+    width:100%;max-width:700px;display:block;margin:0 auto;
+  }
+  .ir-bar{display:flex;gap:14px;justify-content:center;margin-top:6px}
+  .ir-cell{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .ir-dot{width:14px;height:14px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);transition:background .12s}
+  .ir-dot.on{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+
+  /* ---------- LF engine sliders ---------- */
+  .slider-row{margin:6px 0}
+  .slider-row label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .slider-row label strong{color:var(--ink);font-variant-numeric:tabular-nums}
+  .mode-toggle{display:flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:100%}
+  .mode-toggle button{flex:1;background:var(--panel2);color:var(--ink);border:none;padding:8px;cursor:pointer;font-weight:600}
+  .mode-toggle button.active{background:var(--accent);color:#000}
+
+  /* ---------- Leaderboard ---------- */
+  .lb-table{width:100%;border-collapse:collapse;font-size:13px}
+  .lb-table th{font-size:11px;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+  .lb-table td{padding:6px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .lb-table tr.gold td{background:color-mix(in srgb,var(--amber) 22%, transparent)}
+  .lb-rank{font-weight:700;color:var(--accent);width:28px}
+  .lb-name{color:var(--ink)}
+  .lb-empty{color:var(--muted);text-align:center;padding:24px 0;font-size:12px}
+
+  /* ---------- Countdown overlay ---------- */
+  .countdown-overlay{
+    position:fixed;inset:0;background:color-mix(in srgb,#000 70%, transparent);
+    display:flex;align-items:center;justify-content:center;z-index:50;pointer-events:none;
+  }
+  .countdown-overlay.hide{display:none}
+  .countdown-num{
+    font:900 240px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:var(--accent);text-shadow:0 0 30px var(--accent);
+    animation:cdpop .9s ease-out;
+  }
+  @keyframes cdpop{
+    0%{transform:scale(.4);opacity:0}
+    25%{transform:scale(1.15);opacity:1}
+    100%{transform:scale(1);opacity:1}
+  }
+
+  /* ---------- Tuning spinner ---------- */
+  .spinner{
+    display:inline-block;width:14px;height:14px;border:2px solid var(--line);
+    border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;
+    vertical-align:middle;margin-right:6px;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .hide{display:none !important}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-family:inherit;font-size:11px}
+
+  /* Theme bridge */
+  :root {
+    --panel:  var(--bg-card,  #121821);
+    --panel2: var(--bg-soft,  #1a2230);
+    --line:   var(--border,   #26313f);
+    --muted:  var(--steel,    #90a0b3);
+    --ink:    var(--text,     #e8eef6);
+  }
+  :root { --accent: var(--cyan, #22d3ee); }
+  html[data-theme="forest"] { --accent: var(--neon, #a3e635); }
+  html[data-theme="paper"]  { --accent: var(--amber, #f59e0b); }
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <h1 data-i18n="title">Race Lab</h1>
+  <span class="pill" id="connPill" data-i18n="disconnected">Disconnected</span>
+  <span class="pill demo hide" id="demoPill">DEMO</span>
+  <span class="grow"></span>
+  <button class="btn ghost" id="connectBtn" data-i18n="connect">🔌 Connect</button>
+  <select class="wd-select" id="themeSelect" aria-label="Theme">
+    <option value="carbon">▣ Carbon</option>
+    <option value="forest">▣ Forest</option>
+    <option value="steel">▣ Steel</option>
+    <option value="paper">☼ Paper</option>
+    <option value="pearl">☼ Pearl</option>
+  </select>
+  <div class="lang-pills" role="radiogroup" aria-label="Language">
+    <button type="button" class="lang-pill active" data-lang="en">EN</button>
+    <button type="button" class="lang-pill"        data-lang="fr">FR</button>
+    <button type="button" class="lang-pill"        data-lang="ar">AR</button>
+  </div>
+  <a class="theme-link" href="../index.html" data-i18n="robotApp">🤖 Robot App</a>
+  <a class="theme-link" href="index.html" data-i18n="labs">🧪 Labs</a>
+</header>
+
+<div class="race-grid">
+
+  <!-- ===================== TOP TIMER STRIP ===================== -->
+  <section class="timer-strip">
+    <div class="clock" id="clockDisplay">00:00.00</div>
+    <div class="lap-counter">
+      <span data-i18n="lap">LAP</span>
+      <strong id="lapNow">0</strong> / <strong id="lapTotal">3</strong>
+    </div>
+    <div class="timer-pills">
+      <span class="pill cyan" id="curLapPill" title="Current lap"><span data-i18n="cur">Cur</span> <span id="curLapVal">--:--.--</span></span>
+      <span class="pill ok"   id="bestLapPill" title="Best lap"><span data-i18n="best">Best</span> <span id="bestLapVal">--:--.--</span></span>
+      <span class="pill" id="ghostDeltaPill" title="vs ghost">Δ <span id="ghostDeltaVal">--:--.--</span></span>
+    </div>
+    <span class="grow"></span>
+    <div class="row">
+      <label style="font-size:12px;color:var(--muted)" data-i18n="laps">Laps:</label>
+      <input type="number" id="lapTotalInput" value="3" min="1" max="20" style="width:60px" />
+      <button class="btn big" id="goBtn">🏁 <span data-i18n="go">GO</span></button>
+      <button class="btn danger" id="abortBtn" data-i18n="abort">■ Abort</button>
+    </div>
+  </section>
+
+  <!-- ===================== LEFT: LF ENGINE ===================== -->
+  <aside class="card">
+    <h2 data-i18n="engineTitle">⚙️ Line Follower</h2>
+    <div class="sub" data-i18n="engineSub">PID-style tuning. Power the bot through the track.</div>
+
+    <div class="mode-toggle" role="tablist" aria-label="Drive mode">
+      <button id="modeAutoBtn" class="active" data-i18n="modeAuto">AUTO</button>
+      <button id="modeManualBtn" data-i18n="modeManual">MANUAL</button>
+    </div>
+
+    <div class="slider-row">
+      <label data-i18n="speed">Speed <strong id="spdVal">160</strong></label>
+      <input type="range" id="spdSlider" min="60" max="255" value="160" />
+    </div>
+    <div class="slider-row">
+      <label data-i18n="steerGain">Steer gain <strong id="gainVal">0.40</strong></label>
+      <input type="range" id="gainSlider" min="0" max="100" value="40" />
+    </div>
+    <div class="slider-row">
+      <label data-i18n="brakeOnLost">Brake on lost line <strong id="brakeVal">60</strong>%</label>
+      <input type="range" id="brakeSlider" min="0" max="100" value="60" />
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="autoTuneBtn" data-i18n="autoTune">🪄 Auto-tune</button>
+      <span class="pill hide" id="tuneStatus"><span class="spinner"></span><span data-i18n="tuning">Tuning…</span></span>
+    </div>
+
+    <div class="sub" style="margin-top:14px" data-i18n="manualHint">
+      Manual: <kbd>W</kbd>/<kbd>A</kbd>/<kbd>S</kbd>/<kbd>D</kbd> drive · <kbd>Space</kbd> stop
+    </div>
+  </aside>
+
+  <!-- ===================== CENTER: TRACK MAP ===================== -->
+  <section class="card track-card">
+    <div class="track-toolbar">
+      <h2 style="margin:0" data-i18n="trackTitle">🗺️ Track</h2>
+      <span class="grow"></span>
+      <span style="font-size:12px;color:var(--muted)" data-i18n="trackShape">Shape:</span>
+      <button class="btn ghost" id="trackOvalBtn" data-i18n="oval">Oval</button>
+      <button class="btn ghost" id="trackFig8Btn" data-i18n="fig8">Figure-8</button>
+      <label style="font-size:12px;color:var(--muted);margin-left:6px">
+        <input type="checkbox" id="ghostChk" checked /> <span data-i18n="showGhost">Ghost</span>
+      </label>
+      <label style="font-size:12px;color:var(--muted)">
+        <input type="checkbox" id="trailChk" checked /> <span data-i18n="showTrail">Trail</span>
+      </label>
+    </div>
+    <canvas id="trackCanvas" width="700" height="500"></canvas>
+    <div class="ir-bar">
+      <div class="ir-cell"><span class="ir-dot" id="irDotL"></span><span data-i18n="leftIr">Left IR</span> <strong id="irLval" style="color:var(--ink)">0</strong></div>
+      <div class="ir-cell"><span class="ir-dot" id="irDotR"></span><span data-i18n="rightIr">Right IR</span> <strong id="irRval" style="color:var(--ink)">0</strong></div>
+    </div>
+  </section>
+
+  <!-- ===================== RIGHT: LEADERBOARD ===================== -->
+  <aside class="card">
+    <h2 data-i18n="lbTitle">🏆 Leaderboard</h2>
+    <div class="sub" data-i18n="lbSub">Top 10 runs. Best lap wins.</div>
+
+    <div class="row" style="margin-bottom:10px">
+      <input type="text" id="racerInput" placeholder="Racer name" style="flex:1" maxlength="16" />
+      <button class="btn ghost" id="setRacerBtn" data-i18n="set">Set</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:6px">
+      <span data-i18n="curRacer">Current racer:</span> <strong id="curRacer" style="color:var(--ink)">Player 1</strong>
+    </div>
+
+    <table class="lb-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th data-i18n="thRacer">Racer</th>
+          <th data-i18n="thBest">Best</th>
+          <th data-i18n="thTotal">Total</th>
+        </tr>
+      </thead>
+      <tbody id="lbBody">
+        <tr><td colspan="4" class="lb-empty" data-i18n="lbEmpty">No runs yet — press GO!</td></tr>
+      </tbody>
+    </table>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="lbClearBtn" data-i18n="clearLb">🗑 Clear</button>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Countdown overlay -->
+<div class="countdown-overlay hide" id="countdown">
+  <div class="countdown-num" id="countdownNum">3</div>
+</div>
+
+<div id="labLogger" class="lab-logger-host"></div>
+
+<!-- BLE shim must load before ble.js (which is locked) -->
+<script src="../js/newtab.js" defer></script>
+<script src="../js/ble-shim.js" onerror="window.__noShim=1"></script>
+<script src="../js/ble.js" onerror="window.__noBle=1"></script>
+<script src="lab-logger.js?v=6" defer></script>
+
+<script>
+/* ===================================================================
+ *  Race Lab — line-following race · lap timer · ghost replay
+ *  Single-page, BLE-optional (DEMO mode when disconnected).
+ * =================================================================== */
+
+/* ---------- i18n (compact) ---------- */
+const T = {
+  en: {
+    title:"Race Lab", connect:"🔌 Connect", disconnected:"Disconnected", connected:"Connected",
+    robotApp:"🤖 Robot App", labs:"🧪 Labs",
+    lap:"LAP", cur:"Cur", best:"Best", laps:"Laps:", go:"GO", abort:"■ Abort",
+    engineTitle:"⚙️ Line Follower", engineSub:"PID-style tuning. Power the bot through the track.",
+    modeAuto:"AUTO", modeManual:"MANUAL",
+    speed:"Speed", steerGain:"Steer gain", brakeOnLost:"Brake on lost line",
+    autoTune:"🪄 Auto-tune", tuning:"Tuning…",
+    manualHint:"Manual: W/A/S/D drive · Space stop",
+    trackTitle:"🗺️ Track", trackShape:"Shape:", oval:"Oval", fig8:"Figure-8",
+    showGhost:"Ghost", showTrail:"Trail", leftIr:"Left IR", rightIr:"Right IR",
+    lbTitle:"🏆 Leaderboard", lbSub:"Top 10 runs. Best lap wins.",
+    set:"Set", curRacer:"Current racer:", thRacer:"Racer", thBest:"Best", thTotal:"Total",
+    lbEmpty:"No runs yet — press GO!", clearLb:"🗑 Clear",
+    finished:"FINISHED", running:"RUNNING", idle:"IDLE",
+    ll_title:"Message Log", ll_subtitle:"Raw UART", ll_clear:"Clear", ll_export:"Export", ll_copy:"Copy", ll_pin:"Pin"
+  },
+  fr: {
+    title:"Labo Course", connect:"🔌 Connecter", disconnected:"Déconnecté", connected:"Connecté",
+    robotApp:"🤖 App Robot", labs:"🧪 Labos",
+    lap:"TOUR", cur:"En cours", best:"Meilleur", laps:"Tours :", go:"GO", abort:"■ Abandon",
+    engineTitle:"⚙️ Suiveur de ligne", engineSub:"Réglage type PID. Lancez le bot sur la piste.",
+    modeAuto:"AUTO", modeManual:"MANUEL",
+    speed:"Vitesse", steerGain:"Gain de direction", brakeOnLost:"Frein si ligne perdue",
+    autoTune:"🪄 Calibration auto", tuning:"Calibration…",
+    manualHint:"Manuel : W/A/S/D · Space = stop",
+    trackTitle:"🗺️ Piste", trackShape:"Forme :", oval:"Ovale", fig8:"Huit",
+    showGhost:"Fantôme", showTrail:"Trace", leftIr:"IR gauche", rightIr:"IR droit",
+    lbTitle:"🏆 Classement", lbSub:"10 meilleurs runs.",
+    set:"Définir", curRacer:"Pilote :", thRacer:"Pilote", thBest:"Meilleur", thTotal:"Total",
+    lbEmpty:"Aucune course — appuyez sur GO !", clearLb:"🗑 Effacer",
+    finished:"TERMINÉ", running:"EN COURS", idle:"REPOS",
+    ll_title:"Journal", ll_subtitle:"UART brut", ll_clear:"Effacer", ll_export:"Exporter", ll_copy:"Copier", ll_pin:"Épingler"
+  },
+  ar: {
+    title:"مختبر السباق", connect:"🔌 اتصال", disconnected:"غير متصل", connected:"متصل",
+    robotApp:"🤖 تطبيق الروبوت", labs:"🧪 مختبرات",
+    lap:"لفة", cur:"الحالي", best:"الأفضل", laps:"اللفات:", go:"انطلق", abort:"■ إلغاء",
+    engineTitle:"⚙️ متتبع الخط", engineSub:"ضبط بأسلوب PID. شغّل الروبوت على المسار.",
+    modeAuto:"تلقائي", modeManual:"يدوي",
+    speed:"السرعة", steerGain:"مكسب التوجيه", brakeOnLost:"الكبح عند فقد الخط",
+    autoTune:"🪄 ضبط تلقائي", tuning:"جاري الضبط…",
+    manualHint:"يدوي: W/A/S/D · Space = إيقاف",
+    trackTitle:"🗺️ المسار", trackShape:"الشكل:", oval:"بيضاوي", fig8:"رقم 8",
+    showGhost:"الشبح", showTrail:"الأثر", leftIr:"IR يسار", rightIr:"IR يمين",
+    lbTitle:"🏆 لوحة الصدارة", lbSub:"أفضل 10 سباقات.",
+    set:"تعيين", curRacer:"المتسابق:", thRacer:"المتسابق", thBest:"الأفضل", thTotal:"الإجمالي",
+    lbEmpty:"لا سباقات بعد — اضغط انطلق!", clearLb:"🗑 مسح",
+    finished:"انتهى", running:"يعمل", idle:"خامل",
+    ll_title:"السجل", ll_subtitle:"UART خام", ll_clear:"مسح", ll_export:"تصدير", ll_copy:"نسخ", ll_pin:"تثبيت"
+  }
+};
+function setL(lang){
+  if(!T[lang]) lang='en';
+  try{ localStorage.setItem('robi.lang', lang); }catch{}
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang==='ar') ? 'rtl' : 'ltr';
+  document.body.classList.toggle('rtl', lang==='ar');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    if(T[lang][k]) el.textContent = T[lang][k];
+  });
+  document.querySelectorAll('.lang-pill').forEach(p=>p.classList.toggle('active', p.dataset.lang===lang));
+}
+function applyTheme(t){
+  const valid=['carbon','forest','steel','paper','pearl'];
+  if(valid.indexOf(t)===-1) t='carbon';
+  try{ localStorage.setItem('robi.theme', t); }catch{}
+  document.documentElement.setAttribute('data-theme', t);
+  const sel=document.getElementById('themeSelect'); if(sel) sel.value=t;
+}
+
+/* ---------- BLE plumbing (uses ble-shim.js + locked ble.js) ---------- */
+function sendVerb(verb){
+  try{
+    if(window.bleScheduler && typeof bleScheduler.send==='function'){ bleScheduler.send(verb); return; }
+    if(typeof sendLine === 'function' && typeof isConnected !== 'undefined' && isConnected){
+      sendLine(verb); return;
+    }
+  }catch(e){ console.warn('sendVerb failed', e); }
+}
+function subscribeRx(cb){
+  window.RobiBle = window.RobiBle || {};
+  window.RobiBle.onRxLine = cb;
+}
+
+/* ===================================================================
+ *  STATE
+ * =================================================================== */
+const LB_KEY = 'race-lab.scores';
+const RACER_KEY = 'race-lab.racer';
+
+const state = {
+  connected:false,
+  demo:true,                       // demo mode if not connected
+  driveMode:'AUTO',                // AUTO | MANUAL
+  trackShape:'oval',               // oval | fig8
+  speed:160, gain:0.4, brake:0.6,
+  showGhost:true, showTrail:true,
+
+  racer: localStorage.getItem(RACER_KEY) || 'Player 1',
+
+  // race
+  raceState:'idle',                // idle | countdown | running | finished
+  lapTotal:3,
+  lapNow:0,
+  raceStart:0,                     // ms timestamp
+  lapStart:0,
+  lapTimes:[],                     // ms per lap
+  bestLap:null,
+
+  // bot tracking
+  botS:0,                          // arc-length 0..1 along track
+  botSpeed:0.00045,                // base s per ms (tuned later by speed slider)
+  trail:[],                        // [{x,y}]
+  irL:0, irR:0,
+
+  // ghost
+  ghostPath:null,                  // sampled positions of best run, by t-ms relative to lap start
+  ghostS:0,
+  ghostBestLapMs:null,
+
+  // recording for current run
+  recordSamples:[],                // [{t, s, lap}]
+  manualVel: {x:0,y:0},            // for MANUAL mode
+};
+
+/* ---------- Track geometry ---------- */
+const W = 700, H = 500;
+const TRACK = {
+  oval(s){ // s in [0,1)
+    const cx=W/2, cy=H/2;
+    const rx=290, ry=190;
+    const a = s * Math.PI * 2 - Math.PI/2;
+    return { x: cx + rx*Math.cos(a), y: cy + ry*Math.sin(a) };
+  },
+  fig8(s){
+    const cx=W/2, cy=H/2;
+    const A=240, B=160;
+    // Lemniscate-ish parametric (figure-8)
+    const t = s * Math.PI * 2;
+    const denom = 1 + Math.sin(t)*Math.sin(t);
+    return { x: cx + A*Math.cos(t)/denom, y: cy + B*Math.sin(t)*Math.cos(t)/denom };
+  }
+};
+function trackPoint(s){
+  s = ((s % 1) + 1) % 1;
+  return TRACK[state.trackShape](s);
+}
+
+/* ---------- Time helpers ---------- */
+function fmtTime(ms){
+  if(ms == null || !isFinite(ms)) return '--:--.--';
+  const m = Math.floor(ms / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  const cs = Math.floor((ms % 1000) / 10);
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;
+}
+
+/* ===================================================================
+ *  CANVAS RENDER
+ * =================================================================== */
+const cvs = document.getElementById('trackCanvas');
+const ctx = cvs.getContext('2d');
+
+function drawTrack(){
+  ctx.clearRect(0,0,W,H);
+
+  // Track outline
+  const cs = getComputedStyle(document.documentElement);
+  const accent = cs.getPropertyValue('--accent').trim() || '#22d3ee';
+  const muted = cs.getPropertyValue('--muted').trim() || '#90a0b3';
+  const line = cs.getPropertyValue('--line').trim() || '#26313f';
+
+  // Track: thick gray "tape" then black centerline
+  ctx.lineWidth = 36; ctx.strokeStyle = '#444c5a'; ctx.lineCap='round';
+  ctx.beginPath();
+  for(let i=0;i<=300;i++){
+    const p = trackPoint(i/300);
+    if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+  }
+  ctx.stroke();
+
+  // Center line (the line being followed)
+  ctx.lineWidth = 4; ctx.strokeStyle = '#0f1218';
+  ctx.beginPath();
+  for(let i=0;i<=300;i++){
+    const p = trackPoint(i/300);
+    if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+  }
+  ctx.stroke();
+
+  // Start/finish line at s=0
+  const start = trackPoint(0);
+  const next  = trackPoint(0.005);
+  const dx = next.x-start.x, dy = next.y-start.y;
+  const len = Math.hypot(dx,dy)||1;
+  const nx = -dy/len, ny = dx/len;
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+  ctx.setLineDash([6,6]);
+  ctx.beginPath();
+  ctx.moveTo(start.x + nx*22, start.y + ny*22);
+  ctx.lineTo(start.x - nx*22, start.y - ny*22);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Trail
+  if(state.showTrail && state.trail.length>1){
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    state.trail.forEach((p,i)=>{
+      if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+    });
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // Ghost dot
+  if(state.showGhost && state.ghostPath){
+    const gp = trackPoint(state.ghostS);
+    ctx.fillStyle = '#ffffff';
+    ctx.globalAlpha = 0.35;
+    ctx.beginPath(); ctx.arc(gp.x, gp.y, 9, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 0.65;
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(gp.x, gp.y, 9, 0, Math.PI*2); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // Bot dot
+  const bp = trackPoint(state.botS);
+  ctx.fillStyle = accent;
+  ctx.beginPath(); ctx.arc(bp.x, bp.y, 11, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(bp.x, bp.y, 11, 0, Math.PI*2); ctx.stroke();
+
+  // Bot heading triangle
+  const ahead = trackPoint(state.botS + 0.01);
+  const hx = ahead.x - bp.x, hy = ahead.y - bp.y;
+  const hl = Math.hypot(hx,hy)||1;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.moveTo(bp.x + (hx/hl)*7, bp.y + (hy/hl)*7);
+  ctx.lineTo(bp.x - (hy/hl)*4, bp.y + (hx/hl)*4);
+  ctx.lineTo(bp.x + (hy/hl)*4, bp.y - (hx/hl)*4);
+  ctx.closePath(); ctx.fill();
+
+  // DEMO watermark
+  if(state.demo){
+    ctx.fillStyle = muted;
+    ctx.globalAlpha = 0.35;
+    ctx.font = 'bold 64px ui-monospace,Consolas,monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('DEMO', W/2, H-30);
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ===================================================================
+ *  RACE LOOP
+ * =================================================================== */
+let lastTick = 0;
+let rafId = null;
+
+function tick(now){
+  if(!lastTick) lastTick = now;
+  const dt = Math.min(80, now - lastTick);
+  lastTick = now;
+
+  // ---- Drive bot (only when running) ----
+  if(state.raceState === 'running'){
+    let stepS;
+    if(state.driveMode === 'AUTO' || state.demo){
+      // Simulated line-follow: speed slider drives base velocity
+      const base = (state.speed / 160) * state.botSpeed; // s/ms
+      // Tiny noise to feel alive
+      const noise = (Math.random()-0.5) * 0.00004;
+      stepS = (base + noise) * dt;
+    } else {
+      // MANUAL: WASD toggles. Velocity already set in manualVel.x (forward), .y (steer offset).
+      // We move along track at manualVel.x, plus tiny perpendicular wobble for feel.
+      const base = (state.manualVel.x * (state.speed/160) * state.botSpeed);
+      stepS = base * dt;
+    }
+    state.botS += stepS;
+
+    // Lap detection: crossed s = 1
+    while(state.botS >= 1){
+      state.botS -= 1;
+      onLapComplete(now);
+    }
+    if(state.botS < 0) state.botS = 0;
+
+    // Trail
+    const p = trackPoint(state.botS);
+    state.trail.push({x:p.x, y:p.y});
+    if(state.trail.length > 600) state.trail.shift();
+
+    // Record sample for ghost
+    state.recordSamples.push({ t: now - state.raceStart, s: state.botS, lap: state.lapNow });
+
+    // Synthetic IR readings (off-line proportional to deviation)
+    if(state.demo || state.driveMode === 'AUTO'){
+      const dev = Math.sin(now/220) * 0.4 + (Math.random()-0.5)*0.3;
+      state.irL = Math.max(0, Math.min(1023, Math.floor(300 + dev*180)));
+      state.irR = Math.max(0, Math.min(1023, Math.floor(300 - dev*180)));
+    }
+
+    // Ghost playback — pick sample closest to current lap-elapsed
+    if(state.ghostPath && state.showGhost){
+      const lapElapsed = now - state.lapStart;
+      const sample = ghostSampleAt(lapElapsed);
+      if(sample) state.ghostS = sample.s;
+    }
+  }
+
+  // ---- UI update ----
+  if(state.raceState === 'running'){
+    const total = now - state.raceStart;
+    document.getElementById('clockDisplay').textContent = fmtTime(total);
+    document.getElementById('curLapVal').textContent = fmtTime(now - state.lapStart);
+    if(state.bestLap != null){
+      document.getElementById('bestLapVal').textContent = fmtTime(state.bestLap);
+    }
+    // ghost delta = current lap elapsed - same-progress ghost time
+    if(state.ghostPath){
+      const target = ghostTimeForS(state.botS);
+      if(target != null){
+        const delta = (now - state.lapStart) - target;
+        const sign = delta >= 0 ? '+' : '-';
+        document.getElementById('ghostDeltaVal').textContent = sign + fmtTime(Math.abs(delta));
+        document.getElementById('ghostDeltaPill').className = 'pill ' + (delta < 0 ? 'ok' : 'bad');
+      }
+    }
+  }
+
+  // IR dots
+  document.getElementById('irLval').textContent = state.irL;
+  document.getElementById('irRval').textContent = state.irR;
+  document.getElementById('irDotL').classList.toggle('on', state.irL < 500);
+  document.getElementById('irDotR').classList.toggle('on', state.irR < 500);
+
+  drawTrack();
+  rafId = requestAnimationFrame(tick);
+}
+
+function ghostSampleAt(lapElapsedMs){
+  if(!state.ghostPath || !state.ghostPath.length) return null;
+  // binary search-ish; small array so linear is fine
+  let best = state.ghostPath[0];
+  for(const s of state.ghostPath){
+    if(s.t <= lapElapsedMs) best = s; else break;
+  }
+  return best;
+}
+function ghostTimeForS(curS){
+  if(!state.ghostPath || !state.ghostPath.length) return null;
+  let best = state.ghostPath[0];
+  for(const s of state.ghostPath){
+    if(s.s <= curS) best = s; else break;
+  }
+  return best.t;
+}
+
+/* ---------- Lap complete ---------- */
+function onLapComplete(now){
+  const lapMs = now - state.lapStart;
+  state.lapTimes.push(lapMs);
+  if(state.bestLap == null || lapMs < state.bestLap) state.bestLap = lapMs;
+  state.lapNow++;
+  state.lapStart = now;
+  document.getElementById('lapNow').textContent = state.lapNow;
+
+  if(state.lapNow >= state.lapTotal){
+    finishRace(now);
+  } else {
+    // Reset trail per lap so screen stays readable
+    state.trail = [];
+  }
+}
+
+/* ---------- Race lifecycle ---------- */
+function startCountdown(){
+  if(state.raceState === 'countdown' || state.raceState === 'running') return;
+  state.lapTotal = Math.max(1, parseInt(document.getElementById('lapTotalInput').value,10) || 3);
+  document.getElementById('lapTotal').textContent = state.lapTotal;
+  state.raceState = 'countdown';
+  const overlay = document.getElementById('countdown');
+  const numEl   = document.getElementById('countdownNum');
+  overlay.classList.remove('hide');
+  let n = 3;
+  const cdEmoji = (k)=> k===0 ? '🏁 GO!' : (k===1?'1':(k===2?'2':'3'));
+  numEl.textContent = cdEmoji(n);
+  const iv = setInterval(()=>{
+    n--;
+    if(n < 0){
+      clearInterval(iv);
+      overlay.classList.add('hide');
+      beginRace();
+      return;
+    }
+    numEl.textContent = cdEmoji(n);
+    // restart animation
+    numEl.style.animation='none'; numEl.offsetHeight; numEl.style.animation='';
+  }, 900);
+}
+function beginRace(){
+  state.raceState = 'running';
+  state.raceStart = performance.now();
+  state.lapStart = state.raceStart;
+  state.lapNow = 0;
+  state.lapTimes = [];
+  state.bestLap = null;
+  state.botS = 0;
+  state.trail = [];
+  state.recordSamples = [];
+  state.ghostS = 0;
+  document.getElementById('lapNow').textContent = '0';
+  document.getElementById('bestLapVal').textContent = '--:--.--';
+  document.getElementById('curLapVal').textContent = '--:--.--';
+  // Send GO command if connected
+  if(state.connected && state.driveMode === 'AUTO') sendVerb('M:'+state.speed+','+state.speed);
+}
+function finishRace(now){
+  state.raceState = 'finished';
+  if(state.connected) sendVerb('STOP');
+  const total = now - state.raceStart;
+  // Save to leaderboard
+  saveRunToLeaderboard({
+    name: state.racer,
+    bestLap: state.bestLap,
+    totalMs: total,
+    laps: state.lapTimes.slice(),
+    when: Date.now(),
+    shape: state.trackShape
+  });
+  // Save ghost if it's the best best-lap on this shape
+  maybeUpdateGhost();
+  document.getElementById('clockDisplay').textContent = fmtTime(total);
+}
+function abortRace(){
+  if(state.connected) sendVerb('STOP');
+  state.raceState = 'idle';
+  state.lapNow = 0;
+  state.trail = [];
+  document.getElementById('lapNow').textContent = '0';
+  document.getElementById('clockDisplay').textContent = '00:00.00';
+  document.getElementById('curLapVal').textContent = '--:--.--';
+  document.getElementById('countdown').classList.add('hide');
+}
+
+/* ===================================================================
+ *  GHOST REPLAY
+ *  Approach: sample (t-since-lap-start, s-along-track) during the
+ *  best lap and store as ghostPath. On replay, look up s by elapsed
+ *  ms within the *current* lap.
+ * =================================================================== */
+function maybeUpdateGhost(){
+  if(state.bestLap == null) return;
+  const key = 'race-lab.ghost.' + state.trackShape;
+  let prev = null;
+  try{ prev = JSON.parse(localStorage.getItem(key) || 'null'); }catch{}
+  if(prev && prev.bestLapMs <= state.bestLap) return;
+
+  // Find which lap was the best, extract its samples, normalize t to start at 0
+  let bestIdx = 0;
+  state.lapTimes.forEach((t,i)=>{ if(t === state.bestLap) bestIdx = i; });
+  const samples = state.recordSamples
+    .filter(s => s.lap === bestIdx)
+    .map(s => ({ t: s.t, s: s.s }));
+  if(!samples.length) return;
+  const t0 = samples[0].t;
+  const path = samples.map(s => ({ t: s.t - t0, s: s.s }));
+
+  const payload = { bestLapMs: state.bestLap, path, shape: state.trackShape };
+  try{ localStorage.setItem(key, JSON.stringify(payload)); }catch{}
+  state.ghostPath = path;
+  state.ghostBestLapMs = state.bestLap;
+}
+function loadGhostForShape(){
+  const key = 'race-lab.ghost.' + state.trackShape;
+  try{
+    const raw = localStorage.getItem(key);
+    if(!raw){ state.ghostPath = null; state.ghostBestLapMs = null; return; }
+    const obj = JSON.parse(raw);
+    state.ghostPath = obj.path || null;
+    state.ghostBestLapMs = obj.bestLapMs || null;
+  }catch{ state.ghostPath = null; }
+}
+
+/* ===================================================================
+ *  LEADERBOARD
+ *  Schema: { name, bestLap, totalMs, laps:[ms,...], when, shape }
+ *  Stored at localStorage["race-lab.scores"] as JSON array, top 10 by bestLap.
+ * =================================================================== */
+function loadLeaderboard(){
+  try{ return JSON.parse(localStorage.getItem(LB_KEY) || '[]'); }catch{ return []; }
+}
+function saveRunToLeaderboard(run){
+  const all = loadLeaderboard();
+  all.push(run);
+  all.sort((a,b)=> (a.bestLap||Infinity) - (b.bestLap||Infinity));
+  const top = all.slice(0, 10);
+  try{ localStorage.setItem(LB_KEY, JSON.stringify(top)); }catch{}
+  renderLeaderboard();
+}
+function clearLeaderboard(){
+  try{ localStorage.removeItem(LB_KEY); }catch{}
+  renderLeaderboard();
+}
+function renderLeaderboard(){
+  const tbody = document.getElementById('lbBody');
+  const all = loadLeaderboard();
+  if(!all.length){
+    const lang = localStorage.getItem('robi.lang') || 'en';
+    tbody.innerHTML = '<tr><td colspan="4" class="lb-empty">'+T[lang].lbEmpty+'</td></tr>';
+    return;
+  }
+  tbody.innerHTML = all.map((r,i)=>{
+    const trophy = i===0 ? '🏆 ' : '';
+    return `<tr class="${i===0?'gold':''}">
+      <td class="lb-rank">${i+1}</td>
+      <td class="lb-name">${trophy}${escapeHtml(r.name||'?')}</td>
+      <td>${fmtTime(r.bestLap)}</td>
+      <td>${fmtTime(r.totalMs)}</td>
+    </tr>`;
+  }).join('');
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ===================================================================
+ *  AUTO-TUNE (fake — just spins for ~1.6s then jiggles sliders)
+ * =================================================================== */
+function runAutoTune(){
+  const status = document.getElementById('tuneStatus');
+  status.classList.remove('hide');
+  document.getElementById('autoTuneBtn').disabled = true;
+  setTimeout(()=>{
+    // pretend it learned a tuning
+    const newGain = Math.round(35 + Math.random()*40);
+    const newBrake = Math.round(40 + Math.random()*40);
+    document.getElementById('gainSlider').value = newGain;
+    document.getElementById('brakeSlider').value = newBrake;
+    state.gain = newGain/100;
+    state.brake = newBrake/100;
+    document.getElementById('gainVal').textContent = state.gain.toFixed(2);
+    document.getElementById('brakeVal').textContent = newBrake;
+    status.classList.add('hide');
+    document.getElementById('autoTuneBtn').disabled = false;
+  }, 1600);
+}
+
+/* ===================================================================
+ *  BOOT
+ * =================================================================== */
+window.addEventListener('DOMContentLoaded', ()=>{
+
+  applyTheme(localStorage.getItem('robi.theme') || 'carbon');
+  setL(localStorage.getItem('robi.lang') || 'en');
+
+  document.getElementById('themeSelect').addEventListener('change', e=> applyTheme(e.target.value));
+  document.querySelectorAll('.lang-pill').forEach(p=>{
+    p.addEventListener('click', ()=>{ setL(p.dataset.lang); renderLeaderboard(); });
+  });
+
+  // Connect button
+  document.getElementById('connectBtn').addEventListener('click', async ()=>{
+    try{
+      if(typeof isConnected !== 'undefined' && isConnected){
+        if(typeof disconnect === 'function') disconnect();
+      } else if(typeof connect === 'function'){
+        await connect();
+      } else {
+        // Stay in demo mode
+        alert('BLE driver unavailable — running in DEMO mode.');
+      }
+    }catch(e){ alert('Connect failed: '+e.message); }
+  });
+
+  // BLE status hook
+  window.RobiBle = window.RobiBle || {};
+  window.RobiBle.onStatus = (c) => {
+    state.connected = !!c;
+    state.demo = !c;
+    const lang = localStorage.getItem('robi.lang') || 'en';
+    const pill = document.getElementById('connPill');
+    pill.textContent = c ? T[lang].connected : T[lang].disconnected;
+    pill.classList.toggle('ok', !!c);
+    document.getElementById('demoPill').classList.toggle('hide', !!c);
+  };
+  // Trigger initial demo banner
+  document.getElementById('demoPill').classList.remove('hide');
+
+  // Parse incoming BLE IR if available: "IR:L,R"
+  subscribeRx(line => {
+    const m = /^IR:\s*(-?\d+)\s*,\s*(-?\d+)/.exec(String(line||'').trim());
+    if(m){ state.irL = parseInt(m[1],10); state.irR = parseInt(m[2],10); }
+  });
+
+  // Sliders
+  const spd = document.getElementById('spdSlider');
+  const gain = document.getElementById('gainSlider');
+  const brake = document.getElementById('brakeSlider');
+  spd.addEventListener('input', e=>{
+    state.speed = parseInt(e.target.value,10);
+    document.getElementById('spdVal').textContent = state.speed;
+    if(state.connected && state.raceState==='running' && state.driveMode==='AUTO'){
+      sendVerb('M:'+state.speed+','+state.speed);
+    }
+  });
+  gain.addEventListener('input', e=>{
+    state.gain = parseInt(e.target.value,10)/100;
+    document.getElementById('gainVal').textContent = state.gain.toFixed(2);
+  });
+  brake.addEventListener('input', e=>{
+    state.brake = parseInt(e.target.value,10)/100;
+    document.getElementById('brakeVal').textContent = e.target.value;
+  });
+
+  // Mode toggle
+  document.getElementById('modeAutoBtn').addEventListener('click', ()=>{
+    state.driveMode='AUTO';
+    document.getElementById('modeAutoBtn').classList.add('active');
+    document.getElementById('modeManualBtn').classList.remove('active');
+  });
+  document.getElementById('modeManualBtn').addEventListener('click', ()=>{
+    state.driveMode='MANUAL';
+    document.getElementById('modeManualBtn').classList.add('active');
+    document.getElementById('modeAutoBtn').classList.remove('active');
+  });
+
+  // Auto-tune
+  document.getElementById('autoTuneBtn').addEventListener('click', runAutoTune);
+
+  // Track shape
+  document.getElementById('trackOvalBtn').addEventListener('click', ()=>{
+    state.trackShape='oval'; loadGhostForShape();
+  });
+  document.getElementById('trackFig8Btn').addEventListener('click', ()=>{
+    state.trackShape='fig8'; loadGhostForShape();
+  });
+
+  // Toggles
+  document.getElementById('ghostChk').addEventListener('change', e => state.showGhost = e.target.checked);
+  document.getElementById('trailChk').addEventListener('change', e => state.showTrail = e.target.checked);
+
+  // Race buttons
+  document.getElementById('goBtn').addEventListener('click', startCountdown);
+  document.getElementById('abortBtn').addEventListener('click', abortRace);
+  document.getElementById('lapTotalInput').addEventListener('change', e=>{
+    state.lapTotal = Math.max(1, parseInt(e.target.value,10) || 3);
+    document.getElementById('lapTotal').textContent = state.lapTotal;
+  });
+
+  // Racer name
+  const racerInput = document.getElementById('racerInput');
+  racerInput.value = state.racer;
+  document.getElementById('curRacer').textContent = state.racer;
+  document.getElementById('setRacerBtn').addEventListener('click', ()=>{
+    const v = (racerInput.value||'').trim().slice(0,16);
+    if(v){
+      state.racer = v;
+      try{ localStorage.setItem(RACER_KEY, v); }catch{}
+      document.getElementById('curRacer').textContent = v;
+    }
+  });
+  racerInput.addEventListener('keydown', e=>{
+    if(e.key==='Enter'){ document.getElementById('setRacerBtn').click(); }
+  });
+
+  // Leaderboard
+  document.getElementById('lbClearBtn').addEventListener('click', ()=>{
+    if(confirm('Clear leaderboard?')) clearLeaderboard();
+  });
+
+  // Manual driving (WASD) — only effective in MANUAL mode while running
+  const keys = {w:false,a:false,s:false,d:false};
+  document.addEventListener('keydown', e=>{
+    const tag = (document.activeElement||{}).tagName;
+    if(['INPUT','TEXTAREA','SELECT'].includes(tag)) return;
+    const k = e.key.toLowerCase();
+    if(k===' '){
+      e.preventDefault();
+      if(state.connected) sendVerb('STOP');
+      state.manualVel.x = 0; state.manualVel.y = 0;
+      return;
+    }
+    if(k in keys){ keys[k] = true; e.preventDefault(); applyManualVel(keys); }
+  });
+  document.addEventListener('keyup', e=>{
+    const k = e.key.toLowerCase();
+    if(k in keys){ keys[k] = false; applyManualVel(keys); }
+  });
+  function applyManualVel(k){
+    if(state.driveMode !== 'MANUAL') return;
+    state.manualVel.x = (k.w?1:0) - (k.s?0.7:0);
+    state.manualVel.y = (k.d?1:0) - (k.a?1:0);
+    if(state.connected){
+      const s = state.speed;
+      if(k.w && !k.a && !k.d) sendVerb(`M:${s},${s}`);
+      else if(k.w && k.a)     sendVerb(`M:${Math.floor(s*0.4)},${s}`);
+      else if(k.w && k.d)     sendVerb(`M:${s},${Math.floor(s*0.4)}`);
+      else if(k.s)            sendVerb(`M:-${s},-${s}`);
+      else if(k.a && !k.w)    sendVerb(`M:-${s},${s}`);
+      else if(k.d && !k.w)    sendVerb(`M:${s},-${s}`);
+      else                    sendVerb('STOP');
+    }
+  }
+
+  // Init
+  loadGhostForShape();
+  renderLeaderboard();
+  drawTrack();
+  rafId = requestAnimationFrame(tick);
+
+  if (window.LabLogger) LabLogger.mount('#labLogger', { surface: 'Race Lab' });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Sumo Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<!-- Reuse the main app's BLE module via the lab shim (single-bot UART). -->
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  /* ── palette: cyan / amber / neon / red / white only ── */
+  :root {
+    --panel:  #0f1620;
+    --panel2: #0a1018;
+    --border: #1f2a3a;
+    --text:   #e6edf3;
+    --muted:  #94a3b8;
+    --cyan:   #22d3ee;
+    --amber:  #fbbf24;
+    --neon:   #a3e635;
+    --red:    #ef4444;
+    --p1:     var(--cyan);
+    --p2:     var(--amber);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100vh; background: var(--bg, #0a1018); color: var(--text); font-family: var(--font-body, system-ui, sans-serif); }
+  .lab-wrap { max-width: 1200px; margin: 0 auto; padding: 22px 18px 60px; }
+
+  /* HERO */
+  .lab-hero { text-align: center; padding: 14px 12px 8px; }
+  .lab-hero h1 { font-family: var(--font-display, inherit); color: var(--red); font-size: clamp(1.7rem, 4.5vw, 2.4rem); margin: 0 0 6px; letter-spacing: 0.04em; }
+  .lab-hero p { color: var(--muted); margin: 0 auto 10px; max-width: 760px; line-height: 1.5; }
+
+  /* CONNECT BAR — shows P1 (shim) + P2 (direct BLE) state */
+  .conn-bar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding: 10px 14px; background: var(--panel); border: 2px solid var(--border); border-radius: 14px; }
+  .conn-bar .conn-slot { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; font-family: var(--font-tech, monospace); font-size: 0.78rem; }
+  .conn-bar .conn-slot.p1 { border-color: var(--p1); }
+  .conn-bar .conn-slot.p2 { border-color: var(--p2); }
+  .conn-bar .conn-slot .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 8px transparent; }
+  .conn-bar .conn-slot.live .dot { background: var(--neon); box-shadow: 0 0 8px var(--neon); }
+  .conn-bar button { padding: 6px 14px; border-radius: 8px; border: none; background: var(--neon); color: #0a1018; font-weight: 700; cursor: pointer; font-family: inherit; font-size: 0.82rem; }
+  .conn-bar button:hover { filter: brightness(1.08); }
+  .conn-bar button.disconnect { background: var(--red); color: white; }
+  .conn-bar .demo-pill { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; padding: 4px 10px; background: var(--panel2); border: 1px dashed var(--amber); border-radius: 6px; color: var(--amber); }
+
+  /* MATCH HEADER */
+  .match-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: stretch; margin-bottom: 14px; }
+  @media (max-width: 820px) { .match-head { grid-template-columns: 1fr; } }
+  .fighter-card { background: var(--panel); border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px; position: relative; overflow: hidden; }
+  .fighter-card.p1 { border-color: var(--p1); }
+  .fighter-card.p2 { border-color: var(--p2); }
+  .fighter-card .fc-row { display: flex; align-items: center; gap: 12px; }
+  .fighter-card .fc-bot { font-size: 2.4rem; line-height: 1; filter: drop-shadow(0 0 8px currentColor); }
+  .fighter-card.p1 .fc-bot { color: var(--p1); }
+  .fighter-card.p2 .fc-bot { color: var(--p2); }
+  .fighter-card .fc-name { font-weight: 800; font-size: 1.1rem; letter-spacing: 0.03em; }
+  .fighter-card .fc-name input { background: transparent; border: none; color: var(--text); font: inherit; font-weight: 800; font-size: 1.1rem; width: 100%; outline: none; padding: 2px 0; border-bottom: 1px dashed transparent; }
+  .fighter-card .fc-name input:focus, .fighter-card .fc-name input:hover { border-bottom-color: var(--border); }
+  .fighter-card .fc-meta { font-family: var(--font-tech, monospace); font-size: 0.72rem; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+  .fighter-card .fc-record { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); }
+  .fighter-card .fc-record b { color: var(--neon); }
+  .fighter-card .fc-record .l { color: var(--red); }
+
+  /* HP bar */
+  .hp { margin-top: 10px; }
+  .hp-label { display: flex; justify-content: space-between; font-family: var(--font-tech, monospace); font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.06em; }
+  .hp-track { height: 14px; background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; position: relative; }
+  .hp-fill { height: 100%; background: linear-gradient(90deg, var(--neon), var(--amber)); transition: width 0.25s ease; width: 100%; }
+  .hp-fill.low { background: linear-gradient(90deg, var(--amber), var(--red)); }
+  .hp-fill.crit { background: var(--red); animation: pulse 0.6s infinite; }
+  @keyframes pulse { 50% { filter: brightness(1.4); } }
+
+  /* CLOCK + ROUND */
+  .clock-block { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--panel); border: 2px solid var(--border); border-radius: 14px; padding: 10px 18px; min-width: 200px; }
+  .clock-round { font-family: var(--font-tech, monospace); font-size: 0.82rem; color: var(--amber); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px; }
+  .clock-time { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 3rem; font-weight: 800; color: var(--cyan); letter-spacing: 0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .clock-time.warn { color: var(--amber); }
+  .clock-time.crit { color: var(--red); animation: pulse 0.4s infinite; }
+  .clock-actions { display: flex; gap: 8px; margin-top: 8px; }
+  .go-btn { padding: 8px 22px; border-radius: 10px; border: none; background: var(--neon); color: #0a1018; font-weight: 800; cursor: pointer; font-size: 1rem; letter-spacing: 0.06em; }
+  .go-btn:hover { filter: brightness(1.08); }
+  .go-btn.stop { background: var(--red); color: white; }
+  .reset-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  .reset-btn:hover { color: var(--text); border-color: var(--cyan); }
+
+  /* ARENA (canvas) */
+  .arena-wrap { background: var(--panel); border: 2px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; position: relative; }
+  .arena-wrap canvas { display: block; margin: 0 auto; max-width: 100%; height: auto; border-radius: 10px; background: #06090e; }
+  .arena-overlay { position: absolute; inset: 14px; display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0; transition: opacity 0.2s; }
+  .arena-overlay.show { opacity: 1; }
+  .arena-overlay .ovr-card { background: var(--panel); border: 3px solid var(--red); border-radius: 18px; padding: 24px 38px; text-align: center; box-shadow: 0 0 40px rgba(239,68,68,0.5); }
+  .arena-overlay .ovr-card h2 { color: var(--red); margin: 0 0 6px; font-size: 2rem; letter-spacing: 0.08em; }
+  .arena-overlay .ovr-card .winner { font-size: 3rem; line-height: 1; margin: 8px 0; }
+  .arena-overlay .ovr-card .winner-name { color: var(--neon); font-weight: 800; font-size: 1.3rem; }
+  .arena-overlay .ovr-card .ovr-sub { color: var(--muted); margin-top: 8px; font-size: 0.85rem; }
+
+  /* TACTICS + CONTROLS */
+  .ctrl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 720px) { .ctrl-grid { grid-template-columns: 1fr; } }
+  .ctrl-panel { background: var(--panel); border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+  .ctrl-panel.p1 { border-color: var(--p1); }
+  .ctrl-panel.p2 { border-color: var(--p2); }
+  .ctrl-panel h3 { margin: 0 0 8px; font-size: 0.95rem; font-family: var(--font-tech, monospace); letter-spacing: 0.08em; text-transform: uppercase; }
+  .ctrl-panel.p1 h3 { color: var(--p1); }
+  .ctrl-panel.p2 h3 { color: var(--p2); }
+  .keys-hint { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--muted); margin-bottom: 10px; }
+  .keys-hint kbd { background: var(--panel2); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; color: var(--text); font-family: inherit; font-size: 0.78rem; }
+  .pad-buttons { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; justify-content: center; margin-bottom: 10px; }
+  .pad-buttons button { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 1.1rem; cursor: pointer; user-select: none; }
+  .pad-buttons button:active, .pad-buttons button.held { background: var(--cyan); color: #0a1018; }
+  .ctrl-panel.p2 .pad-buttons button:active, .ctrl-panel.p2 .pad-buttons button.held { background: var(--amber); }
+  .pad-buttons .pad-empty { visibility: hidden; }
+  .tactic-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tactic-pill { padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--panel2); color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer; letter-spacing: 0.04em; }
+  .tactic-pill:hover { color: var(--text); border-color: var(--muted); }
+  .tactic-pill.active { color: #0a1018; }
+  .ctrl-panel.p1 .tactic-pill.active { background: var(--p1); border-color: var(--p1); }
+  .ctrl-panel.p2 .tactic-pill.active { background: var(--p2); border-color: var(--p2); }
+  .tactic-desc { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); margin-top: 6px; min-height: 1.1em; }
+
+  /* BRACKET */
+  .bracket-panel { background: var(--panel); border: 2px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .bracket-panel h2 { color: var(--cyan); margin: 0 0 10px; font-size: 1.2rem; }
+  .bracket-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .bracket-controls input { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; color: var(--text); font: inherit; font-size: 0.85rem; min-width: 120px; }
+  .bracket-controls button { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--cyan); background: transparent; color: var(--cyan); font-weight: 700; cursor: pointer; font-size: 0.82rem; }
+  .bracket-controls button:hover { background: color-mix(in srgb, var(--cyan) 14%, transparent); }
+  .bracket-controls button.danger { border-color: var(--red); color: var(--red); }
+  .bracket-controls .roster-list { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+  .roster-chip { background: var(--panel2); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 0.78rem; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+  .roster-chip .x { cursor: pointer; color: var(--muted); font-weight: 700; }
+  .roster-chip .x:hover { color: var(--red); }
+
+  .bracket-tree { display: flex; gap: 22px; overflow-x: auto; padding: 8px 4px; }
+  .bracket-round { display: flex; flex-direction: column; justify-content: space-around; gap: 12px; min-width: 160px; }
+  .bracket-match { background: var(--panel2); border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; min-height: 60px; cursor: pointer; transition: all 0.12s; }
+  .bracket-match:hover { border-color: var(--cyan); }
+  .bracket-match.live { border-color: var(--red); box-shadow: 0 0 10px rgba(239,68,68,0.4); }
+  .bracket-match.done { border-color: var(--neon); }
+  .bracket-match .bm-slot { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+  .bracket-match .bm-slot:last-child { border-bottom: none; }
+  .bracket-match .bm-slot.win { color: var(--neon); font-weight: 800; }
+  .bracket-match .bm-slot.lose { color: var(--muted); text-decoration: line-through; }
+  .bracket-round-title { font-family: var(--font-tech, monospace); text-align: center; color: var(--amber); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+  .bracket-empty { color: var(--muted); font-style: italic; text-align: center; padding: 18px; font-size: 0.88rem; }
+
+  /* utility */
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grow { flex: 1; }
+  .muted { color: var(--muted); }
+  .small { font-size: 0.78rem; }
+</style>
+</head>
+<body>
+
+<div class="lab-wrap">
+
+  <div class="lab-hero">
+    <h1>🥋 SUMO LAB</h1>
+    <p>Two bots, one ring. Push the other off the IR-marked edge. 60-second matches. Brackets and championship mode.</p>
+  </div>
+
+  <!-- CONNECTION BAR — Player 1 = ble.js shim, Player 2 = direct BLE -->
+  <div class="conn-bar" id="connBar">
+    <div class="conn-slot p1" id="connP1">
+      <span class="dot"></span>
+      <span class="lbl">P1</span>
+      <span id="p1Name">offline</span>
+      <button id="connectBtn">Pair P1</button>
+    </div>
+    <div class="conn-slot p2" id="connP2">
+      <span class="dot"></span>
+      <span class="lbl">P2</span>
+      <span id="p2Name">offline</span>
+      <button id="connectBtn2">Pair P2</button>
+    </div>
+    <span class="demo-pill" id="demoPill">DEMO MODE</span>
+  </div>
+
+  <!-- MATCH HEADER -->
+  <div class="match-head">
+    <div class="fighter-card p1" id="cardP1">
+      <div class="fc-row">
+        <div class="fc-bot">🤖</div>
+        <div class="grow">
+          <div class="fc-name"><input id="nameP1" value="Player 1" maxlength="18" /></div>
+          <div class="fc-meta">PLAYER 1 · WASD</div>
+          <div class="fc-record">W: <b id="winsP1">0</b> · L: <span class="l" id="lossesP1">0</span></div>
+        </div>
+      </div>
+      <div class="hp">
+        <div class="hp-label"><span>HP</span><span id="hpTextP1">10 / 10</span></div>
+        <div class="hp-track"><div class="hp-fill" id="hpFillP1"></div></div>
+      </div>
+    </div>
+
+    <div class="clock-block">
+      <div class="clock-round" id="roundLabel">Round 1</div>
+      <div class="clock-time" id="clockTime">01:00</div>
+      <div class="clock-actions">
+        <button class="go-btn" id="goBtn">GO!</button>
+        <button class="reset-btn" id="resetBtn">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="fighter-card p2" id="cardP2">
+      <div class="fc-row">
+        <div class="fc-bot">🤖</div>
+        <div class="grow">
+          <div class="fc-name"><input id="nameP2" value="Player 2" maxlength="18" /></div>
+          <div class="fc-meta">PLAYER 2 · ARROWS</div>
+          <div class="fc-record">W: <b id="winsP2">0</b> · L: <span class="l" id="lossesP2">0</span></div>
+        </div>
+      </div>
+      <div class="hp">
+        <div class="hp-label"><span>HP</span><span id="hpTextP2">10 / 10</span></div>
+        <div class="hp-track"><div class="hp-fill" id="hpFillP2"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARENA -->
+  <div class="arena-wrap">
+    <canvas id="arena" width="600" height="500"></canvas>
+    <div class="arena-overlay" id="arenaOverlay">
+      <div class="ovr-card">
+        <h2 id="ovrTitle">RING OUT!</h2>
+        <div class="winner">🏆</div>
+        <div class="winner-name" id="ovrName">—</div>
+        <div class="ovr-sub" id="ovrSub">Round complete</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROLS + TACTICS -->
+  <div class="ctrl-grid">
+    <div class="ctrl-panel p1">
+      <h3>🤖 P1 Controls</h3>
+      <div class="keys-hint">Keys: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></div>
+      <div class="pad-buttons" data-player="1">
+        <span class="pad-empty"></span>
+        <button data-dir="up" data-key="w">▲</button>
+        <span class="pad-empty"></span>
+        <button data-dir="left" data-key="a">◀</button>
+        <button data-dir="stop">■</button>
+        <button data-dir="right" data-key="d">▶</button>
+        <span class="pad-empty"></span>
+        <button data-dir="down" data-key="s">▼</button>
+        <span class="pad-empty"></span>
+      </div>
+      <div class="tactic-row" data-player="1">
+        <button class="tactic-pill active" data-tactic="charge">⚡ Charge</button>
+        <button class="tactic-pill" data-tactic="spin">🌀 Spin</button>
+        <button class="tactic-pill" data-tactic="wedge">🔻 Wedge</button>
+        <button class="tactic-pill" data-tactic="defend">🛡 Defend</button>
+      </div>
+      <div class="tactic-desc" id="tacticDescP1">Charge: max-speed straight push.</div>
+    </div>
+
+    <div class="ctrl-panel p2">
+      <h3>🤖 P2 Controls</h3>
+      <div class="keys-hint">Keys: <kbd>↑</kbd> <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd></div>
+      <div class="pad-buttons" data-player="2">
+        <span class="pad-empty"></span>
+        <button data-dir="up" data-key="ArrowUp">▲</button>
+        <span class="pad-empty"></span>
+        <button data-dir="left" data-key="ArrowLeft">◀</button>
+        <button data-dir="stop">■</button>
+        <button data-dir="right" data-key="ArrowRight">▶</button>
+        <span class="pad-empty"></span>
+        <button data-dir="down" data-key="ArrowDown">▼</button>
+        <span class="pad-empty"></span>
+      </div>
+      <div class="tactic-row" data-player="2">
+        <button class="tactic-pill active" data-tactic="charge">⚡ Charge</button>
+        <button class="tactic-pill" data-tactic="spin">🌀 Spin</button>
+        <button class="tactic-pill" data-tactic="wedge">🔻 Wedge</button>
+        <button class="tactic-pill" data-tactic="defend">🛡 Defend</button>
+      </div>
+      <div class="tactic-desc" id="tacticDescP2">Charge: max-speed straight push.</div>
+    </div>
+  </div>
+
+  <!-- BRACKET -->
+  <div class="bracket-panel">
+    <h2>🏆 Tournament Bracket</h2>
+    <div class="bracket-controls">
+      <input type="text" id="rosterInput" placeholder="Add fighter name…" maxlength="18" />
+      <button id="rosterAdd">+ Add</button>
+      <button id="bracketSeed">⚔ Seed Bracket</button>
+      <button class="danger" id="bracketClear">Clear</button>
+      <span class="muted small" id="rosterCount">0 / 8</span>
+    </div>
+    <div class="roster-list" id="rosterList"></div>
+    <div class="bracket-tree" id="bracketTree">
+      <div class="bracket-empty">Add up to 8 fighters and seed the bracket to begin a tournament.</div>
+    </div>
+  </div>
+
+  <!-- LAB LOGGER MOUNT -->
+  <div id="labLogger"></div>
+</div>
+
+<script>
+/* ============================================================
+ * Sumo Lab — two-bot fight UI, single-elimination bracket
+ *
+ * Multi-BLE strategy:
+ *   - Player 1  → main shim/ble.js channel (sendLine "M:L,R")
+ *   - Player 2  → direct navigator.bluetooth flow inside this lab,
+ *                 own writeChar + notifyChar (ble.js is locked).
+ *   - Either missing → that fighter is simulated (DEMO).
+ *   - "RING OUT" comes from UART line "EDGE" or "IR:..." threshold,
+ *     OR from the in-canvas physics for simulated fighters.
+ * ============================================================ */
+
+const UART_UUID  = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const UART_RX_TX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // write
+const UART_TX_RX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // notify
+const NAME_PREFIXES = ['BBC micro:bit', 'uBit', 'Maqueen', 'Robi'];
+
+/* ---------- Player 2 BLE channel (independent of ble.js) ---------- */
+const P2 = {
+  device: null, server: null, write: null, notify: null,
+  encoder: new TextEncoder(),
+  async connect() {
+    if (!navigator.bluetooth) { alert('Web Bluetooth not available'); return; }
+    try {
+      this.device = await navigator.bluetooth.requestDevice({
+        filters: NAME_PREFIXES.map(p => ({ namePrefix: p })),
+        optionalServices: [UART_UUID],
+      });
+      this.device.addEventListener('gattserverdisconnected', () => {
+        this.write = this.notify = this.server = null; updateConnUI();
+      });
+      this.server = await this.device.gatt.connect();
+      const svc = await this.server.getPrimaryService(UART_UUID);
+      this.write  = await svc.getCharacteristic(UART_RX_TX);
+      this.notify = await svc.getCharacteristic(UART_TX_RX);
+      await this.notify.startNotifications();
+      this.notify.addEventListener('characteristicvaluechanged', (e) => {
+        const txt = new TextDecoder().decode(e.target.value);
+        txt.split(/[\r\n]+/).filter(Boolean).forEach(handleP2Line);
+      });
+      updateConnUI();
+    } catch (err) { console.warn('P2 pair failed', err); }
+  },
+  async disconnect() {
+    try { if (this.device && this.device.gatt.connected) this.device.gatt.disconnect(); }
+    catch (_) {}
+    this.device = this.server = this.write = this.notify = null;
+    updateConnUI();
+  },
+  send(line) {
+    if (!this.write) return false;
+    try { this.write.writeValueWithoutResponse(this.encoder.encode(line + '\n')); }
+    catch (_) { try { this.write.writeValue(this.encoder.encode(line + '\n')); } catch (_) {} }
+    return true;
+  },
+  isLive() { return !!(this.device && this.device.gatt.connected && this.write); }
+};
+
+/* ---------- BLE shim hooks (P1) ---------- */
+window.RobiBle = window.RobiBle || {};
+window.RobiBle.onStatus = (state, name) => {
+  S.p1.connected = !!state;
+  S.p1.botName = name || '';
+  updateConnUI();
+};
+window.RobiBle.onRxLine = (line) => handleP1Line(String(line || ''));
+
+/* ---------- Game state ---------- */
+const TACTICS = {
+  charge: { speed: 1.0,  spin: 0.0, label: 'Charge: max-speed straight push.' },
+  spin:   { speed: 0.55, spin: 1.0, label: 'Spin: rotates fast — disorient opponent.' },
+  wedge:  { speed: 0.7,  spin: 0.0, label: 'Wedge: slower but harder to flip.' },
+  defend: { speed: 0.5,  spin: 0.0, label: 'Defend: half speed, more grip.' },
+};
+
+const S = {
+  p1: { connected: false, botName: '', tactic: 'charge', wins: 0, losses: 0,
+        sim: { x: 200, y: 250, ang: 0, vx: 0, vy: 0, w: 0 }, hp: 10, alive: true,
+        keys: { up:false, down:false, left:false, right:false }, lastSent: '' },
+  p2: { connected: false, botName: '', tactic: 'charge', wins: 0, losses: 0,
+        sim: { x: 400, y: 250, ang: Math.PI, vx: 0, vy: 0, w: 0 }, hp: 10, alive: true,
+        keys: { up:false, down:false, left:false, right:false }, lastSent: '' },
+  match: { running: false, time: 60, round: 1, totalRounds: 3,
+           pushesP1: 0, pushesP2: 0, ringOut: null, lastEdgeAt: 0 },
+  bracket: null,
+};
+
+const RING = { cx: 300, cy: 250, r: 200, edge: 195 };
+
+/* ---------- DOM refs ---------- */
+const $ = (id) => document.getElementById(id);
+const canvas = $('arena');
+const ctx = canvas.getContext('2d');
+const overlay = $('arenaOverlay');
+
+/* ---------- Persistence ---------- */
+const LS_KEY = 'sumo-lab.bracket';
+function saveBracket() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S.bracket)); } catch (_) {}
+}
+function loadBracket() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) S.bracket = JSON.parse(raw);
+  } catch (_) { S.bracket = null; }
+}
+
+/* ---------- Names + records ---------- */
+function p1Name() { return $('nameP1').value || 'Player 1'; }
+function p2Name() { return $('nameP2').value || 'Player 2'; }
+$('nameP1').addEventListener('input', renderRecords);
+$('nameP2').addEventListener('input', renderRecords);
+
+function renderRecords() {
+  $('winsP1').textContent = S.p1.wins;
+  $('lossesP1').textContent = S.p1.losses;
+  $('winsP2').textContent = S.p2.wins;
+  $('lossesP2').textContent = S.p2.losses;
+}
+
+/* ---------- HP rendering ---------- */
+function renderHP() {
+  for (const p of ['p1', 'p2']) {
+    const hp = Math.max(0, S[p].hp);
+    const pct = (hp / 10) * 100;
+    const fill = $('hpFill' + p.toUpperCase());
+    fill.style.width = pct + '%';
+    fill.classList.toggle('low', pct <= 50);
+    fill.classList.toggle('crit', pct <= 20);
+    $('hpText' + p.toUpperCase()).textContent = hp + ' / 10';
+  }
+}
+
+/* ---------- Connection UI ---------- */
+function updateConnUI() {
+  S.p2.connected = P2.isLive();
+  S.p2.botName   = P2.device ? (P2.device.name || '') : '';
+
+  $('connP1').classList.toggle('live', S.p1.connected);
+  $('connP2').classList.toggle('live', S.p2.connected);
+  $('p1Name').textContent = S.p1.connected ? (S.p1.botName || 'connected') : 'offline';
+  $('p2Name').textContent = S.p2.connected ? (S.p2.botName || 'connected') : 'offline';
+
+  const cb1 = $('connectBtn');
+  cb1.textContent = S.p1.connected ? 'Disconnect' : 'Pair P1';
+  cb1.classList.toggle('disconnect', S.p1.connected);
+
+  const cb2 = $('connectBtn2');
+  cb2.textContent = S.p2.connected ? 'Disconnect' : 'Pair P2';
+  cb2.classList.toggle('disconnect', S.p2.connected);
+
+  const isDemo = !S.p1.connected || !S.p2.connected;
+  $('demoPill').style.display = isDemo ? '' : 'none';
+  $('demoPill').textContent = (!S.p1.connected && !S.p2.connected)
+    ? 'DEMO MODE · both sim'
+    : (!S.p1.connected ? 'P1 simulated' : 'P2 simulated');
+}
+
+$('connectBtn2').addEventListener('click', () => {
+  if (S.p2.connected) P2.disconnect(); else P2.connect();
+});
+
+/* ---------- UART RX handling (edge / IR sense) ---------- */
+function handleP1Line(line) { handleEdgeLine('p1', line); }
+function handleP2Line(line) { handleEdgeLine('p2', line); }
+
+function handleEdgeLine(who, line) {
+  if (!S.match.running) return;
+  const s = line.trim();
+  // Accept either "EDGE", "EDGE:1", or "IR:<L>,<R>" with low values
+  if (/^EDGE\b/i.test(s)) { triggerRingOut(who); return; }
+  const m = /^IR:\s*(-?\d+)\s*,\s*(-?\d+)/.exec(s);
+  if (m) {
+    const L = parseInt(m[1], 10), R = parseInt(m[2], 10);
+    // Maqueen IR: low (~0) = line/floor difference. Treat very low as edge.
+    if (L < 100 && R < 100) triggerRingOut(who);
+  }
+}
+
+/* ---------- Drive math (tank-mix, identical to joystick-lab) ---------- */
+function tankMix(x, y, maxSpeed) {
+  const v = Math.max(-1, Math.min(1, y));
+  const w = Math.max(-1, Math.min(1, x));
+  let L = v + w, R = v - w;
+  const m = Math.max(Math.abs(L), Math.abs(R), 1);
+  L /= m; R /= m;
+  return [Math.round(L * maxSpeed), Math.round(R * maxSpeed)];
+}
+
+function drive(who) {
+  const p = S[who];
+  const k = p.keys;
+  const t = TACTICS[p.tactic];
+  const baseSpeed = 200;
+  let x = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+  let y = (k.up    ? 1 : 0) - (k.down ? 1 : 0);
+  // tactic: spin overrides input — always spin in place
+  if (p.tactic === 'spin' && (x || y || k.up || k.left || k.right || k.down)) {
+    x = 1; y = 0;
+  }
+  let verb;
+  if (x === 0 && y === 0) {
+    verb = 'STOP';
+    p.sim.vx = 0; p.sim.vy = 0; p.sim.w = 0;
+  } else {
+    const spd = Math.round(baseSpeed * t.speed);
+    const [L, R] = tankMix(x, y, spd);
+    verb = 'M:' + L + ',' + R;
+    // Sim physics: x = turn rate, y = forward velocity
+    const fwd = y * 1.6 * t.speed;
+    p.sim.w  = (x !== 0 && y === 0) ? (x * 0.10) : (x * 0.05);
+    p.sim.vx = Math.cos(p.sim.ang) * fwd;
+    p.sim.vy = Math.sin(p.sim.ang) * fwd;
+  }
+  if (verb !== p.lastSent) {
+    p.lastSent = verb;
+    sendVerb(who, verb);
+  }
+}
+
+function sendVerb(who, verb) {
+  if (who === 'p1' && S.p1.connected && typeof sendLine === 'function') {
+    try { sendLine(verb); } catch (_) {}
+  } else if (who === 'p2' && S.p2.connected) {
+    P2.send(verb);
+  }
+  // simulated otherwise — sim physics already updated
+}
+
+/* ---------- Keyboard input ---------- */
+const KEY_MAP = {
+  // P1
+  KeyW: ['p1','up'], KeyA: ['p1','left'], KeyS: ['p1','down'], KeyD: ['p1','right'],
+  // P2
+  ArrowUp: ['p2','up'], ArrowLeft: ['p2','left'], ArrowDown: ['p2','down'], ArrowRight: ['p2','right'],
+};
+window.addEventListener('keydown', (ev) => {
+  const m = KEY_MAP[ev.code];
+  if (!m) return;
+  if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.tagName === 'TEXTAREA')) return;
+  ev.preventDefault();
+  S[m[0]].keys[m[1]] = true;
+  highlightPad(m[0], m[1], true);
+});
+window.addEventListener('keyup', (ev) => {
+  const m = KEY_MAP[ev.code];
+  if (!m) return;
+  S[m[0]].keys[m[1]] = false;
+  highlightPad(m[0], m[1], false);
+});
+
+function highlightPad(who, dir, on) {
+  const player = who === 'p1' ? '1' : '2';
+  const pad = document.querySelector(`.pad-buttons[data-player="${player}"]`);
+  if (!pad) return;
+  const b = pad.querySelector(`button[data-dir="${dir}"]`);
+  if (b) b.classList.toggle('held', !!on);
+}
+
+/* ---------- D-pad button bindings ---------- */
+document.querySelectorAll('.pad-buttons').forEach(pad => {
+  const player = pad.dataset.player;
+  const who = player === '1' ? 'p1' : 'p2';
+  pad.querySelectorAll('button').forEach(btn => {
+    const dir = btn.dataset.dir;
+    const setKey = (val) => {
+      if (dir === 'stop') {
+        S[who].keys.up = S[who].keys.down = S[who].keys.left = S[who].keys.right = false;
+      } else {
+        S[who].keys[dir] = val;
+      }
+      btn.classList.toggle('held', val);
+    };
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); setKey(true); });
+    btn.addEventListener('pointerup',   () => setKey(false));
+    btn.addEventListener('pointerleave',() => setKey(false));
+    btn.addEventListener('pointercancel',() => setKey(false));
+  });
+});
+
+/* ---------- Tactic pills ---------- */
+document.querySelectorAll('.tactic-row').forEach(row => {
+  const player = row.dataset.player;
+  const who = player === '1' ? 'p1' : 'p2';
+  row.querySelectorAll('.tactic-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      row.querySelectorAll('.tactic-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      S[who].tactic = pill.dataset.tactic;
+      $('tacticDesc' + who.toUpperCase()).textContent = TACTICS[S[who].tactic].label;
+    });
+  });
+});
+
+/* ---------- Match clock ---------- */
+let clockTimer = null;
+function fmtClock(secs) {
+  const m = Math.floor(secs / 60), s = Math.floor(secs % 60);
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+function renderClock() {
+  const t = $('clockTime');
+  t.textContent = fmtClock(S.match.time);
+  t.classList.toggle('warn', S.match.time <= 15 && S.match.time > 5);
+  t.classList.toggle('crit', S.match.time <= 5);
+}
+
+function startMatch() {
+  if (S.match.running) { stopMatch(); return; }
+  hideOverlay();
+  S.match.time = 60;
+  S.match.running = true;
+  S.match.ringOut = null;
+  S.p1.hp = 10; S.p2.hp = 10;
+  S.p1.alive = S.p2.alive = true;
+  S.p1.sim = { x: 200, y: 250, ang: 0,        vx:0, vy:0, w:0 };
+  S.p2.sim = { x: 400, y: 250, ang: Math.PI,  vx:0, vy:0, w:0 };
+  renderHP();
+  renderClock();
+  $('goBtn').textContent = 'STOP';
+  $('goBtn').classList.add('stop');
+  clockTimer = setInterval(() => {
+    if (!S.match.running) return;
+    S.match.time -= 1;
+    renderClock();
+    if (S.match.time <= 0) endMatch('timeout');
+  }, 1000);
+}
+
+function stopMatch() {
+  S.match.running = false;
+  if (clockTimer) clearInterval(clockTimer);
+  clockTimer = null;
+  $('goBtn').textContent = 'GO!';
+  $('goBtn').classList.remove('stop');
+  // Send STOP to both bots
+  for (const p of ['p1','p2']) {
+    S[p].keys = { up:false,down:false,left:false,right:false };
+    sendVerb(p, 'STOP');
+  }
+}
+
+function endMatch(reason) {
+  stopMatch();
+  let winnerKey = null;
+  let title = 'TIME!';
+  let sub = '';
+  if (reason === 'ringout') {
+    winnerKey = S.match.ringOut === 'p1' ? 'p2' : 'p1';
+    title = 'RING OUT!';
+    sub = (winnerKey === 'p1' ? p1Name() : p2Name()) + ' wins by ring-out';
+  } else if (reason === 'ko') {
+    winnerKey = S.p1.hp <= 0 ? 'p2' : 'p1';
+    title = 'K.O.!';
+    sub = (winnerKey === 'p1' ? p1Name() : p2Name()) + ' wins by K.O.';
+  } else {
+    // timeout — most pushes wins, hp tiebreak
+    if (S.match.pushesP1 > S.match.pushesP2) winnerKey = 'p1';
+    else if (S.match.pushesP2 > S.match.pushesP1) winnerKey = 'p2';
+    else if (S.p1.hp > S.p2.hp) winnerKey = 'p1';
+    else if (S.p2.hp > S.p1.hp) winnerKey = 'p2';
+    sub = winnerKey ? ((winnerKey === 'p1' ? p1Name() : p2Name()) + ' wins on points')
+                    : 'Draw';
+  }
+  if (winnerKey === 'p1') { S.p1.wins++; S.p2.losses++; }
+  else if (winnerKey === 'p2') { S.p2.wins++; S.p1.losses++; }
+  renderRecords();
+  showOverlay(title, winnerKey ? (winnerKey === 'p1' ? p1Name() : p2Name()) : 'Draw', sub);
+
+  // Bracket integration: report result of current live match
+  if (S.bracket && S.bracket.liveMatchId != null) {
+    bracketReportResult(S.bracket.liveMatchId, winnerKey);
+  }
+}
+
+function showOverlay(title, name, sub) {
+  $('ovrTitle').textContent = title;
+  $('ovrName').textContent = name;
+  $('ovrSub').textContent = sub || '';
+  overlay.classList.add('show');
+}
+function hideOverlay() { overlay.classList.remove('show'); }
+
+function triggerRingOut(who) {
+  // debounce repeated edge fires
+  const now = Date.now();
+  if (now - S.match.lastEdgeAt < 600) return;
+  S.match.lastEdgeAt = now;
+  S[who].alive = false;
+  S.match.ringOut = who;
+  // Other player gets a push credit
+  if (who === 'p1') S.match.pushesP2++; else S.match.pushesP1++;
+  endMatch('ringout');
+}
+
+function dealDamage(victim) {
+  S[victim].hp = Math.max(0, S[victim].hp - 1);
+  if (victim === 'p1') S.match.pushesP2++; else S.match.pushesP1++;
+  renderHP();
+  if (S[victim].hp <= 0 && S.match.running) endMatch('ko');
+}
+
+$('goBtn').addEventListener('click', startMatch);
+$('resetBtn').addEventListener('click', () => {
+  stopMatch();
+  S.match.time = 60; S.p1.hp = 10; S.p2.hp = 10;
+  S.match.pushesP1 = S.match.pushesP2 = 0;
+  S.p1.sim = { x: 200, y: 250, ang: 0,       vx:0, vy:0, w:0 };
+  S.p2.sim = { x: 400, y: 250, ang: Math.PI, vx:0, vy:0, w:0 };
+  hideOverlay();
+  renderHP(); renderClock();
+});
+
+/* ---------- Sim physics (used for any non-connected fighter) ---------- */
+function stepSim(dt) {
+  for (const who of ['p1','p2']) {
+    const p = S[who];
+    const live = (who === 'p1' ? S.p1.connected : S.p2.connected);
+    // Always step sim for visualization, but it's authoritative only when offline
+    p.sim.ang += p.sim.w;
+    p.sim.x += p.sim.vx;
+    p.sim.y += p.sim.vy;
+    // edge friction
+    p.sim.vx *= 0.92; p.sim.vy *= 0.92; p.sim.w *= 0.85;
+  }
+  // collision (push)
+  const a = S.p1.sim, b = S.p2.sim;
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const dist = Math.hypot(dx, dy);
+  const rad = 28; // bot half-size
+  if (dist < rad * 2 && dist > 0.001) {
+    const overlap = (rad * 2 - dist);
+    const nx = dx / dist, ny = dy / dist;
+    // Wedge tactic gives extra push, defend resists
+    const pushP1 = TACTICS[S.p1.tactic].speed + (S.p1.tactic === 'wedge' ? 0.3 : 0);
+    const pushP2 = TACTICS[S.p2.tactic].speed + (S.p2.tactic === 'wedge' ? 0.3 : 0);
+    const ratio  = pushP1 / (pushP1 + pushP2);
+    a.x -= nx * overlap * (1 - ratio);
+    a.y -= ny * overlap * (1 - ratio);
+    b.x += nx * overlap * ratio;
+    b.y += ny * overlap * ratio;
+    // attribute "push" damage based on who is moving into whom
+    if (S.match.running) {
+      const aSpeed = Math.hypot(a.vx, a.vy), bSpeed = Math.hypot(b.vx, b.vy);
+      if (aSpeed > bSpeed + 0.4) dealDamageThrottled('p2');
+      else if (bSpeed > aSpeed + 0.4) dealDamageThrottled('p1');
+    }
+  }
+  // edge detection (sim-only — for connected bots, EDGE comes via UART)
+  for (const who of ['p1','p2']) {
+    const p = S[who];
+    const live = (who === 'p1' ? S.p1.connected : S.p2.connected);
+    if (live) continue; // hardware reports its own edge
+    const d = Math.hypot(p.sim.x - RING.cx, p.sim.y - RING.cy);
+    if (d > RING.edge + 8 && S.match.running) triggerRingOut(who);
+  }
+}
+
+let lastDmg = 0;
+function dealDamageThrottled(victim) {
+  const now = Date.now();
+  if (now - lastDmg < 500) return;
+  lastDmg = now;
+  dealDamage(victim);
+}
+
+/* ---------- Render ---------- */
+function drawArena() {
+  // background
+  ctx.fillStyle = '#06090e';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // outer dark zone (out-of-ring)
+  // (already painted by background)
+
+  // ring (dohyo) — clay circle
+  ctx.save();
+  const grad = ctx.createRadialGradient(RING.cx, RING.cy, 20, RING.cx, RING.cy, RING.r);
+  grad.addColorStop(0, '#2a1c10');
+  grad.addColorStop(1, '#5a3a1c');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(RING.cx, RING.cy, RING.r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // IR-edge marker — bright cyan/white ring just inside boundary
+  ctx.strokeStyle = '#e6edf3';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(RING.cx, RING.cy, RING.edge, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // dashed inner circle (start lines)
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.setLineDash([6, 8]);
+  ctx.beginPath();
+  ctx.arc(RING.cx, RING.cy, 80, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // center cross
+  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(RING.cx - 18, RING.cy); ctx.lineTo(RING.cx + 18, RING.cy);
+  ctx.moveTo(RING.cx, RING.cy - 18); ctx.lineTo(RING.cx, RING.cy + 18);
+  ctx.stroke();
+
+  ctx.restore();
+
+  drawBot('p1', '#22d3ee');
+  drawBot('p2', '#fbbf24');
+}
+
+function drawBot(who, color) {
+  const p = S[who].sim;
+  const live = (who === 'p1' ? S.p1.connected : S.p2.connected);
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.ang);
+  // body
+  ctx.fillStyle = color;
+  ctx.strokeStyle = '#0a1018';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(-22, -18, 44, 36, 6);
+  ctx.fill(); ctx.stroke();
+  // wedge / front
+  ctx.fillStyle = '#0a1018';
+  ctx.beginPath();
+  ctx.moveTo(22, -10); ctx.lineTo(30, 0); ctx.lineTo(22, 10); ctx.closePath();
+  ctx.fill();
+  // wheels
+  ctx.fillStyle = '#0a1018';
+  ctx.fillRect(-18, -22, 12, 6);
+  ctx.fillRect(-18, 16, 12, 6);
+  ctx.fillRect(8, -22, 12, 6);
+  ctx.fillRect(8, 16, 12, 6);
+  // eye / direction dot
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(8, 0, 3, 0, Math.PI * 2);
+  ctx.fill();
+  // label
+  ctx.rotate(-p.ang);
+  ctx.fillStyle = color;
+  ctx.font = 'bold 11px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(who.toUpperCase() + (live ? '·BLE' : '·SIM'), 0, -28);
+  ctx.restore();
+}
+
+function loop() {
+  if (S.match.running) {
+    drive('p1');
+    drive('p2');
+  }
+  stepSim();
+  drawArena();
+  requestAnimationFrame(loop);
+}
+
+/* ============================================================
+ * BRACKET — single-elimination, up to 8 fighters
+ * ============================================================ */
+function defaultBracket() {
+  return { roster: [], rounds: [], liveMatchId: null, champion: null };
+}
+
+function ensureBracket() {
+  if (!S.bracket) S.bracket = defaultBracket();
+}
+
+function renderRoster() {
+  ensureBracket();
+  const list = $('rosterList');
+  list.innerHTML = '';
+  S.bracket.roster.forEach((name, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'roster-chip';
+    chip.innerHTML = `<span></span><span class="x" title="Remove">✕</span>`;
+    chip.firstChild.textContent = name;
+    chip.querySelector('.x').addEventListener('click', () => {
+      S.bracket.roster.splice(i, 1);
+      saveBracket();
+      renderRoster();
+    });
+    list.appendChild(chip);
+  });
+  $('rosterCount').textContent = S.bracket.roster.length + ' / 8';
+}
+
+$('rosterAdd').addEventListener('click', () => {
+  ensureBracket();
+  const inp = $('rosterInput');
+  const name = (inp.value || '').trim();
+  if (!name) return;
+  if (S.bracket.roster.length >= 8) { alert('Max 8 fighters'); return; }
+  S.bracket.roster.push(name);
+  inp.value = '';
+  saveBracket();
+  renderRoster();
+});
+$('rosterInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); $('rosterAdd').click(); }
+});
+
+$('bracketClear').addEventListener('click', () => {
+  if (!confirm('Clear bracket and roster?')) return;
+  S.bracket = defaultBracket();
+  saveBracket();
+  renderRoster();
+  renderBracket();
+});
+
+$('bracketSeed').addEventListener('click', () => {
+  ensureBracket();
+  const r = S.bracket.roster.slice();
+  if (r.length < 2) { alert('Add at least 2 fighters.'); return; }
+  // pad to next power of 2 (up to 8) with BYE seats
+  let size = 2; while (size < r.length) size *= 2;
+  while (r.length < size) r.push('— BYE —');
+  // shuffle once for fair seeding
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  // build round 1
+  const rounds = [];
+  let mid = 0;
+  const r1 = [];
+  for (let i = 0; i < r.length; i += 2) {
+    r1.push({ id: mid++, a: r[i], b: r[i+1], winner: null });
+  }
+  rounds.push(r1);
+  // empty subsequent rounds
+  let count = r1.length;
+  while (count > 1) {
+    count = count / 2;
+    const arr = [];
+    for (let i = 0; i < count; i++) arr.push({ id: mid++, a: null, b: null, winner: null });
+    rounds.push(arr);
+  }
+  // auto-resolve BYEs in round 1
+  rounds[0].forEach(m => {
+    if (m.a === '— BYE —' && m.b !== '— BYE —') m.winner = m.b;
+    else if (m.b === '— BYE —' && m.a !== '— BYE —') m.winner = m.a;
+  });
+  S.bracket.rounds = rounds;
+  S.bracket.champion = null;
+  S.bracket.liveMatchId = null;
+  propagateBracket();
+  saveBracket();
+  renderBracket();
+});
+
+function propagateBracket() {
+  const rounds = S.bracket.rounds;
+  for (let r = 0; r < rounds.length - 1; r++) {
+    for (let i = 0; i < rounds[r].length; i++) {
+      const m = rounds[r][i];
+      if (!m.winner) continue;
+      const next = rounds[r+1][Math.floor(i/2)];
+      if (i % 2 === 0) next.a = m.winner; else next.b = m.winner;
+    }
+  }
+  const last = rounds[rounds.length - 1];
+  if (last && last[0] && last[0].winner) S.bracket.champion = last[0].winner;
+}
+
+function bracketReportResult(matchId, winnerKey) {
+  const m = findMatch(matchId);
+  if (!m) return;
+  m.winner = (winnerKey === 'p1') ? m.a : (winnerKey === 'p2' ? m.b : null);
+  S.bracket.liveMatchId = null;
+  propagateBracket();
+  saveBracket();
+  renderBracket();
+}
+function findMatch(id) {
+  if (!S.bracket || !S.bracket.rounds) return null;
+  for (const round of S.bracket.rounds) for (const m of round) if (m.id === id) return m;
+  return null;
+}
+
+function startBracketMatch(matchId) {
+  const m = findMatch(matchId);
+  if (!m) return;
+  if (!m.a || !m.b || m.a === '— BYE —' || m.b === '— BYE —') {
+    alert('Both slots must be filled with real fighters.');
+    return;
+  }
+  if (m.winner) {
+    if (!confirm('Replay this match?')) return;
+    m.winner = null;
+  }
+  $('nameP1').value = m.a;
+  $('nameP2').value = m.b;
+  S.bracket.liveMatchId = matchId;
+  S.match.round = m.id + 1;
+  $('roundLabel').textContent = 'Match ' + (m.id + 1);
+  saveBracket();
+  renderBracket();
+  startMatch();
+}
+
+function renderBracket() {
+  const tree = $('bracketTree');
+  ensureBracket();
+  if (!S.bracket.rounds || S.bracket.rounds.length === 0) {
+    tree.innerHTML = '<div class="bracket-empty">Add up to 8 fighters and seed the bracket to begin a tournament.</div>';
+    return;
+  }
+  tree.innerHTML = '';
+  const titles = ['Quarterfinals','Semifinals','Final'];
+  const offset = 3 - S.bracket.rounds.length; // align labels for smaller brackets
+  S.bracket.rounds.forEach((round, ri) => {
+    const col = document.createElement('div');
+    col.className = 'bracket-round';
+    const tt = document.createElement('div');
+    tt.className = 'bracket-round-title';
+    tt.textContent = titles[ri + offset] || ('Round ' + (ri+1));
+    col.appendChild(tt);
+    round.forEach(m => {
+      const card = document.createElement('div');
+      card.className = 'bracket-match';
+      if (S.bracket.liveMatchId === m.id) card.classList.add('live');
+      else if (m.winner) card.classList.add('done');
+      const aClass = m.winner ? (m.winner === m.a ? 'win' : 'lose') : '';
+      const bClass = m.winner ? (m.winner === m.b ? 'win' : 'lose') : '';
+      card.innerHTML =
+        `<div class="bm-slot ${aClass}">${escapeHtml(m.a || '—')}</div>` +
+        `<div class="bm-slot ${bClass}">${escapeHtml(m.b || '—')}</div>`;
+      card.addEventListener('click', () => startBracketMatch(m.id));
+      col.appendChild(card);
+    });
+    tree.appendChild(col);
+  });
+  if (S.bracket.champion) {
+    const champ = document.createElement('div');
+    champ.className = 'bracket-round';
+    champ.innerHTML =
+      '<div class="bracket-round-title">Champion</div>' +
+      '<div class="bracket-match done" style="border-color:var(--neon);">' +
+      '  <div class="bm-slot win">🏆 ' + escapeHtml(S.bracket.champion) + '</div>' +
+      '</div>';
+    tree.appendChild(champ);
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ---------- Boot ---------- */
+loadBracket();
+renderRoster();
+renderBracket();
+renderRecords();
+renderHP();
+renderClock();
+updateConnUI();
+requestAnimationFrame(loop);
+</script>
+
+</body>
+</html>

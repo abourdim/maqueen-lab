@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Slow Lab · Maqueen Lab</title>
+<meta name="description" content="Move as slowly as possible. A meditative challenge that scores motor smoothness in disguise." />
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  /* ───────── PALETTE ───────── */
+  :root{
+    --cyan:#22e6ff; --amber:#ffb53d; --neon:#7cff5b; --red:#ff4d4d; --white:#ffffff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:radial-gradient(1200px 700px at 30% -10%,var(--bg-card,#0e2436) 0%,var(--bg,#06121b) 60%) fixed;color:var(--text,#eaf6ff);font-family:var(--font-body,Inter,system-ui,Segoe UI,Roboto,sans-serif);min-height:100%}
+  a{color:var(--cyan)}
+
+  /* ───────── HERO ───────── */
+  .lab-wrap{max-width:1100px;margin:0 auto;padding:24px 18px 60px}
+  .hero{text-align:center;padding:18px 8px 12px}
+  .hero h1{font-family:var(--font-display,inherit);color:var(--neon);font-size:clamp(1.8rem,4.6vw,2.4rem);margin:0 0 6px;letter-spacing:.02em}
+  .hero p{color:var(--steel,#7d96ad);margin:0 auto;max-width:560px;font-size:.95rem}
+
+  /* ───────── CONNECT BAR ───────── */
+  .conn-bar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 22px;padding:10px 16px;background:var(--bg-card,#0f1f2c);border:2px solid var(--border,#19354a);border-radius:14px}
+  .conn-bar.connected{border-color:var(--neon)}
+  .conn-bar .status{font-family:var(--font-tech,ui-monospace,monospace);font-size:.85rem;letter-spacing:.06em}
+  .conn-bar .status .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--steel,#7d96ad);margin-right:8px;box-shadow:0 0 8px transparent}
+  .conn-bar.connected .status .dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+  .conn-bar button{padding:7px 16px;border-radius:10px;border:none;background:var(--neon);color:#001923;font-weight:700;cursor:pointer;font-size:.88rem}
+  .conn-bar button:hover{filter:brightness(1.08)}
+  .conn-bar button.disconnect{background:var(--red);color:#fff}
+  .demo-chip{display:none;padding:4px 10px;border-radius:999px;background:rgba(255,181,61,.15);border:1px solid var(--amber);color:var(--amber);font-size:.72rem;font-weight:700;letter-spacing:.08em}
+  .demo-chip.on{display:inline-block}
+
+  /* ───────── TOP CHALLENGE PANEL ───────── */
+  .top-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px}
+  .gauge-card,.score-card,.timer-card,.best-card{background:var(--bg-card,#0f1f2c);border:1px solid var(--border,#19354a);border-radius:var(--radius);padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .card-label{font-size:.7rem;color:var(--steel,#7d96ad);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  /* speed gauge */
+  .gauge{position:relative;width:140px;height:140px}
+  .gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .gauge .gauge-bg{fill:none;stroke:var(--bg-soft,#0a1622);stroke-width:14}
+  .gauge .gauge-fg{fill:none;stroke:var(--neon);stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset .15s,stroke .2s}
+  .gauge .gauge-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:ui-monospace,monospace;font-weight:900}
+  .gauge .gauge-num .v{font-size:1.8rem;color:var(--neon);line-height:1}
+  .gauge .gauge-num .u{font-size:.65rem;color:var(--steel,#7d96ad);letter-spacing:.1em;margin-top:2px}
+  .gauge.warn .gauge-fg,.gauge.warn .gauge-num .v{stroke:var(--amber);color:var(--amber)}
+  .gauge.danger .gauge-fg,.gauge.danger .gauge-num .v{stroke:var(--red);color:var(--red)}
+  /* score */
+  .score-num{font-family:ui-monospace,monospace;font-weight:900;font-size:2.4rem;color:var(--cyan);line-height:1}
+  .score-bar{width:100%;height:8px;background:var(--bg-soft,#0a1622);border-radius:5px;overflow:hidden;border:1px solid var(--border,#19354a)}
+  .score-bar > span{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--amber),var(--neon));transition:width .25s}
+  /* timer + best */
+  .timer-num{font-family:ui-monospace,monospace;font-weight:900;font-size:2.4rem;color:var(--amber);line-height:1}
+  .best-line{display:flex;justify-content:space-between;width:100%;font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text,#eaf6ff)}
+  .best-line .k{color:var(--steel,#7d96ad)}
+
+  /* ───────── DRIVING SURFACE ───────── */
+  .surface-wrap{background:var(--bg-card,#0f1f2c);border:1px solid var(--border,#19354a);border-radius:var(--radius);padding:14px;margin-bottom:18px}
+  .surface-wrap h2{margin:0 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan)}
+  canvas#surface{display:block;margin:0 auto;background:radial-gradient(circle at center,#091824 0%,#040b12 100%);border:1px solid var(--border,#19354a);border-radius:10px;max-width:100%;width:600px;height:400px;touch-action:none}
+
+  /* ───────── CONTROLS ───────── */
+  .controls{background:var(--bg-card,#0f1f2c);border:1px solid var(--border,#19354a);border-radius:var(--radius);padding:14px;margin-bottom:18px}
+  .controls h2{margin:0 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--cyan)}
+  .row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin:.5rem 0}
+  .row label{font-size:.85rem;color:var(--steel,#7d96ad);min-width:140px}
+  .row input[type=range]{flex:1;accent-color:var(--cyan);min-width:160px}
+  .row .val{font-family:ui-monospace,monospace;color:var(--amber);min-width:64px;text-align:right;font-weight:700}
+  .toggle{display:inline-flex;align-items:center;gap:.5rem;font-size:.85rem;color:var(--text,#eaf6ff);cursor:pointer;user-select:none}
+  .toggle input{accent-color:var(--cyan);width:18px;height:18px}
+
+  /* big pressure bar */
+  .pressure-bar{position:relative;width:100%;height:88px;border-radius:14px;background:linear-gradient(180deg,#0d2230,#06131c);border:2px solid var(--border,#19354a);user-select:none;cursor:pointer;overflow:hidden;touch-action:none;transition:border-color .15s}
+  .pressure-bar.holding{border-color:var(--neon);box-shadow:0 0 0 2px rgba(124,255,91,.18) inset}
+  .pressure-fill{position:absolute;left:0;top:0;bottom:0;width:0%;background:linear-gradient(90deg,var(--neon),var(--amber),var(--red));opacity:.55;transition:width .08s}
+  .pressure-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;color:var(--white);letter-spacing:.08em;text-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none}
+
+  .session-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.5rem;margin-top:12px}
+  .btn-big{padding:10px 12px;border:none;border-radius:10px;font-weight:800;font-size:.9rem;cursor:pointer;letter-spacing:.04em}
+  .btn-big.start{background:var(--neon);color:#002600}
+  .btn-big.stop{background:var(--amber);color:#1a1100}
+  .btn-big.reset{background:var(--bg-soft,#0a1622);color:var(--text,#eaf6ff);border:1px solid var(--border,#19354a)}
+  .btn-big:hover{filter:brightness(1.1)}
+  .btn-big[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+
+  /* ───────── ZEN TARGET + ACHIEVEMENTS + LEADERBOARD ───────── */
+  .zen-bar{display:flex;align-items:center;gap:12px;background:var(--bg-card,#0f1f2c);border:1px solid var(--border,#19354a);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;flex-wrap:wrap}
+  .zen-bar .zen-lbl{font-size:.78rem;color:var(--steel,#7d96ad);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  .zen-meter{flex:1;min-width:160px;height:14px;border-radius:7px;background:var(--bg-soft,#0a1622);border:1px solid var(--border,#19354a);overflow:hidden}
+  .zen-meter > span{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--neon));transition:width .2s}
+  .stars{font-size:1.1rem;letter-spacing:.1em;color:var(--amber);min-width:64px;text-align:right}
+
+  .ach-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .ach-chip{padding:5px 12px;border-radius:999px;background:var(--bg-soft,#0a1622);border:1px solid var(--border,#19354a);color:var(--steel,#7d96ad);font-size:.78rem;font-weight:700;letter-spacing:.04em;transition:all .25s}
+  .ach-chip.unlocked{background:rgba(124,255,91,.12);border-color:var(--neon);color:var(--neon);box-shadow:0 0 14px rgba(124,255,91,.25)}
+  .ach-chip .ic{margin-right:6px}
+
+  .leaderboard{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg-card,#0f1f2c);border:1px solid var(--border,#19354a);border-radius:var(--radius);padding:10px 14px;margin-bottom:18px}
+  .leaderboard .lb-lbl{font-size:.72rem;color:var(--steel,#7d96ad);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  .lb-chip{padding:4px 10px;border-radius:999px;background:var(--bg-soft,#0a1622);border:1px solid var(--border,#19354a);color:var(--cyan);font-size:.78rem;font-family:ui-monospace,monospace}
+
+  /* ───────── ACHIEVEMENT POPUP ───────── */
+  .ach-popup{position:fixed;top:80px;right:24px;padding:14px 18px;background:var(--bg-card,#0f1f2c);border:2px solid var(--neon);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 24px rgba(124,255,91,.35);color:var(--text,#eaf6ff);z-index:9999;animation:pop .35s ease;font-weight:700;display:flex;align-items:center;gap:10px}
+  .ach-popup .big{font-size:1.5rem}
+  @keyframes pop{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+
+  @media (max-width:520px){
+    canvas#surface{width:100%;height:auto;aspect-ratio:3/2}
+    .row label{min-width:auto;width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="lab-wrap">
+
+  <header class="hero">
+    <h1>Slow Lab</h1>
+    <p>Move as slowly as possible. The robot scores how smooth your hand is — meditation in disguise.</p>
+  </header>
+
+  <!-- Connect bar -->
+  <div class="conn-bar" id="connBar">
+    <div class="status"><span class="dot"></span><span id="connStatus">Disconnected</span></div>
+    <button id="connectBtn">Connect</button>
+    <button id="disconnectBtn" class="disconnect" style="display:none">Disconnect</button>
+    <span class="demo-chip" id="demoChip">DEMO MODE</span>
+  </div>
+
+  <!-- Top challenge panel -->
+  <div class="top-panel">
+    <div class="gauge-card">
+      <div class="card-label">Speed</div>
+      <div class="gauge" id="gauge">
+        <svg viewBox="0 0 120 120">
+          <circle class="gauge-bg" cx="60" cy="60" r="50"></circle>
+          <circle class="gauge-fg" cx="60" cy="60" r="50"
+            stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
+        </svg>
+        <div class="gauge-num"><span class="v" id="speedV">0</span><span class="u">mm/s</span></div>
+      </div>
+    </div>
+
+    <div class="score-card">
+      <div class="card-label">Smoothness</div>
+      <div class="score-num" id="scoreV">100</div>
+      <div class="score-bar"><span id="scoreBar" style="width:100%"></span></div>
+      <div class="card-label" style="font-size:.66rem;color:var(--steel,#7d96ad)">higher = smoother</div>
+    </div>
+
+    <div class="timer-card">
+      <div class="card-label">Run Timer</div>
+      <div class="timer-num" id="timerV">00:00</div>
+      <div class="card-label" style="font-size:.66rem">session length</div>
+    </div>
+
+    <div class="best-card">
+      <div class="card-label">Personal Best</div>
+      <div class="best-line"><span class="k">Longest</span><span id="bestTime">—</span></div>
+      <div class="best-line"><span class="k">Smoothest</span><span id="bestScore">—</span></div>
+      <div class="best-line"><span class="k">Runs</span><span id="bestRuns">0</span></div>
+    </div>
+  </div>
+
+  <!-- Zen target -->
+  <div class="zen-bar">
+    <span class="zen-lbl">Zen target</span>
+    <span style="font-size:.85rem;color:var(--steel,#7d96ad)">Stay below 10 mm/s for 60 s</span>
+    <div class="zen-meter"><span id="zenMeter" style="width:0%"></span></div>
+    <div class="stars" id="zenStars">☆☆☆</div>
+  </div>
+
+  <!-- Driving surface -->
+  <div class="surface-wrap">
+    <h2>Trail · color encodes smoothness</h2>
+    <canvas id="surface" width="600" height="400"></canvas>
+  </div>
+
+  <!-- Driving controls -->
+  <div class="controls">
+    <h2>Driving</h2>
+
+    <div class="pressure-bar" id="pBar" role="button" tabindex="0" aria-label="Hold to drive forward">
+      <div class="pressure-fill" id="pFill"></div>
+      <div class="pressure-label">HOLD TO DRIVE FORWARD</div>
+    </div>
+
+    <div class="row">
+      <label for="throttle">Throttle (max mm/s)</label>
+      <input type="range" id="throttle" min="2" max="30" step="1" value="12">
+      <span class="val" id="throttleV">12</span>
+    </div>
+
+    <div class="row">
+      <label class="toggle">
+        <input type="checkbox" id="micro"> Microsteps (50 ms pulses)
+      </label>
+      <span style="font-size:.78rem;color:var(--steel,#7d96ad)">Finer control · slightly jerky if abused</span>
+    </div>
+
+    <div class="session-row">
+      <button class="btn-big start" id="startBtn">▶ Start session</button>
+      <button class="btn-big stop"  id="stopBtn"  disabled>⏸ Stop</button>
+      <button class="btn-big reset" id="resetBtn">↺ Reset</button>
+    </div>
+  </div>
+
+  <!-- Achievements -->
+  <div class="ach-row" id="achRow">
+    <div class="ach-chip" data-ach="snail"><span class="ic">🐌</span>Snail · 10 s under 5 mm/s</div>
+    <div class="ach-chip" data-ach="glacier"><span class="ic">🧊</span>Glacier · 30 s under 8 mm/s</div>
+    <div class="ach-chip" data-ach="statue"><span class="ic">🗿</span>Statue · 5 s exactly 0 mm/s while session live</div>
+    <div class="ach-chip" data-ach="zen"><span class="ic">⭐</span>Zen 3-star · 60 s under 10 mm/s</div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="leaderboard">
+    <span class="lb-lbl">Best runs</span>
+    <div id="lbChips" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+  </div>
+
+  <!-- Logger host -->
+  <div id="labLogger" class="lab-logger-host"></div>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ─────────────────────────────────────────────
+  // STATE
+  // ─────────────────────────────────────────────
+  const state = {
+    sessionActive: false,
+    demoMode: false,
+    speed: 0,                  // commanded mm/s
+    targetSpeed: 0,            // pressure-bar target
+    smoothness: 100,           // 0..100, EMA
+    holdStart: 0,              // timestamp ms when finger pressed
+    holding: false,
+    micro: false,
+    throttle: 12,
+    sessionStart: 0,
+    runDurMs: 0,
+    // Smoothness algorithm buffers
+    speedSamples: [],          // {t, v} ring of last 8
+    lastA: 0,
+    // Zen / achievements
+    zenStreakStart: 0,
+    zenStreakAccum: 0,
+    snailStart: 0,
+    glacierStart: 0,
+    statueStart: 0,
+    achievements: { snail:false, glacier:false, statue:false, zen:false },
+    // Trail
+    bot: { x: 300, y: 200, heading: -Math.PI/2 },
+    trail: [],                 // {x,y,smoothness}
+    // BLE
+    lastSentVerb: '',
+    lastSentAt: 0,
+  };
+
+  // ─────────────────────────────────────────────
+  // DOM
+  // ─────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+  const speedV = $('speedV'), gauge = $('gauge');
+  const gaugeFg = document.querySelector('#gauge .gauge-fg');
+  const scoreV = $('scoreV'), scoreBar = $('scoreBar');
+  const timerV = $('timerV');
+  const bestTime = $('bestTime'), bestScore = $('bestScore'), bestRuns = $('bestRuns');
+  const zenMeter = $('zenMeter'), zenStars = $('zenStars');
+  const pBar = $('pBar'), pFill = $('pFill');
+  const throttleEl = $('throttle'), throttleVEl = $('throttleV');
+  const microEl = $('micro');
+  const startBtn = $('startBtn'), stopBtn = $('stopBtn'), resetBtn = $('resetBtn');
+  const canvas = $('surface'), ctx = canvas.getContext('2d');
+  const connBar = $('connBar'), connectBtn = $('connectBtn'), disconnectBtnEl = $('disconnectBtn'), connStatus = $('connStatus');
+  const demoChip = $('demoChip');
+  const achRow = $('achRow'), lbChips = $('lbChips');
+
+  // ─────────────────────────────────────────────
+  // PERSISTENCE — localStorage 'slow-lab.bests'
+  // Shape: { longestMs, bestScore, runs, history: [{t, durMs, score, date}], zen3star }
+  // ─────────────────────────────────────────────
+  const STORE_KEY = 'slow-lab.bests';
+  function loadBests(){
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || defaultBests(); }
+    catch(e){ return defaultBests(); }
+  }
+  function defaultBests(){ return { longestMs:0, bestScore:0, runs:0, history:[], zen3star:false }; }
+  function saveBests(b){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(b)); } catch(e){}
+  }
+  let bests = loadBests();
+  function paintBests(){
+    bestTime.textContent  = bests.longestMs ? formatMs(bests.longestMs) : '—';
+    bestScore.textContent = bests.bestScore ? Math.round(bests.bestScore) : '—';
+    bestRuns.textContent  = bests.runs || 0;
+    lbChips.innerHTML = '';
+    const top = (bests.history || []).slice(-5).reverse();
+    if (!top.length) {
+      const c = document.createElement('span'); c.className='lb-chip'; c.textContent = 'no runs yet'; lbChips.appendChild(c);
+    } else {
+      top.forEach((r,i) => {
+        const c = document.createElement('span'); c.className='lb-chip';
+        c.textContent = '#'+(i+1)+' '+formatMs(r.durMs)+' · '+Math.round(r.score);
+        lbChips.appendChild(c);
+      });
+    }
+  }
+  function formatMs(ms){
+    const s = Math.floor(ms/1000);
+    return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  }
+  paintBests();
+
+  // ─────────────────────────────────────────────
+  // BLE wiring (uses global isConnected/sendLine from ble-shim+ble.js)
+  // ─────────────────────────────────────────────
+  function isBleConnected(){ return typeof isConnected !== 'undefined' && isConnected; }
+  function bleSend(verb){
+    if (verb === state.lastSentVerb && (performance.now() - state.lastSentAt) < 80) return;
+    state.lastSentVerb = verb;
+    state.lastSentAt = performance.now();
+    if (isBleConnected() && typeof sendLine === 'function') {
+      try { sendLine(verb); } catch(e){}
+    }
+  }
+
+  // RobiBle hooks (lab-logger.js chains onto these)
+  window.RobiBle = window.RobiBle || {};
+  const origStatus = window.RobiBle.onStatus;
+  window.RobiBle.onStatus = function(connected, name){
+    if (typeof origStatus === 'function') { try { origStatus(connected, name); } catch(e){} }
+    paintConnState(connected, name);
+  };
+
+  function paintConnState(connected, name){
+    if (connected) {
+      connBar.classList.add('connected');
+      connStatus.textContent = 'Connected · ' + (name || 'Maqueen');
+      connectBtn.style.display = 'none';
+      disconnectBtnEl.style.display = '';
+      state.demoMode = false;
+      demoChip.classList.remove('on');
+    } else {
+      connBar.classList.remove('connected');
+      connStatus.textContent = state.demoMode ? 'Demo mode (no BLE)' : 'Disconnected';
+      connectBtn.style.display = '';
+      disconnectBtnEl.style.display = 'none';
+    }
+  }
+  // initial paint — assume disconnected on load
+  paintConnState(false);
+
+  connectBtn.addEventListener('click', () => {
+    // ble.js installs its own click handler on #connectBtn via the shim's
+    // grab() — but only if the shim picked it up. We call connectBLE
+    // directly when available, else fall into demo mode.
+    if (typeof connectBLE === 'function') {
+      connectBLE();
+    } else {
+      // No BLE function — go demo
+      enableDemoMode();
+    }
+  });
+  disconnectBtnEl.addEventListener('click', () => {
+    if (typeof disconnectBLE === 'function') disconnectBLE();
+  });
+
+  function enableDemoMode(){
+    state.demoMode = true;
+    demoChip.classList.add('on');
+    connStatus.textContent = 'Demo mode (no BLE)';
+  }
+  // If Web Bluetooth isn't available, auto-enable demo (helpful for desktop preview).
+  if (!('bluetooth' in navigator)) enableDemoMode();
+
+  // ─────────────────────────────────────────────
+  // CONTROLS — pressure bar + throttle + micro
+  // ─────────────────────────────────────────────
+  throttleEl.addEventListener('input', () => {
+    state.throttle = parseInt(throttleEl.value, 10);
+    throttleVEl.textContent = state.throttle;
+  });
+  microEl.addEventListener('change', () => { state.micro = microEl.checked; });
+
+  function pressDown(e){
+    e.preventDefault();
+    if (!state.sessionActive) return;
+    state.holding = true;
+    state.holdStart = performance.now();
+    pBar.classList.add('holding');
+  }
+  function pressUp(){
+    state.holding = false;
+    pBar.classList.remove('holding');
+    state.targetSpeed = 0;
+    pFill.style.width = '0%';
+    bleSend('STOP');
+  }
+  ['pointerdown','touchstart'].forEach(ev => pBar.addEventListener(ev, pressDown, {passive:false}));
+  ['pointerup','pointerleave','pointercancel','touchend','touchcancel'].forEach(ev => pBar.addEventListener(ev, pressUp));
+  pBar.addEventListener('keydown', e => { if (e.key===' '||e.key==='Enter'){ e.preventDefault(); pressDown(e); } });
+  pBar.addEventListener('keyup',   e => { if (e.key===' '||e.key==='Enter'){ pressUp(); } });
+
+  // Session buttons
+  startBtn.addEventListener('click', startSession);
+  stopBtn.addEventListener('click',  stopSession);
+  resetBtn.addEventListener('click', resetSession);
+
+  function startSession(){
+    state.sessionActive = true;
+    state.sessionStart = performance.now();
+    state.runDurMs = 0;
+    state.speed = state.targetSpeed = 0;
+    state.smoothness = 100;
+    state.speedSamples = [];
+    state.lastA = 0;
+    state.zenStreakAccum = 0; state.zenStreakStart = 0;
+    state.snailStart = 0; state.glacierStart = 0; state.statueStart = 0;
+    state.achievements = { snail:false, glacier:false, statue:false, zen:false };
+    state.trail = [];
+    state.bot = { x: canvas.width/2, y: canvas.height/2, heading: -Math.PI/2 };
+    paintAchievements();
+    startBtn.disabled = true; stopBtn.disabled = false;
+    log('▶ session started','success');
+  }
+  function stopSession(){
+    if (!state.sessionActive) return;
+    state.sessionActive = false;
+    state.holding = false; pBar.classList.remove('holding');
+    state.targetSpeed = 0; pFill.style.width = '0%';
+    bleSend('STOP');
+    startBtn.disabled = false; stopBtn.disabled = true;
+    // Persist run
+    bests.runs = (bests.runs||0) + 1;
+    bests.history = bests.history || [];
+    const score = state.smoothness;
+    bests.history.push({ durMs: state.runDurMs, score: score, date: Date.now() });
+    if (bests.history.length > 20) bests.history.shift();
+    if (state.runDurMs > (bests.longestMs||0)) bests.longestMs = state.runDurMs;
+    if (score > (bests.bestScore||0)) bests.bestScore = score;
+    if (state.achievements.zen) bests.zen3star = true;
+    saveBests(bests);
+    paintBests();
+    log('⏸ session stopped · '+formatMs(state.runDurMs)+' · score '+Math.round(score),'info');
+  }
+  function resetSession(){
+    stopSession();
+    state.runDurMs = 0; state.smoothness = 100; state.speed = 0;
+    state.trail = [];
+    redraw();
+    timerV.textContent = '00:00';
+    paintScore(); paintGauge(); paintZen();
+    log('↺ session reset','info');
+  }
+
+  // ─────────────────────────────────────────────
+  // CONTROL LOOP — pressure-bar dynamics + smoothness algorithm
+  // ─────────────────────────────────────────────
+  // Pressure model: hold time t (s) maps to fraction of throttle:
+  //   frac = 1 - exp(-t/0.9)     (asymptote 100% after ~3s hold)
+  // Microsteps mode: zero between 50 ms pulses (extra-fine but jerky)
+  //
+  // SMOOTHNESS: sample commanded speed v at 10 Hz, buffer 8 samples.
+  // Use two-step central differences:
+  //   a_i = (v_i - v_{i-1}) / dt
+  //   j   = (a_i - a_{i-1}) / dt   (mm/s³)
+  // smoothness_target = 100 * exp(-|j| / 80)
+  // EMA: state.smoothness = 0.85 * old + 0.15 * target (α = 0.15)
+  // ─────────────────────────────────────────────
+  const CTRL_HZ = 10;
+  const CTRL_DT = 1 / CTRL_HZ;
+  const J0 = 80;
+  const ALPHA = 0.15;
+
+  let microPulse = true;     // when micro mode, alternate pulse/zero each tick
+  let lastTickAt = performance.now();
+
+  function controlTick(){
+    const now = performance.now();
+    const dt = (now - lastTickAt) / 1000;
+    lastTickAt = now;
+
+    // ── 1. Compute target speed from pressure-bar hold ──
+    if (state.sessionActive && state.holding) {
+      const heldS = (now - state.holdStart) / 1000;
+      const frac = 1 - Math.exp(-heldS / 0.9);
+      state.targetSpeed = frac * state.throttle;
+      pFill.style.width = (frac * 100).toFixed(0) + '%';
+    }
+
+    // ── 2. Apply micro-pulse modulation if enabled ──
+    let cmd = state.targetSpeed;
+    if (state.micro && state.holding) {
+      microPulse = !microPulse;
+      cmd = microPulse ? state.targetSpeed : 0;
+    }
+    state.speed = cmd;
+
+    // ── 3. Send to bot (or simulate in demo) ──
+    if (state.sessionActive) {
+      const wheelByte = Math.round(Math.max(0, Math.min(255, cmd * 255 / 100)));  // 0..255 PWM scale
+      if (cmd <= 0.1) bleSend('STOP'); else bleSend('M:' + wheelByte + ',' + wheelByte);
+    }
+
+    // ── 4. Update timer ──
+    if (state.sessionActive) {
+      state.runDurMs = now - state.sessionStart;
+      timerV.textContent = formatMs(state.runDurMs);
+    }
+
+    // ── 5. Smoothness algorithm ──
+    state.speedSamples.push({ t: now, v: cmd });
+    if (state.speedSamples.length > 8) state.speedSamples.shift();
+    if (state.speedSamples.length >= 3) {
+      const s = state.speedSamples;
+      const n = s.length;
+      const a1 = (s[n-1].v - s[n-2].v) / CTRL_DT;
+      const a0 = (s[n-2].v - s[n-3].v) / CTRL_DT;
+      const j  = (a1 - a0) / CTRL_DT;       // mm/s³
+      const smTarget = 100 * Math.exp(-Math.abs(j) / J0);
+      state.smoothness = (1 - ALPHA) * state.smoothness + ALPHA * smTarget;
+    }
+
+    // ── 6. Simulate bot position (demo or real — same UI feedback) ──
+    const stepPx = state.speed * dt * 1.4;     // 1 mm ≈ 1.4 px on the canvas
+    state.bot.x += Math.cos(state.bot.heading) * stepPx;
+    state.bot.y += Math.sin(state.bot.heading) * stepPx;
+    // wrap inside canvas
+    if (state.bot.x < 10)  { state.bot.x = 10;  state.bot.heading = Math.PI - state.bot.heading; }
+    if (state.bot.x > canvas.width-10)  { state.bot.x = canvas.width-10;  state.bot.heading = Math.PI - state.bot.heading; }
+    if (state.bot.y < 10)  { state.bot.y = 10;  state.bot.heading = -state.bot.heading; }
+    if (state.bot.y > canvas.height-10) { state.bot.y = canvas.height-10; state.bot.heading = -state.bot.heading; }
+    if (state.sessionActive && state.speed > 0.2) {
+      state.trail.push({ x: state.bot.x, y: state.bot.y, sm: state.smoothness });
+      if (state.trail.length > 1500) state.trail.shift();
+    }
+
+    // ── 7. Zen target + achievements ──
+    if (state.sessionActive) updateZenAndAchievements(now);
+
+    // ── 8. Paint ──
+    paintGauge(); paintScore(); paintZen();
+    redraw();
+  }
+  setInterval(controlTick, 1000 / CTRL_HZ);
+
+  // ─────────────────────────────────────────────
+  // GAMIFICATION
+  // ─────────────────────────────────────────────
+  function updateZenAndAchievements(now){
+    const v = state.speed;
+
+    // Zen streak (under 10 mm/s, accumulate)
+    if (v < 10) {
+      if (!state.zenStreakStart) state.zenStreakStart = now;
+      state.zenStreakAccum = now - state.zenStreakStart;
+    } else {
+      state.zenStreakStart = 0;
+      state.zenStreakAccum = 0;
+    }
+    if (state.zenStreakAccum >= 60000 && !state.achievements.zen) {
+      state.achievements.zen = true; popAch('⭐⭐⭐','Zen 3-star — 60 s under 10 mm/s'); paintAchievements();
+    }
+
+    // Snail: 10s under 5 mm/s (continuous)
+    if (v < 5) { if (!state.snailStart) state.snailStart = now; }
+    else state.snailStart = 0;
+    if (state.snailStart && now - state.snailStart >= 10000 && !state.achievements.snail) {
+      state.achievements.snail = true; popAch('🐌','Snail unlocked'); paintAchievements();
+    }
+
+    // Glacier: 30s under 8 mm/s (continuous)
+    if (v < 8) { if (!state.glacierStart) state.glacierStart = now; }
+    else state.glacierStart = 0;
+    if (state.glacierStart && now - state.glacierStart >= 30000 && !state.achievements.glacier) {
+      state.achievements.glacier = true; popAch('🧊','Glacier unlocked'); paintAchievements();
+    }
+
+    // Statue: 5s exactly 0 mm/s while session running (i.e. not holding)
+    if (v === 0) { if (!state.statueStart) state.statueStart = now; }
+    else state.statueStart = 0;
+    if (state.statueStart && now - state.statueStart >= 5000 && !state.achievements.statue) {
+      state.achievements.statue = true; popAch('🗿','Statue unlocked'); paintAchievements();
+    }
+  }
+
+  function popAch(big, msg){
+    const el = document.createElement('div');
+    el.className = 'ach-popup';
+    el.innerHTML = '<span class="big">'+big+'</span><span>'+msg+'</span>';
+    document.body.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .4s'; }, 2400);
+    setTimeout(() => { el.remove(); }, 3000);
+    log('🏆 '+msg, 'success');
+  }
+
+  function paintAchievements(){
+    achRow.querySelectorAll('.ach-chip').forEach(c => {
+      const k = c.dataset.ach;
+      c.classList.toggle('unlocked', !!state.achievements[k]);
+    });
+  }
+
+  function paintZen(){
+    const pct = Math.min(100, (state.zenStreakAccum / 60000) * 100);
+    zenMeter.style.width = pct.toFixed(0) + '%';
+    let stars = '☆☆☆';
+    if (state.zenStreakAccum >= 20000) stars = '★☆☆';
+    if (state.zenStreakAccum >= 40000) stars = '★★☆';
+    if (state.zenStreakAccum >= 60000) stars = '★★★';
+    zenStars.textContent = stars;
+  }
+
+  // ─────────────────────────────────────────────
+  // PAINT — gauge / score
+  // ─────────────────────────────────────────────
+  const GAUGE_CIRC = 2 * Math.PI * 50;  // r=50
+
+  function paintGauge(){
+    const v = Math.max(0, Math.min(100, state.speed));
+    const pct = v / 100;
+    speedV.textContent = v.toFixed(1);
+    gaugeFg.setAttribute('stroke-dashoffset', String(GAUGE_CIRC * (1 - pct)));
+    gauge.classList.toggle('warn',   v >= 10 && v < 20);
+    gauge.classList.toggle('danger', v >= 20);
+  }
+  function paintScore(){
+    scoreV.textContent = Math.round(state.smoothness);
+    scoreBar.style.width = state.smoothness.toFixed(0) + '%';
+  }
+
+  // ─────────────────────────────────────────────
+  // CANVAS — top-down trail + bot
+  // ─────────────────────────────────────────────
+  function redraw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // grid
+    ctx.strokeStyle = 'rgba(34,230,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += 30) {
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += 30) {
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+    }
+    // trail (each segment colored by smoothness at that point)
+    for (let i = 1; i < state.trail.length; i++) {
+      const a = state.trail[i-1], b = state.trail[i];
+      ctx.strokeStyle = smoothnessToColor(b.sm);
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    // bot icon
+    ctx.save();
+    ctx.translate(state.bot.x, state.bot.y);
+    ctx.rotate(state.bot.heading + Math.PI/2);
+    // body
+    ctx.fillStyle = '#0f1f2c'; ctx.strokeStyle = '#22e6ff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    // speedometer hand on bot — points along heading, length scaled by speed
+    const handLen = 8 + Math.min(20, state.speed * 1.2);
+    ctx.strokeStyle = state.speed < 10 ? '#7cff5b' : (state.speed < 20 ? '#ffb53d' : '#ff4d4d');
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0, -handLen); ctx.stroke();
+    // nose dot
+    ctx.fillStyle = '#22e6ff';
+    ctx.beginPath(); ctx.arc(0, -10, 2.5, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+  function smoothnessToColor(sm){
+    // 0 → red, 50 → amber, 100 → neon green
+    if (sm >= 80) return '#7cff5b';
+    if (sm >= 50) return '#ffb53d';
+    return '#ff4d4d';
+  }
+
+  // ─────────────────────────────────────────────
+  // LOG helper (uses lab-logger if mounted, else console)
+  // ─────────────────────────────────────────────
+  function log(text, kind){
+    if (window.LabLogger && typeof window.LabLogger.addLogLine === 'function') {
+      window.LabLogger.addLogLine(text, kind || 'info');
+    } else {
+      console.log('[slow-lab]', text);
+    }
+  }
+
+  // ─────────────────────────────────────────────
+  // Mount logger
+  // ─────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', function(){
+    if (window.LabLogger && typeof window.LabLogger.mount === 'function') {
+      window.LabLogger.mount(document.getElementById('labLogger'), { surface: 'Slow Lab' });
+    }
+    log('Slow Lab ready · '+(state.demoMode ? 'demo mode' : 'awaiting connection'),'info');
+  });
+
+  // initial paint
+  paintGauge(); paintScore(); paintZen(); redraw();
+})();
+</script>
+</body>
+</html>

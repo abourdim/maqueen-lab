@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Behavior Lab · Maqueen Lab</title>
+<meta name="description" content="Drag-block visual programming for Maqueen Lite. If wall, turn. If line lost, beep. Generates equivalent MakeCode at the bottom." />
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  :root{
+    --cyan:#22d3ee; --amber:#fbbf24; --neon:#a3e635; --red:#ef4444;
+    --bg2:var(--bg-soft,#0c1822); --panel:var(--bg-card,#0f1f2c);
+    --line:var(--border,#19354a); --ink:var(--text,#eaf6ff);
+    --muted:var(--steel,#7d96ad);
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh}
+
+  /* Header — copilot/distance pattern */
+  .wd-header{display:flex;gap:.6rem;align-items:center;padding:.55rem 1rem;
+    background:var(--panel);border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:50;flex-wrap:wrap}
+  .wd-header .brand{display:flex;align-items:center;gap:.5rem;font-weight:700}
+  .wd-header .brand img{width:32px;height:32px}
+  .wd-header .spacer{flex:1}
+  .wd-header .btn{background:var(--bg2);color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:.4rem .7rem;font-size:.85rem;cursor:pointer;
+    text-decoration:none;display:inline-block}
+  .wd-header .btn:hover{border-color:var(--cyan)}
+  .conn-pill{display:inline-flex;align-items:center;gap:.4rem;padding:.35rem .65rem;
+    border-radius:999px;background:var(--bg2);border:1px solid var(--red);
+    font-size:.78rem}
+  .conn-pill.on{border-color:var(--neon);color:var(--neon)}
+  .conn-dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+  .conn-pill.on .conn-dot{background:var(--neon);box-shadow:0 0 8px var(--neon)}
+
+  /* 3-pane layout */
+  .lab{display:grid;grid-template-columns:240px 1fr 360px;gap:0;
+    height:calc(100vh - 60px - 56px)}
+  @media (max-width:1100px){.lab{grid-template-columns:200px 1fr 300px}}
+  @media (max-width:820px){.lab{grid-template-columns:1fr;height:auto}}
+
+  .pane{padding:.7rem;overflow:auto;border-right:1px solid var(--line)}
+  .pane:last-child{border-right:none;border-left:1px solid var(--line)}
+  .pane h3{margin:.1rem 0 .5rem;font-size:.78rem;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--amber);
+    border-bottom:1px dashed var(--line);padding-bottom:.3rem}
+  .pane h4{margin:.7rem 0 .35rem;font-size:.7rem;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted)}
+
+  /* Block tokens (palette + slots) */
+  .blk{display:inline-flex;align-items:center;gap:.35rem;
+    padding:.4rem .6rem;border-radius:8px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);font-size:.82rem;
+    cursor:grab;user-select:none;margin:.18rem 0;font-weight:600;
+    box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .blk:active{cursor:grabbing}
+  .blk.when{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 14%,var(--panel))}
+  .blk.do  {border-color:var(--neon);background:color-mix(in srgb,var(--neon) 14%,var(--panel))}
+  .blk.then{border-color:var(--amber);background:color-mix(in srgb,var(--amber) 14%,var(--panel))}
+  .blk .ico{font-size:.95rem}
+  .blk[draggable=true]:hover{transform:translateY(-1px);transition:transform .1s}
+  .blk select,.blk input{background:transparent;color:var(--ink);
+    border:1px solid var(--line);border-radius:6px;padding:1px 4px;
+    font-size:.78rem;font-family:inherit}
+  .blk input[type=number]{width:62px}
+
+  .palette-group{margin-bottom:.55rem}
+  .palette-group .pgrp-row{display:flex;flex-direction:column;gap:.1rem}
+
+  /* Center canvas */
+  .canvas{padding:.8rem 1rem}
+  .rule{display:flex;align-items:center;gap:.5rem;padding:.55rem .7rem;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    margin-bottom:.5rem;flex-wrap:wrap}
+  .rule.firing{border-color:var(--neon);box-shadow:0 0 0 2px color-mix(in srgb,var(--neon) 35%,transparent)}
+  .rule .arrow{color:var(--muted);font-weight:800}
+  .rule .slot{min-width:160px;min-height:34px;border:1px dashed var(--line);
+    border-radius:8px;padding:.18rem .25rem;display:flex;align-items:center;
+    justify-content:center;color:var(--muted);font-size:.78rem;
+    background:color-mix(in srgb,var(--bg2) 50%,transparent)}
+  .rule .slot.dragover{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 12%,var(--bg2))}
+  .rule .slot.filled{border-style:solid;background:transparent;padding:0}
+  .rule .row-num{font-family:ui-monospace,monospace;color:var(--muted);
+    font-size:.78rem;min-width:22px}
+  .rule .del-btn{margin-left:auto;background:transparent;color:var(--muted);
+    border:1px solid var(--line);border-radius:6px;padding:.2rem .5rem;
+    cursor:pointer;font-size:.78rem}
+  .rule .del-btn:hover{color:var(--red);border-color:var(--red)}
+  .rule .grip{cursor:grab;color:var(--muted);padding:0 .3rem;font-size:1rem}
+
+  .add-row{display:block;width:100%;padding:.55rem;background:var(--bg2);
+    color:var(--cyan);border:1px dashed var(--cyan);border-radius:var(--radius);
+    cursor:pointer;font-weight:700;font-size:.85rem;margin-top:.3rem}
+  .add-row:hover{background:color-mix(in srgb,var(--cyan) 10%,var(--bg2))}
+
+  .canvas-empty{color:var(--muted);font-style:italic;padding:1rem .2rem;font-size:.88rem}
+
+  /* Right pane — code view */
+  .code-wrap{display:flex;flex-direction:column;height:100%}
+  .code-toolbar{display:flex;gap:.4rem;margin-bottom:.4rem}
+  .code-toolbar button{flex:1;padding:.4rem;background:var(--bg2);color:var(--ink);
+    border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:.78rem}
+  .code-toolbar button:hover{border-color:var(--cyan);color:var(--cyan)}
+  .code-view{flex:1;background:#020a12;border:1px solid var(--line);
+    border-radius:var(--radius);padding:.7rem;overflow:auto;
+    font-family:ui-monospace,'JetBrains Mono',Consolas,monospace;
+    font-size:.78rem;line-height:1.45;white-space:pre;color:#cfe7ff;min-height:200px}
+  .tk-kw{color:#79c0ff;font-weight:700}
+  .tk-fn{color:var(--amber)}
+  .tk-str{color:#7ee787}
+  .tk-num{color:#ff7b72}
+  .tk-cmt{color:#6e7e90;font-style:italic}
+
+  /* Bottom bar */
+  .bottom{position:sticky;bottom:0;display:flex;gap:.5rem;align-items:center;
+    padding:.55rem 1rem;background:var(--panel);border-top:1px solid var(--line);
+    height:56px}
+  .bottom button{padding:.55rem 1.1rem;border:none;border-radius:10px;
+    font-weight:800;cursor:pointer;font-size:.92rem;letter-spacing:.04em}
+  .bottom .run{background:var(--neon);color:#0a1018}
+  .bottom .run:hover{filter:brightness(1.08)}
+  .bottom .run.running{background:var(--amber)}
+  .bottom .stop{background:var(--red);color:#fff}
+  .bottom .stop:hover{filter:brightness(1.1)}
+  .mode-chip{display:inline-flex;align-items:center;gap:.35rem;
+    padding:.35rem .7rem;border-radius:999px;font-size:.78rem;
+    border:1px solid var(--line);background:var(--bg2);font-weight:700;letter-spacing:.05em}
+  .mode-chip.real{color:var(--neon);border-color:var(--neon)}
+  .mode-chip.demo{color:var(--amber);border-color:var(--amber)}
+  .mode-chip .dot{width:8px;height:8px;border-radius:50%;background:currentColor;
+    box-shadow:0 0 6px currentColor}
+  .sense-readout{margin-left:auto;color:var(--muted);font-family:ui-monospace,monospace;
+    font-size:.78rem}
+  .sense-readout span{color:var(--cyan)}
+
+  /* Demo sliders (visible only in DEMO mode) */
+  .demo-sliders{display:none;gap:.5rem;align-items:center;margin-left:.6rem}
+  .demo-sliders.on{display:flex}
+  .demo-sliders label{font-size:.72rem;color:var(--muted);display:flex;
+    align-items:center;gap:.3rem}
+  .demo-sliders input[type=range]{width:80px;accent-color:var(--amber)}
+  .demo-sliders input[type=checkbox]{accent-color:var(--amber)}
+
+  .hint{color:var(--muted);font-size:.74rem;margin-top:.4rem;line-height:1.35}
+</style>
+</head>
+<body>
+
+<header class="wd-header">
+  <div class="brand">
+    <img src="../assets/logo.svg" alt="" onerror="this.style.display='none'"/>
+    <span>🧩 Behavior Lab</span>
+  </div>
+  <div class="spacer"></div>
+  <a class="btn" href="../index.html">🤖 Robot App</a>
+  <a class="btn" href="index.html">🧪 Labs</a>
+  <a class="btn" href="../workshops/hub.html">🏠 Hub</a>
+  <button class="btn" id="connectBtn">🔌 Connect</button>
+  <span class="conn-pill" id="connPill"><span class="conn-dot"></span><span id="connTxt">Disconnected</span></span>
+</header>
+
+<div class="lab">
+
+  <!-- ============ LEFT — PALETTE ============ -->
+  <aside class="pane" id="palette">
+    <h3>🧱 Blocks</h3>
+
+    <h4>WHEN</h4>
+    <div class="palette-group" id="paletteWhen"><div class="pgrp-row"></div></div>
+
+    <h4>DO</h4>
+    <div class="palette-group" id="paletteDo"><div class="pgrp-row"></div></div>
+
+    <h4>THEN-AFTER</h4>
+    <div class="palette-group" id="paletteThen"><div class="pgrp-row"></div></div>
+
+    <p class="hint">Drag a block onto a slot in the rule canvas. Each row reads:
+      <em>WHEN [trigger] → DO [action] [→ THEN wait]</em>.</p>
+  </aside>
+
+  <!-- ============ CENTER — RULE CANVAS ============ -->
+  <main class="pane canvas" id="canvas">
+    <h3>📜 Rules</h3>
+    <div id="rules"></div>
+    <button class="add-row" id="addRow">+ add rule</button>
+    <p class="hint">Rules fire top-to-bottom at 10 Hz. The first matching WHEN
+      runs its DO block, then optionally waits. Drag the ⋮⋮ grip to reorder.</p>
+  </main>
+
+  <!-- ============ RIGHT — MAKECODE ============ -->
+  <aside class="pane">
+    <h3>📤 MakeCode (TypeScript)</h3>
+    <div class="code-wrap">
+      <div class="code-toolbar">
+        <button id="copyCode">📋 Copy</button>
+        <button id="downloadCode">💾 .ts</button>
+      </div>
+      <pre class="code-view" id="codeView"></pre>
+    </div>
+    <p class="hint">Live export. Paste into makecode.microbit.org with the
+      DFRobot Maqueen extension installed.</p>
+  </aside>
+
+</div>
+
+<!-- ============ BOTTOM BAR ============ -->
+<div class="bottom">
+  <button class="run" id="runBtn">▶ Run</button>
+  <button class="stop" id="stopBtn">■ Stop</button>
+  <span class="mode-chip demo" id="modeChip"><span class="dot"></span><span id="modeText">DEMO</span></span>
+  <div class="demo-sliders on" id="demoSliders">
+    <label>dist <input type="range" id="demoDist" min="0" max="200" value="60"><span id="demoDistVal">60</span>cm</label>
+    <label>L<input type="checkbox" id="demoLineL" checked></label>
+    <label>R<input type="checkbox" id="demoLineR" checked></label>
+  </div>
+  <div class="sense-readout">
+    dist=<span id="senseDist">--</span> · line=<span id="senseLine">--</span>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+ * Behavior Lab — drag-block visual programming for Maqueen Lite
+ *
+ * Wire protocol (matches existing labs):
+ *   TX  M:L,R          drive (-255..255 each motor)
+ *       STOP           stop
+ *       BUZZ:freq,dur  beep
+ *       LM:hex         5-byte LED matrix (here used for "set LEDs <color>")
+ *   RX  DIST:cm        ultrasonic (cm)
+ *       LINE:L,R       line follower (0/1 each side)
+ * ============================================================ */
+(function(){
+  'use strict';
+
+  // ---------- block catalogues ----------
+  // Each entry: {id, label, ico, params?: [{name,type,opts?,default}]}
+  const WHEN_BLOCKS = [
+    {id:'wallAhead', label:'wall ahead',  ico:'🧱', params:[{name:'cm',type:'number',default:15,min:1,max:200}]},
+    {id:'lineLost',  label:'line lost',   ico:'🚧'},
+    {id:'lineFound', label:'line found',  ico:'🎯'},
+    {id:'timer',     label:'timer',       ico:'⏱', params:[{name:'ms',type:'number',default:2000,min:50,max:60000,step:50}]},
+    {id:'start',     label:'start',       ico:'🚀'},
+  ];
+  const DO_BLOCKS = [
+    {id:'forward',  label:'drive forward', ico:'⬆️', params:[{name:'speed',type:'number',default:120,min:0,max:255}]},
+    {id:'turnLeft', label:'turn left',     ico:'⬅️', params:[{name:'speed',type:'number',default:120,min:0,max:255}]},
+    {id:'turnRight',label:'turn right',    ico:'➡️', params:[{name:'speed',type:'number',default:120,min:0,max:255}]},
+    {id:'stop',     label:'stop',          ico:'🛑'},
+    {id:'beep',     label:'beep tone',     ico:'🔔', params:[{name:'freq',type:'number',default:440,min:50,max:4000},{name:'ms',type:'number',default:200,min:20,max:2000}]},
+    {id:'leds',     label:'set LEDs',      ico:'💡', params:[{name:'color',type:'select',opts:['red','amber','green','cyan','blue','off'],default:'green'}]},
+  ];
+  const THEN_BLOCKS = [
+    {id:'wait', label:'wait', ico:'⏳', params:[{name:'ms',type:'number',default:300,min:0,max:10000,step:50}]},
+  ];
+
+  const CATALOG = {
+    when: Object.fromEntries(WHEN_BLOCKS.map(b=>[b.id,b])),
+    do:   Object.fromEntries(DO_BLOCKS.map(b=>[b.id,b])),
+    then: Object.fromEntries(THEN_BLOCKS.map(b=>[b.id,b])),
+  };
+
+  // ---------- state ----------
+  let rules = [];        // [{id, when:{type,params}|null, do:{type,params}|null, then:{type,params}|null}]
+  let nextRuleId = 1;
+  let running = false;
+  let runHandle = null;
+  let runStartTs = 0;
+  let lastRuleFireMs = {};        // ruleId -> next-allowed timestamp (for THEN wait + timer pacing)
+  let timerLastTick = {};         // ruleId -> last-fired ms (for timer WHEN)
+  const sensors = { dist: null, lineL: null, lineR: null };
+  const demoState = { dist: 60, lineL: 1, lineR: 1 };
+  let mode = 'DEMO';              // 'REAL' | 'DEMO'
+
+  // ---------- DOM helpers ----------
+  const $ = (id)=>document.getElementById(id);
+
+  // ---------- palette UI ----------
+  function buildPalette(){
+    const w = $('paletteWhen').firstElementChild;
+    const d = $('paletteDo').firstElementChild;
+    const t = $('paletteThen').firstElementChild;
+    WHEN_BLOCKS.forEach(b=>w.appendChild(makePaletteBlock('when',b)));
+    DO_BLOCKS .forEach(b=>d.appendChild(makePaletteBlock('do',  b)));
+    THEN_BLOCKS.forEach(b=>t.appendChild(makePaletteBlock('then',b)));
+  }
+  function makePaletteBlock(slot, def){
+    const el = document.createElement('div');
+    el.className = 'blk '+slot;
+    el.draggable = true;
+    el.innerHTML = '<span class="ico">'+def.ico+'</span><span>'+def.label+'</span>';
+    el.addEventListener('dragstart', (e)=>{
+      const payload = { kind:'palette', slot, type:def.id };
+      e.dataTransfer.setData('application/x-blk', JSON.stringify(payload));
+      e.dataTransfer.effectAllowed = 'copy';
+    });
+    return el;
+  }
+
+  // ---------- rules / canvas ----------
+  function newRule(){
+    return { id: nextRuleId++, when:null, do:null, then:null };
+  }
+  function defaultParams(slot, type){
+    const def = CATALOG[slot][type];
+    if(!def || !def.params) return {};
+    const out = {};
+    def.params.forEach(p => out[p.name] = p.default);
+    return out;
+  }
+  function addRule(){
+    rules.push(newRule());
+    renderRules(); renderCode();
+  }
+  function delRule(id){
+    rules = rules.filter(r=>r.id !== id);
+    renderRules(); renderCode();
+  }
+  function setRuleSlot(ruleId, slot, type){
+    const r = rules.find(x=>x.id===ruleId); if(!r) return;
+    if(type === null){ r[slot] = null; }
+    else { r[slot] = { type, params: defaultParams(slot, type) }; }
+    renderRules(); renderCode();
+  }
+  function setRuleParam(ruleId, slot, paramName, value){
+    const r = rules.find(x=>x.id===ruleId); if(!r||!r[slot]) return;
+    r[slot].params[paramName] = value;
+    renderCode();
+  }
+
+  function renderRules(){
+    const host = $('rules');
+    host.innerHTML = '';
+    if(rules.length === 0){
+      const p = document.createElement('div');
+      p.className = 'canvas-empty';
+      p.textContent = 'No rules yet — click "+ add rule" then drag blocks from the left.';
+      host.appendChild(p);
+      return;
+    }
+    rules.forEach((r, idx)=>{
+      const row = document.createElement('div');
+      row.className = 'rule';
+      row.dataset.ruleId = r.id;
+      row.draggable = true;
+
+      const grip = document.createElement('span');
+      grip.className = 'grip'; grip.textContent = '⋮⋮'; grip.title = 'drag to reorder';
+      row.appendChild(grip);
+
+      const num = document.createElement('span');
+      num.className = 'row-num'; num.textContent = '#'+(idx+1);
+      row.appendChild(num);
+
+      row.appendChild(labelChip('WHEN'));
+      row.appendChild(makeSlot(r.id, 'when'));
+      row.appendChild(arrow());
+      row.appendChild(labelChip('DO'));
+      row.appendChild(makeSlot(r.id, 'do'));
+      row.appendChild(arrow());
+      row.appendChild(labelChip('THEN'));
+      row.appendChild(makeSlot(r.id, 'then'));
+
+      const del = document.createElement('button');
+      del.className = 'del-btn'; del.textContent = '✕';
+      del.title = 'delete rule';
+      del.addEventListener('click', ()=> delRule(r.id));
+      row.appendChild(del);
+
+      // row-level drag for reorder
+      row.addEventListener('dragstart', (e)=>{
+        // only initiate row-drag if the source is the grip OR the row itself (not a child block)
+        if(e.target.closest('.blk')) return;          // child block drag — let it bubble out
+        e.dataTransfer.setData('application/x-row', String(r.id));
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      row.addEventListener('dragover', (e)=>{
+        if(e.dataTransfer.types.includes('application/x-row')){
+          e.preventDefault();
+        }
+      });
+      row.addEventListener('drop', (e)=>{
+        const src = e.dataTransfer.getData('application/x-row');
+        if(!src) return;
+        e.preventDefault();
+        const srcId = parseInt(src,10);
+        if(srcId === r.id) return;
+        const srcIdx = rules.findIndex(x=>x.id===srcId);
+        const dstIdx = rules.findIndex(x=>x.id===r.id);
+        if(srcIdx<0 || dstIdx<0) return;
+        const [moved] = rules.splice(srcIdx,1);
+        rules.splice(dstIdx,0,moved);
+        renderRules(); renderCode();
+      });
+
+      host.appendChild(row);
+    });
+  }
+  function labelChip(txt){
+    const s = document.createElement('span');
+    s.style.color = 'var(--muted)';
+    s.style.fontSize = '.72rem';
+    s.style.letterSpacing = '.06em';
+    s.textContent = txt;
+    return s;
+  }
+  function arrow(){
+    const s = document.createElement('span');
+    s.className = 'arrow';
+    s.textContent = '→';
+    return s;
+  }
+  function makeSlot(ruleId, slot){
+    const r = rules.find(x=>x.id===ruleId);
+    const cell = document.createElement('div');
+    cell.className = 'slot';
+    cell.dataset.slot = slot;
+    cell.dataset.ruleId = String(ruleId);
+
+    if(r[slot]){
+      cell.classList.add('filled');
+      cell.appendChild(makeFilledBlock(ruleId, slot, r[slot]));
+    } else {
+      cell.textContent = slot === 'then' ? '(optional) drop ' + slot : 'drop ' + slot;
+    }
+
+    cell.addEventListener('dragover', (e)=>{
+      const types = e.dataTransfer.types;
+      if(!types.includes('application/x-blk')) return;
+      e.preventDefault();
+      cell.classList.add('dragover');
+    });
+    cell.addEventListener('dragleave', ()=> cell.classList.remove('dragover'));
+    cell.addEventListener('drop', (e)=>{
+      cell.classList.remove('dragover');
+      const raw = e.dataTransfer.getData('application/x-blk');
+      if(!raw) return;
+      const payload = JSON.parse(raw);
+      if(payload.slot !== slot) return;          // type-check: WHEN slot only takes WHEN blocks
+      e.preventDefault();
+      setRuleSlot(ruleId, slot, payload.type);
+    });
+    return cell;
+  }
+  function makeFilledBlock(ruleId, slot, blkState){
+    const def = CATALOG[slot][blkState.type];
+    const el = document.createElement('div');
+    el.className = 'blk '+slot;
+    el.innerHTML = '<span class="ico">'+def.ico+'</span><span>'+def.label+'</span>';
+    if(def.params){
+      def.params.forEach(p=>{
+        const sep = document.createElement('span');
+        sep.textContent = ' ';
+        el.appendChild(sep);
+        if(p.type === 'select'){
+          const sel = document.createElement('select');
+          p.opts.forEach(o=>{
+            const opt = document.createElement('option');
+            opt.value = o; opt.textContent = o;
+            if(blkState.params[p.name] === o) opt.selected = true;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener('change', ()=> setRuleParam(ruleId, slot, p.name, sel.value));
+          el.appendChild(sel);
+        } else {
+          const inp = document.createElement('input');
+          inp.type = 'number';
+          if(p.min!=null) inp.min = p.min;
+          if(p.max!=null) inp.max = p.max;
+          if(p.step!=null) inp.step = p.step;
+          inp.value = blkState.params[p.name];
+          inp.addEventListener('change', ()=>{
+            let v = parseFloat(inp.value);
+            if(isNaN(v)) v = p.default;
+            if(p.min!=null) v = Math.max(p.min, v);
+            if(p.max!=null) v = Math.min(p.max, v);
+            inp.value = v;
+            setRuleParam(ruleId, slot, p.name, v);
+          });
+          el.appendChild(inp);
+        }
+        if(p.name === 'cm'){ el.appendChild(unit(' cm')); }
+        else if(p.name === 'ms'){ el.appendChild(unit(' ms')); }
+        else if(p.name === 'freq'){ el.appendChild(unit(' Hz')); }
+      });
+    }
+    // little remove-x
+    const x = document.createElement('span');
+    x.textContent = '×';
+    x.style.cssText = 'margin-left:.4rem;cursor:pointer;color:var(--muted);font-weight:700';
+    x.title = 'remove block';
+    x.addEventListener('click', (e)=>{ e.stopPropagation(); setRuleSlot(ruleId, slot, null); });
+    el.appendChild(x);
+    return el;
+  }
+  function unit(s){
+    const sp = document.createElement('span');
+    sp.style.color = 'var(--muted)'; sp.style.fontSize='.72rem';
+    sp.textContent = s;
+    return sp;
+  }
+
+  // ---------- MakeCode TS export ----------
+  // Approach: hand-rolled string templating. Each WHEN/DO/THEN id maps to
+  // a snippet. Output is one `basic.forever` block emitting if/else-if chains
+  // plus an `on start` for start-WHEN rules and a tick counter for timer-WHEN.
+  function genCode(){
+    const head =
+      '// Behavior Lab — generated MakeCode (DFRobot Maqueen Lite)\n' +
+      '// Paste at makecode.microbit.org with the DFRobot maqueen extension.\n\n';
+
+    if(rules.length === 0) return head + '// (no rules yet — drag some blocks)\n';
+
+    let out = head;
+    let tickVar = false, lastDistVar = false, lineVar = false;
+
+    // detect needs
+    rules.forEach(r=>{
+      if(!r.when) return;
+      if(r.when.type === 'timer') tickVar = true;
+      if(r.when.type === 'wallAhead') lastDistVar = true;
+      if(r.when.type === 'lineLost' || r.when.type === 'lineFound') lineVar = true;
+    });
+
+    if(tickVar)     out += 'let tickMs = 0\n';
+    if(lastDistVar) out += 'let dist = 0\n';
+    if(lineVar)     out += 'let lineL = 0\nlet lineR = 0\n';
+    if(tickVar||lastDistVar||lineVar) out += '\n';
+
+    // on start rules
+    const startRules = rules.filter(r=>r.when && r.when.type === 'start' && r.do);
+    if(startRules.length){
+      out += 'basic.forever(function(){})\n';   // no-op so MakeCode keeps things alive
+      out += 'input.onStart(function(){\n';
+      startRules.forEach(r=>{
+        out += '    ' + emitDo(r.do) + '\n';
+        if(r.then && r.then.type === 'wait') out += '    basic.pause(' + (r.then.params.ms|0) + ')\n';
+      });
+      out += '})\n\n';
+    }
+
+    // forever loop with if/else-if for non-start rules
+    const liveRules = rules.filter(r=>r.when && r.do && r.when.type !== 'start');
+    if(liveRules.length){
+      out += 'basic.forever(function(){\n';
+      if(lastDistVar) out += '    dist = maqueen.Ultrasonic(PingUnit.Centimeters)\n';
+      if(lineVar){
+        out += '    lineL = maqueen.readPatrol(maqueen.Patrol.PatrolLeft)\n';
+        out += '    lineR = maqueen.readPatrol(maqueen.Patrol.PatrolRight)\n';
+      }
+      if(tickVar) out += '    tickMs += 100\n';
+
+      liveRules.forEach((r, i)=>{
+        const kw = i===0 ? 'if' : 'else if';
+        out += '    ' + kw + ' (' + emitWhenCondition(r.when, r.id) + ') {\n';
+        out += '        ' + emitDo(r.do) + '\n';
+        if(r.then && r.then.type === 'wait') out += '        basic.pause(' + (r.then.params.ms|0) + ')\n';
+        out += '    }';
+        out += (i === liveRules.length-1) ? '\n' : ' ';
+      });
+      out += '    basic.pause(100)\n';
+      out += '})\n';
+    }
+    return out;
+  }
+  function emitWhenCondition(w, ruleId){
+    switch(w.type){
+      case 'wallAhead': return 'dist > 0 && dist < ' + (w.params.cm|0);
+      case 'lineLost':  return 'lineL == 0 && lineR == 0';
+      case 'lineFound': return 'lineL == 1 || lineR == 1';
+      case 'timer':     return 'tickMs % ' + (w.params.ms|0) + ' < 100';
+      default:          return 'true';
+    }
+  }
+  function emitDo(d){
+    switch(d.type){
+      case 'forward':   return 'maqueen.motorRun(maqueen.Motors.All, maqueen.Dir.CW, '+(d.params.speed|0)+')';
+      case 'turnLeft':  return 'maqueen.motorRun(maqueen.Motors.M1, maqueen.Dir.CCW, '+(d.params.speed|0)+'); maqueen.motorRun(maqueen.Motors.M2, maqueen.Dir.CW, '+(d.params.speed|0)+')';
+      case 'turnRight': return 'maqueen.motorRun(maqueen.Motors.M1, maqueen.Dir.CW, '+(d.params.speed|0)+'); maqueen.motorRun(maqueen.Motors.M2, maqueen.Dir.CCW, '+(d.params.speed|0)+')';
+      case 'stop':      return 'maqueen.motorStop(maqueen.Motors.All)';
+      case 'beep':      return 'music.playTone('+(d.params.freq|0)+', '+(d.params.ms|0)+')';
+      case 'leds':      return 'maqueen.writeLED(maqueen.LED.LEDLeft, maqueen.LEDswitch.turnOn); // color: '+d.params.color;
+      default:          return '// ?';
+    }
+  }
+
+  function renderCode(){
+    const code = genCode();
+    const view = $('codeView');
+    view.innerHTML = highlight(code);
+  }
+  function highlight(src){
+    // crude TS-ish highlighting; safe-escape first
+    const esc = src.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return esc
+      .replace(/(\/\/[^\n]*)/g, '<span class="tk-cmt">$1</span>')
+      .replace(/\b(let|if|else|function|return|true|false)\b/g, '<span class="tk-kw">$1</span>')
+      .replace(/\b(basic|input|maqueen|music)\b/g, '<span class="tk-fn">$1</span>')
+      .replace(/\b(\d+)\b/g, '<span class="tk-num">$1</span>');
+  }
+
+  // ---------- runtime / dispatch ----------
+  function colorToLM(c){
+    // 5-byte LM hex (one nibble per LED row, 5 LEDs); we just light the
+    // whole strip to a single color "level". For the MVP this is symbolic
+    // — Maqueen has 2 RGB LEDs, but the existing protocol used in this
+    // app exposes LM:hex (matrix). We send a sentinel pattern so the
+    // firmware pipe stays consistent.
+    const map = {
+      red:'1f00000000', amber:'1f1f000000', green:'001f000000',
+      cyan:'001f1f0000', blue:'0000001f00', off:'0000000000'
+    };
+    return map[c] || '0000000000';
+  }
+  function txSend(line){
+    if(typeof window.LabLogger?.log === 'function') {
+      try { LabLogger.log('→ '+line, mode==='REAL'?'tx':'mock'); } catch(e){}
+    }
+    if(mode === 'REAL' && typeof sendLine === 'function' && typeof isConnected !== 'undefined' && isConnected){
+      try { sendLine(line); } catch(e){ console.warn('sendLine failed', e); }
+    }
+  }
+  function dispatchDo(d){
+    switch(d.type){
+      case 'forward':   txSend('M:'+(d.params.speed|0)+','+(d.params.speed|0)); break;
+      case 'turnLeft':  txSend('M:-'+(d.params.speed|0)+','+(d.params.speed|0)); break;
+      case 'turnRight': txSend('M:'+(d.params.speed|0)+',-'+(d.params.speed|0)); break;
+      case 'stop':      txSend('STOP'); break;
+      case 'beep':      txSend('BUZZ:'+(d.params.freq|0)+','+(d.params.ms|0)); break;
+      case 'leds':      txSend('LM:'+colorToLM(d.params.color)); break;
+    }
+  }
+  function evalWhen(r, nowMs){
+    const w = r.when; if(!w) return false;
+    switch(w.type){
+      case 'start':     return nowMs - runStartTs < 110; // fires once on first tick
+      case 'wallAhead': return sensors.dist != null && sensors.dist > 0 && sensors.dist < (w.params.cm|0);
+      case 'lineLost':  return sensors.lineL === 0 && sensors.lineR === 0;
+      case 'lineFound': return sensors.lineL === 1 || sensors.lineR === 1;
+      case 'timer': {
+        const period = Math.max(50, w.params.ms|0);
+        const last = timerLastTick[r.id] || runStartTs;
+        if(nowMs - last >= period){ timerLastTick[r.id] = nowMs; return true; }
+        return false;
+      }
+    }
+    return false;
+  }
+
+  function tick(){
+    if(!running) return;
+    const now = performance.now();
+
+    // refresh sensor demo state if in DEMO
+    if(mode === 'DEMO'){
+      sensors.dist = demoState.dist;
+      sensors.lineL = demoState.lineL;
+      sensors.lineR = demoState.lineR;
+    }
+    updateSenseReadout();
+
+    // first matching rule wins this tick
+    for(const r of rules){
+      if(!r.when || !r.do) continue;
+      const blockedUntil = lastRuleFireMs[r.id] || 0;
+      if(now < blockedUntil) continue;
+      if(evalWhen(r, now)){
+        dispatchDo(r.do);
+        flashRule(r.id);
+        const wait = (r.then && r.then.type === 'wait') ? (r.then.params.ms|0) : 0;
+        lastRuleFireMs[r.id] = now + wait;
+        break;
+      }
+    }
+  }
+  function flashRule(id){
+    const el = document.querySelector('.rule[data-rule-id="'+id+'"]');
+    if(!el) return;
+    el.classList.add('firing');
+    setTimeout(()=> el.classList.remove('firing'), 180);
+  }
+  function startRun(){
+    if(running) return;
+    running = true;
+    runStartTs = performance.now();
+    lastRuleFireMs = {}; timerLastTick = {};
+    $('runBtn').classList.add('running');
+    $('runBtn').textContent = '▶ Running…';
+    runHandle = setInterval(tick, 100);     // 10 Hz
+  }
+  function stopRun(){
+    running = false;
+    if(runHandle){ clearInterval(runHandle); runHandle = null; }
+    $('runBtn').classList.remove('running');
+    $('runBtn').textContent = '▶ Run';
+    txSend('STOP');
+  }
+
+  // ---------- BLE wiring ----------
+  function refreshMode(){
+    const real = (typeof isConnected !== 'undefined') && isConnected;
+    mode = real ? 'REAL' : 'DEMO';
+    const chip = $('modeChip');
+    chip.classList.toggle('real', real);
+    chip.classList.toggle('demo', !real);
+    $('modeText').textContent = mode;
+    $('demoSliders').classList.toggle('on', !real);
+  }
+  function updateSenseReadout(){
+    $('senseDist').textContent = (sensors.dist == null) ? '--' : (sensors.dist|0)+'cm';
+    $('senseLine').textContent = (sensors.lineL == null) ? '--' : (sensors.lineL+','+sensors.lineR);
+  }
+  function bindBle(){
+    if(!window.RobiBle) return;
+    window.RobiBle.onStatus = (state, name)=>{
+      const pill = $('connPill'), txt = $('connTxt'), btn = $('connectBtn');
+      if(state){
+        pill.classList.add('on'); txt.textContent = 'Connected'+(name?' · '+name:'');
+        btn.textContent = '⏏ Disconnect';
+      } else {
+        pill.classList.remove('on'); txt.textContent = 'Disconnected';
+        btn.textContent = '🔌 Connect';
+      }
+      refreshMode();
+    };
+    window.RobiBle.onLog = (line, level)=>{
+      if(window.LabLogger?.log) try{ LabLogger.log(line, level||'info'); }catch(e){}
+    };
+    window.RobiBle.onRxLine = (line)=>{
+      // parse DIST: / LINE:
+      const sline = String(line||'').trim();
+      let m = sline.match(/^DIST:\s*([\d.]+)/i);
+      if(m){ sensors.dist = parseFloat(m[1]); updateSenseReadout(); return; }
+      m = sline.match(/^LINE:\s*(-?\d+)\s*,\s*(-?\d+)/i);
+      if(m){ sensors.lineL = parseInt(m[1],10); sensors.lineR = parseInt(m[2],10); updateSenseReadout(); return; }
+    };
+  }
+
+  // ---------- bootstrap ----------
+  document.addEventListener('DOMContentLoaded', ()=>{
+    buildPalette();
+    // seed with the wishlist's flagship example so the canvas isn't empty
+    const seed = (whenT, doT, params)=>{
+      const r = newRule();
+      r.when = { type: whenT, params: defaultParams('when', whenT) };
+      r.do   = { type: doT,   params: defaultParams('do',   doT  ) };
+      if(params) Object.assign(r.do.params, params);
+      rules.push(r);
+    };
+    seed('wallAhead', 'turnRight');
+    seed('lineLost',  'beep');
+
+    renderRules(); renderCode();
+
+    $('addRow').addEventListener('click', addRule);
+    $('runBtn').addEventListener('click', startRun);
+    $('stopBtn').addEventListener('click', stopRun);
+    $('copyCode').addEventListener('click', ()=>{
+      navigator.clipboard.writeText(genCode()).then(()=>{
+        const b = $('copyCode'); const old=b.textContent; b.textContent='✓ Copied';
+        setTimeout(()=>b.textContent=old, 1100);
+      }).catch(()=>{});
+    });
+    $('downloadCode').addEventListener('click', ()=>{
+      const blob = new Blob([genCode()], {type:'text/typescript'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'behavior-lab.ts';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+
+    // demo sliders
+    const setupDemo = ()=>{
+      $('demoDist').addEventListener('input', e=>{
+        demoState.dist = parseInt(e.target.value,10);
+        $('demoDistVal').textContent = demoState.dist;
+      });
+      $('demoLineL').addEventListener('change', e=>{ demoState.lineL = e.target.checked?1:0; });
+      $('demoLineR').addEventListener('change', e=>{ demoState.lineR = e.target.checked?1:0; });
+    };
+    setupDemo();
+
+    // connect button — bare connect()/disconnect() come from ble.js
+    $('connectBtn').addEventListener('click', ()=>{
+      if(typeof isConnected !== 'undefined' && isConnected){
+        if(typeof disconnect === 'function') disconnect();
+      } else if(typeof connect === 'function'){
+        connect();
+      } else if(window.LabLogger?.log){
+        LabLogger.log('(ble.js missing — DEMO only)','warn');
+      }
+    });
+
+    bindBle();
+    refreshMode();
+
+    // global keyboard: space = STOP
+    window.addEventListener('keydown', (e)=>{
+      if(e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT'){
+        e.preventDefault();
+        stopRun();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>

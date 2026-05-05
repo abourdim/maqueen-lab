@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="carbon">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Storyteller Lab · Maqueen Lab</title>
+<link rel="stylesheet" href="../workshops/theme.css">
+<link rel="stylesheet" href="../docs/doc-shell.css">
+<link rel="stylesheet" href="lab-logger.css?v=6">
+<script src="../workshops/newtab.js" defer></script>
+<script src="../js/ble-shim.js"></script>
+<script src="../js/ble.js"></script>
+<script src="lab-logger.js?v=6" defer></script>
+<style>
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text); font-family:var(--font-body); }
+  .lab-wrap { max-width:1400px; margin:0 auto; padding:18px 18px 60px; }
+
+  .lab-hero { text-align:center; padding:14px 8px 10px; }
+  .lab-hero h1 { font-family:var(--font-display); color:var(--neon); font-size:clamp(1.6rem,4vw,2.2rem); margin:0 0 4px; }
+  .lab-hero p { color:var(--steel); margin:0 auto; max-width:720px; font-size:0.9rem; }
+
+  /* Connect bar */
+  .conn-bar { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin:10px 0 14px; padding:10px 16px; background:var(--bg-card); border:2px solid var(--border); border-radius:14px; }
+  .conn-bar.connected { border-color:var(--neon); }
+  .conn-bar .dot { width:10px; height:10px; border-radius:50%; background:var(--steel); }
+  .conn-bar.connected .dot { background:var(--neon); box-shadow:0 0 8px var(--neon); }
+  .conn-bar button { padding:8px 18px; border-radius:10px; border:none; background:var(--neon); color:var(--ink); font-weight:700; cursor:pointer; font-size:0.85rem; }
+  .conn-bar button.disc { background:var(--danger); color:#fff; }
+  .conn-bar .mode-pill { font-family:var(--font-tech); font-size:0.72rem; padding:4px 10px; border-radius:99px; background:var(--bg-soft); border:1px solid var(--border); color:var(--steel); }
+  .conn-bar .mode-pill.live { color:var(--neon); border-color:var(--neon); }
+
+  /* 3-col layout */
+  .app-grid { display:grid; grid-template-columns:340px 1fr 320px; gap:14px; align-items:start; }
+  @media (max-width:1100px) { .app-grid { grid-template-columns:1fr; } }
+  .panel { background:var(--bg-card); border:1.5px solid var(--border); border-radius:14px; padding:12px; }
+  .panel h2 { font-family:var(--font-tech); font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--cyan); margin:0 0 10px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+
+  /* Editor — scenes */
+  .scenes { display:flex; flex-direction:column; gap:10px; max-height:62vh; overflow-y:auto; padding-right:4px; }
+  .scene { background:var(--bg-soft); border:1.5px solid var(--border); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px; transition:border-color 0.15s; }
+  .scene.active { border-color:var(--amber); box-shadow:0 0 0 2px color-mix(in srgb, var(--amber) 28%, transparent); }
+  .scene.dragging { opacity:0.4; }
+  .scene-head { display:flex; align-items:center; gap:6px; }
+  .scene-icon-btn { font-size:1.4rem; background:transparent; border:1px dashed var(--border); border-radius:8px; padding:4px 8px; cursor:pointer; }
+  .scene-title { flex:1; min-width:0; padding:6px 8px; background:var(--bg); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:0.85rem; }
+  .scene-handle { cursor:grab; color:var(--steel); padding:0 4px; user-select:none; font-size:1.1rem; }
+  .scene-del { background:transparent; border:none; color:var(--danger); cursor:pointer; font-size:1.05rem; padding:2px 6px; }
+  .row-flex { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .row-flex label { font-size:0.7rem; color:var(--steel); font-family:var(--font-tech); letter-spacing:0.05em; text-transform:uppercase; }
+  .row-flex select, .row-flex input[type=number], .row-flex input[type=color], .row-flex input[type=text] { padding:5px 7px; background:var(--bg); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:0.8rem; }
+  .row-flex input[type=number] { width:70px; }
+  .row-flex input[type=color] { width:32px; height:26px; padding:1px; cursor:pointer; }
+  .narration { width:100%; box-sizing:border-box; padding:6px 8px; background:var(--bg); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:0.82rem; font-style:italic; }
+  .effect-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .fx-chip { padding:4px 8px; border-radius:99px; font-size:0.72rem; cursor:pointer; background:var(--bg); border:1.5px solid var(--border); color:var(--steel); user-select:none; }
+  .fx-chip.on { background:var(--cyan); color:var(--ink); border-color:var(--cyan); font-weight:700; }
+  .fx-chip .stub-tag { font-size:0.6rem; opacity:0.7; margin-left:3px; }
+
+  .add-scene { width:100%; padding:10px; margin-top:10px; background:transparent; border:2px dashed var(--border); border-radius:10px; color:var(--cyan); font-weight:700; cursor:pointer; font-size:0.9rem; }
+  .add-scene:hover { border-color:var(--cyan); background:color-mix(in srgb, var(--cyan) 8%, transparent); }
+
+  /* Stage */
+  #stageWrap { position:relative; width:100%; aspect-ratio:1/1; max-width:560px; margin:0 auto; background:var(--bg-soft); border:1.5px solid var(--border); border-radius:12px; overflow:hidden; }
+  #stage { width:100%; height:100%; display:block; }
+  .stage-caption { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); max-width:84%; padding:8px 14px; background:rgba(0,0,0,0.7); color:#fff; border-radius:10px; font-size:0.88rem; text-align:center; backdrop-filter:blur(4px); border:1px solid var(--cyan); display:none; }
+  .stage-caption.show { display:block; }
+
+  /* Playback panel */
+  .play-controls { display:flex; gap:6px; margin-bottom:10px; }
+  .play-controls button { flex:1; padding:8px 10px; border-radius:8px; border:none; cursor:pointer; font-weight:700; font-size:0.82rem; }
+  .btn-play { background:var(--neon); color:var(--ink); }
+  .btn-pause { background:var(--amber); color:var(--ink); }
+  .btn-stop { background:var(--danger); color:#fff; }
+  .play-controls button:disabled { opacity:0.5; cursor:not-allowed; }
+
+  .lib-list { display:flex; flex-direction:column; gap:4px; max-height:200px; overflow-y:auto; margin-bottom:8px; }
+  .lib-item { display:flex; align-items:center; gap:6px; padding:6px 8px; background:var(--bg-soft); border:1px solid var(--border); border-radius:6px; font-size:0.8rem; }
+  .lib-item .name { flex:1; color:var(--text); cursor:pointer; }
+  .lib-item .name.preset { color:var(--cyan); }
+  .lib-item button { background:transparent; border:none; color:var(--steel); cursor:pointer; padding:2px 4px; font-size:0.85rem; }
+  .lib-item button:hover { color:var(--text); }
+  .lib-item button.del:hover { color:var(--danger); }
+  .lib-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px; }
+  .lib-actions button, .print-btn { padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg-soft); color:var(--text); cursor:pointer; font-size:0.78rem; }
+  .lib-actions button:hover { border-color:var(--cyan); color:var(--cyan); }
+  .print-btn { width:100%; margin-top:8px; background:var(--cyan); color:var(--ink); border:none; font-weight:700; }
+
+  /* Card icon picker popup */
+  .picker-pop { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.55); z-index:9999; }
+  .picker-pop.show { display:flex; }
+  .picker-pop .grid { background:var(--bg-card); border:2px solid var(--cyan); border-radius:12px; padding:18px; display:grid; grid-template-columns:repeat(4, 60px); gap:10px; max-width:320px; }
+  .picker-pop button { font-size:1.6rem; padding:8px; background:var(--bg-soft); border:1px solid var(--border); border-radius:8px; cursor:pointer; }
+  .picker-pop button:hover { border-color:var(--cyan); transform:scale(1.08); }
+
+  /* Print stylesheet for cards */
+  #printRoot { display:none; }
+  @media print {
+    body > *:not(#printRoot) { display:none !important; }
+    #printRoot { display:block !important; }
+    .print-card { width:10cm; height:10cm; page-break-after:always; display:flex; flex-direction:column; align-items:center; justify-content:center; border:3px solid #000; box-sizing:border-box; padding:0.5cm; font-family:sans-serif; }
+    .print-card .pc-icon { font-size:5cm; line-height:1; }
+    .print-card .pc-title { font-size:0.9cm; font-weight:bold; margin-top:0.4cm; text-align:center; }
+    .print-card .pc-num { font-size:0.4cm; color:#555; margin-top:0.3cm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lab-wrap">
+  <div class="lab-hero">
+    <h1>📖 Storyteller Lab</h1>
+    <p>Bot drives between scene-cards on the floor. Each card triggers a sound, light, motion. Kid scripts the narrative.</p>
+  </div>
+
+  <!-- Connect bar -->
+  <div class="conn-bar" id="connBar">
+    <span class="dot" id="connDot"></span>
+    <span style="font-family:var(--font-tech); font-size:0.82rem;" id="connTxt">Disconnected</span>
+    <button id="connectBtn">Connect</button>
+    <button id="disconnectBtn" class="disc" style="display:none;">Disconnect</button>
+    <span class="mode-pill" id="modePill">DEMO</span>
+  </div>
+
+  <!-- 3-col layout -->
+  <div class="app-grid">
+
+    <!-- LEFT — story editor -->
+    <div class="panel">
+      <h2>Story Editor</h2>
+      <div id="storyMetaRow" class="row-flex" style="margin-bottom:8px;">
+        <input type="text" id="storyTitle" placeholder="Story title…" style="flex:1; padding:6px 8px; background:var(--bg); border:1px solid var(--border); border-radius:6px; color:var(--text); font-size:0.85rem;" value="Untitled Story">
+      </div>
+      <div class="scenes" id="scenes"></div>
+      <button class="add-scene" id="addSceneBtn">＋ Add scene</button>
+    </div>
+
+    <!-- CENTER — stage -->
+    <div class="panel">
+      <h2>Stage</h2>
+      <div id="stageWrap">
+        <svg id="stage" viewBox="0 0 500 500" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="stage-caption" id="caption"></div>
+      </div>
+      <div style="margin-top:10px; font-size:0.75rem; color:var(--steel); text-align:center;">
+        Scene <span id="sceneIdx" style="color:var(--cyan); font-weight:700;">—</span>
+        of <span id="sceneTotal">0</span>
+      </div>
+    </div>
+
+    <!-- RIGHT — playback + library -->
+    <div class="panel">
+      <h2>Playback</h2>
+      <div class="play-controls">
+        <button class="btn-play" id="playBtn">▶ Play</button>
+        <button class="btn-pause" id="pauseBtn" disabled>⏸</button>
+        <button class="btn-stop" id="stopBtn" disabled>■</button>
+      </div>
+
+      <h2 style="margin-top:14px;">Library</h2>
+      <div class="lib-list" id="libList"></div>
+      <div class="lib-actions">
+        <button id="saveBtn">💾 Save</button>
+        <button id="newBtn">🆕 New</button>
+        <button id="exportBtn">⬇ Export</button>
+        <button id="importBtn">⬆ Import</button>
+      </div>
+      <input type="file" id="importFile" accept="application/json" style="display:none;">
+
+      <button class="print-btn" id="printBtn">🖨 Print scene cards</button>
+    </div>
+  </div>
+
+  <!-- Lab logger -->
+  <div id="labLogger" style="margin-top:18px;"></div>
+</div>
+
+<!-- Card icon picker popup -->
+<div class="picker-pop" id="iconPicker">
+  <div class="grid" id="iconGrid"></div>
+</div>
+
+<!-- Hidden print root -->
+<div id="printRoot"></div>
+
+<script>
+/* =========================================================================
+   STORYTELLER LAB
+   - Story = { id, title, scenes:[Scene] }
+   - Scene = { id, icon, title, drive, durationMs, effects:{beep,led,dance,melody}, ledColor, narration }
+   - Persisted in localStorage["story-lab.stories"] = { stories:[Story], currentId }
+   ========================================================================= */
+
+const ICONS = ['🌳','🏰','🐉','💎','🌊','🌟','🌙','☀️','🍄','🦊','🐻','🦄','🌸','🔥','⚡','🚀','🎁','🗝️','🦉','🌈'];
+const DRIVES = [
+  { v:'forward',    label:'↑ Forward'   },
+  { v:'turn-left',  label:'↺ Turn L'    },
+  { v:'turn-right', label:'↻ Turn R'    },
+  { v:'spin',       label:'⟲ Spin'      },
+  { v:'stop',       label:'■ Stop'      },
+];
+const SPEED = 140;          // motor magnitude (-255..255)
+const TURN_SPEED = 110;
+const STORAGE_KEY = 'story-lab.stories';
+
+/* ---------------- Preset stories ---------------- */
+const PRESETS = [
+  {
+    id:'preset:brave', title:'The Brave Robot', preset:true,
+    scenes:[
+      { icon:'🌳', title:'Forest Edge',   drive:'forward',    durationMs:1200, effects:{beep:true,  led:true,  dance:false, melody:false}, ledColor:'#4ade80', narration:'A brave little robot enters the forest…' },
+      { icon:'🐉', title:'Dragon!',       drive:'stop',       durationMs:800,  effects:{beep:true,  led:true,  dance:true,  melody:false}, ledColor:'#ef4444', narration:'A dragon roars from behind a tree!' },
+      { icon:'⚡', title:'Battle',         drive:'spin',       durationMs:1500, effects:{beep:true,  led:true,  dance:true,  melody:true},  ledColor:'#fbbf24', narration:'The robot spins and zaps the dragon!' },
+      { icon:'💎', title:'Treasure',      drive:'forward',    durationMs:1000, effects:{beep:false, led:true,  dance:false, melody:true},  ledColor:'#38bdf8', narration:'And finds a glowing treasure.' },
+    ]
+  },
+  {
+    id:'preset:treasure', title:'Treasure Quest', preset:true,
+    scenes:[
+      { icon:'🏰', title:'Castle gate',  drive:'forward',    durationMs:1100, effects:{beep:true, led:true,  dance:false, melody:false}, ledColor:'#a78bfa', narration:'The map points to the castle.' },
+      { icon:'🗝️', title:'Hidden key',   drive:'turn-left',  durationMs:900,  effects:{beep:true, led:true,  dance:false, melody:false}, ledColor:'#fbbf24', narration:'A rusty key shimmers on the floor.' },
+      { icon:'🌊', title:'River',        drive:'turn-right', durationMs:1000, effects:{beep:false,led:true,  dance:false, melody:true},  ledColor:'#38bdf8', narration:'Cross the river carefully…' },
+      { icon:'💎', title:'Treasure!',    drive:'spin',       durationMs:1400, effects:{beep:true, led:true,  dance:true,  melody:true},  ledColor:'#fbbf24', narration:'The treasure is yours!' },
+    ]
+  },
+  {
+    id:'preset:stars', title:'Lost in the Stars', preset:true,
+    scenes:[
+      { icon:'🚀', title:'Lift off',    drive:'forward', durationMs:1300, effects:{beep:true,led:true, dance:false,melody:true}, ledColor:'#67e8f9', narration:'3, 2, 1… liftoff!' },
+      { icon:'🌟', title:'Stardust',    drive:'spin',    durationMs:1100, effects:{beep:false,led:true,dance:true, melody:false}, ledColor:'#fbbf24', narration:'Floating through stardust.' },
+      { icon:'🌙', title:'Moonbase',    drive:'turn-left',durationMs:900, effects:{beep:true,led:true, dance:false,melody:false}, ledColor:'#e5e7eb', narration:'Touchdown on the moon.' },
+      { icon:'🌈', title:'Home',        drive:'forward', durationMs:1000, effects:{beep:false,led:true,dance:false,melody:true}, ledColor:'#4ade80', narration:'And safely back home.' },
+    ]
+  }
+];
+
+/* ---------------- State ---------------- */
+let store = loadStore();
+let current = newStory();    // Story currently in editor
+let activeIdx = -1;          // which scene is highlighted on stage
+let playState = 'idle';      // 'idle' | 'playing' | 'paused' | 'stopping'
+let playPos = 0;
+let playTimer = null;
+let pausedRemaining = 0;
+let pausedSceneStart = 0;
+
+function loadStore() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { stories:[], currentId:null };
+    const o = JSON.parse(raw);
+    if (!o || !Array.isArray(o.stories)) return { stories:[], currentId:null };
+    return o;
+  } catch(_) { return { stories:[], currentId:null }; }
+}
+function saveStore() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ stories:store.stories, currentId:current.id })); }
+  catch(e) { log('· localStorage write failed','warn'); }
+}
+
+function uid() { return 's_' + Math.random().toString(36).slice(2,9); }
+function newScene(opts) {
+  return Object.assign({
+    id:uid(), icon:'🌳', title:'New scene', drive:'forward', durationMs:1000,
+    effects:{ beep:true, led:true, dance:false, melody:false },
+    ledColor:'#38bdf8', narration:''
+  }, opts || {});
+}
+function newStory() {
+  return { id:uid(), title:'Untitled Story', scenes:[ newScene({ icon:'🌟', title:'Opening' }) ] };
+}
+
+/* ---------------- BLE adapter ---------------- */
+const BLE = {
+  connected:false,
+  send(line) {
+    if (typeof sendLine === 'function' && typeof isConnected !== 'undefined' && isConnected) {
+      try { sendLine(line); log('→ ' + line, 'send'); return true; }
+      catch(e) { log('· send err: ' + e.message, 'warn'); return false; }
+    }
+    log('· DEMO ' + line, 'info');
+    return false;
+  },
+  motors(L,R)   { return this.send('M:' + Math.round(L) + ',' + Math.round(R)); },
+  stopAll()     { return this.send('STOP'); },
+  buzz(f,ms)    { return this.send('BUZZ:' + Math.round(f) + ',' + Math.round(ms)); },
+  led(r,g,b)    { return this.send('LED:' + (r|0) + ',' + (g|0) + ',' + (b|0)); }
+};
+
+window.RobiBle = window.RobiBle || {};
+window.RobiBle.onStatus = (on) => { BLE.connected = !!on; renderConnBar(); };
+
+function renderConnBar() {
+  const bar = document.getElementById('connBar');
+  const dot = document.getElementById('connDot');
+  const txt = document.getElementById('connTxt');
+  const cb  = document.getElementById('connectBtn');
+  const db  = document.getElementById('disconnectBtn');
+  const pill = document.getElementById('modePill');
+  if (BLE.connected) {
+    bar.classList.add('connected'); dot.style.background='var(--neon)';
+    txt.textContent = 'Connected';
+    cb.style.display='none'; db.style.display='';
+    pill.textContent='LIVE'; pill.classList.add('live');
+  } else {
+    bar.classList.remove('connected');
+    txt.textContent = 'Disconnected';
+    cb.style.display=''; db.style.display='none';
+    pill.textContent='DEMO'; pill.classList.remove('live');
+  }
+}
+
+document.getElementById('connectBtn').addEventListener('click', async () => {
+  if (typeof connect === 'function') {
+    try { await connect(); } catch(e) { log('· connect err: ' + e.message, 'warn'); }
+  } else { log('· BLE driver missing', 'warn'); }
+});
+document.getElementById('disconnectBtn').addEventListener('click', () => {
+  if (typeof disconnect === 'function') { try { disconnect(); } catch(_){} }
+});
+
+/* ---------------- Effects dispatch ---------------- */
+function hex2rgb(hex) {
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
+  return m ? [parseInt(m[1],16), parseInt(m[2],16), parseInt(m[3],16)] : [0,255,255];
+}
+function driveCmd(verb) {
+  switch(verb) {
+    case 'forward':    BLE.motors(SPEED, SPEED); break;
+    case 'turn-left':  BLE.motors(-TURN_SPEED,  TURN_SPEED); break;
+    case 'turn-right': BLE.motors( TURN_SPEED, -TURN_SPEED); break;
+    case 'spin':       BLE.motors( TURN_SPEED, -TURN_SPEED); break;
+    case 'stop':       BLE.stopAll(); break;
+  }
+}
+function fireEffects(scene) {
+  const fx = scene.effects || {};
+  if (fx.led) {
+    const [r,g,b] = hex2rgb(scene.ledColor);
+    BLE.led(r,g,b);
+  }
+  if (fx.beep)   BLE.buzz(880, 180);
+  // melody: a tiny 3-note flourish chained via setTimeout (live = fires real BUZZ each beat)
+  if (fx.melody) {
+    const notes = [523, 659, 784];  // C5 E5 G5
+    notes.forEach((f,i) => setTimeout(() => BLE.buzz(f, 220), 220*i));
+  }
+  // dance: brief left-right wiggle (stub if no firmware DANCE verb — we synthesize via M:)
+  if (fx.dance) {
+    setTimeout(() => BLE.motors(-120, 120), 0);
+    setTimeout(() => BLE.motors( 120,-120), 180);
+    setTimeout(() => BLE.stopAll(), 360);
+  }
+  // browser-side audio preview when not connected, so kids hear something in DEMO
+  if (!BLE.connected) {
+    if (fx.beep)   previewTone(880, 180);
+    if (fx.melody) [523,659,784].forEach((f,i) => setTimeout(() => previewTone(f,200), 220*i));
+  }
+}
+
+/* tiny WebAudio fallback for DEMO mode */
+let _audioCtx = null;
+function audioCtx() { return _audioCtx || (_audioCtx = new (window.AudioContext || window.webkitAudioContext)()); }
+function previewTone(freq, ms) {
+  try {
+    const ctx = audioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    osc.connect(gain); gain.connect(ctx.destination);
+    const t = ctx.currentTime;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + ms/1000);
+    osc.start(t); osc.stop(t + ms/1000 + 0.05);
+  } catch(_){}
+}
+
+/* ---------------- Logger glue ---------------- */
+function log(text, kind) {
+  if (window.LabLogger) window.LabLogger.addLogLine(text, kind || 'info');
+  else console.log(text);
+}
+
+/* ---------------- Editor render ---------------- */
+const scenesEl = document.getElementById('scenes');
+
+function renderEditor() {
+  document.getElementById('storyTitle').value = current.title;
+  document.getElementById('sceneTotal').textContent = current.scenes.length;
+  scenesEl.innerHTML = '';
+  current.scenes.forEach((sc, i) => scenesEl.appendChild(renderScene(sc, i)));
+  renderStage();
+}
+
+function renderScene(sc, idx) {
+  const row = document.createElement('div');
+  row.className = 'scene' + (idx === activeIdx ? ' active' : '');
+  row.draggable = true;
+  row.dataset.idx = idx;
+
+  // Drag handlers
+  row.addEventListener('dragstart', (e) => { row.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', idx); });
+  row.addEventListener('dragend',   () => row.classList.remove('dragging'));
+  row.addEventListener('dragover',  (e) => { e.preventDefault(); e.dataTransfer.dropEffect='move'; });
+  row.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const from = parseInt(e.dataTransfer.getData('text/plain'), 10);
+    const to = idx;
+    if (from === to || isNaN(from)) return;
+    const [moved] = current.scenes.splice(from, 1);
+    current.scenes.splice(to, 0, moved);
+    renderEditor();
+  });
+
+  // Head row
+  const head = document.createElement('div');
+  head.className = 'scene-head';
+  head.innerHTML = `<span class="scene-handle" title="Drag to reorder">⋮⋮</span>`;
+  const iconBtn = document.createElement('button');
+  iconBtn.className = 'scene-icon-btn'; iconBtn.textContent = sc.icon;
+  iconBtn.title = 'Pick card icon';
+  iconBtn.addEventListener('click', () => openIconPicker((newIcon) => { sc.icon = newIcon; saveStore(); renderEditor(); }));
+  head.appendChild(iconBtn);
+  const title = document.createElement('input');
+  title.type='text'; title.className='scene-title'; title.value = sc.title;
+  title.addEventListener('input', () => { sc.title = title.value; saveStore(); renderStage(); });
+  head.appendChild(title);
+  const del = document.createElement('button');
+  del.className='scene-del'; del.textContent='✕'; del.title='Delete scene';
+  del.addEventListener('click', () => {
+    if (current.scenes.length <= 1) { log('· keep at least one scene','warn'); return; }
+    current.scenes.splice(idx, 1);
+    if (activeIdx >= current.scenes.length) activeIdx = current.scenes.length - 1;
+    saveStore(); renderEditor();
+  });
+  head.appendChild(del);
+  row.appendChild(head);
+
+  // Drive + duration row
+  const driveRow = document.createElement('div');
+  driveRow.className = 'row-flex';
+  const driveLbl = document.createElement('label'); driveLbl.textContent = 'Drive'; driveRow.appendChild(driveLbl);
+  const driveSel = document.createElement('select');
+  DRIVES.forEach(d => { const opt = document.createElement('option'); opt.value=d.v; opt.textContent=d.label; if (sc.drive===d.v) opt.selected=true; driveSel.appendChild(opt); });
+  driveSel.addEventListener('change', () => { sc.drive = driveSel.value; saveStore(); });
+  driveRow.appendChild(driveSel);
+  const durLbl = document.createElement('label'); durLbl.textContent = 'ms'; driveRow.appendChild(durLbl);
+  const durIn = document.createElement('input');
+  durIn.type='number'; durIn.min=100; durIn.max=10000; durIn.step=100; durIn.value=sc.durationMs;
+  durIn.addEventListener('input', () => { sc.durationMs = Math.max(100, parseInt(durIn.value,10) || 1000); saveStore(); });
+  driveRow.appendChild(durIn);
+  row.appendChild(driveRow);
+
+  // Effects chip row
+  const fxRow = document.createElement('div');
+  fxRow.className = 'effect-row';
+  const fxDefs = [
+    { key:'beep',   icon:'🔊', label:'Beep',   stub:false },
+    { key:'led',    icon:'💡', label:'LED',    stub:false },
+    { key:'dance',  icon:'💃', label:'Dance',  stub:true },
+    { key:'melody', icon:'🎵', label:'Melody', stub:false },
+  ];
+  fxDefs.forEach(f => {
+    const chip = document.createElement('span');
+    chip.className = 'fx-chip' + (sc.effects[f.key] ? ' on' : '');
+    chip.innerHTML = `${f.icon} ${f.label}<span class="stub-tag">${f.stub ? 'stub' : 'live'}</span>`;
+    chip.addEventListener('click', () => { sc.effects[f.key] = !sc.effects[f.key]; saveStore(); renderEditor(); });
+    fxRow.appendChild(chip);
+  });
+  // LED color (only relevant when LED chip on; always shown so kids can tweak)
+  const colorIn = document.createElement('input');
+  colorIn.type = 'color'; colorIn.value = sc.ledColor; colorIn.title = 'LED color';
+  colorIn.addEventListener('input', () => { sc.ledColor = colorIn.value; saveStore(); renderStage(); });
+  fxRow.appendChild(colorIn);
+  row.appendChild(fxRow);
+
+  // Narration
+  const narr = document.createElement('input');
+  narr.type='text'; narr.className='narration'; narr.placeholder='Narration (shown as caption)…';
+  narr.value = sc.narration;
+  narr.addEventListener('input', () => { sc.narration = narr.value; saveStore(); renderStage(); });
+  row.appendChild(narr);
+
+  return row;
+}
+
+/* ---------------- Stage render (SVG) ---------------- */
+const stageEl = document.getElementById('stage');
+
+function renderStage() {
+  const N = current.scenes.length;
+  document.getElementById('sceneTotal').textContent = N;
+  document.getElementById('sceneIdx').textContent = activeIdx >= 0 ? (activeIdx+1) : '—';
+
+  // Layout cards on a soft loop around the stage (avoids overlap up to ~12 cards)
+  const W = 500, H = 500, cx = 250, cy = 260, R = 170;
+  // Background
+  let svg = `<defs>
+    <radialGradient id="floor" cx="50%" cy="55%" r="60%">
+      <stop offset="0%" stop-color="#1f2a37"/>
+      <stop offset="100%" stop-color="#0a1018"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(56,189,248,0.08)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="500" height="500" fill="url(#floor)"/>
+  <rect width="500" height="500" fill="url(#grid)"/>`;
+
+  // Path between scenes (dashed)
+  if (N > 1) {
+    let d = '';
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 - Math.PI/2;
+      const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
+      d += (i === 0 ? `M${x.toFixed(1)} ${y.toFixed(1)}` : ` L${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    d += ' Z';
+    svg += `<path d="${d}" fill="none" stroke="rgba(251,191,36,0.45)" stroke-width="2" stroke-dasharray="6 6"/>`;
+  }
+
+  // Cards
+  current.scenes.forEach((sc, i) => {
+    const a = (i / Math.max(N,1)) * Math.PI * 2 - Math.PI/2;
+    const x = cx + Math.cos(a) * R;
+    const y = cy + Math.sin(a) * R;
+    const isActive = i === activeIdx;
+    const stroke = isActive ? '#fbbf24' : '#38bdf8';
+    const sw = isActive ? 4 : 2;
+    const glow = isActive ? `<rect x="${x-44}" y="${y-44}" width="88" height="88" rx="14" fill="none" stroke="#fbbf24" stroke-width="2" opacity="0.35"/>` : '';
+    svg += `${glow}
+      <rect x="${x-36}" y="${y-36}" width="72" height="72" rx="10" fill="#0f1822" stroke="${stroke}" stroke-width="${sw}"/>
+      <text x="${x}" y="${y+4}" text-anchor="middle" font-size="34" dominant-baseline="middle">${escapeXml(sc.icon)}</text>
+      <text x="${x}" y="${y+50}" text-anchor="middle" font-size="11" fill="#94a3b8" font-family="sans-serif">${escapeXml((i+1)+'. '+(sc.title||''))}</text>`;
+  });
+
+  // Maqueen — sits at active card or at home (center) if none active
+  let bx = cx, by = cy;
+  if (activeIdx >= 0 && N > 0) {
+    const a = (activeIdx / N) * Math.PI * 2 - Math.PI/2;
+    // Place bot just inside the card
+    bx = cx + Math.cos(a) * (R - 60);
+    by = cy + Math.sin(a) * (R - 60);
+  }
+  // Body
+  svg += drawMaqueen(bx, by, activeIdx >= 0 ? current.scenes[activeIdx] : null);
+
+  stageEl.innerHTML = svg;
+
+  // Caption
+  const cap = document.getElementById('caption');
+  if (activeIdx >= 0 && current.scenes[activeIdx] && current.scenes[activeIdx].narration) {
+    cap.textContent = current.scenes[activeIdx].narration;
+    cap.classList.add('show');
+  } else {
+    cap.classList.remove('show');
+  }
+}
+
+function drawMaqueen(x, y, scene) {
+  const ledFill = scene && scene.effects && scene.effects.led ? scene.ledColor : '#1e293b';
+  const ledGlow = scene && scene.effects && scene.effects.led
+    ? `<circle cx="${x}" cy="${y-2}" r="32" fill="${scene.ledColor}" opacity="0.18"/>` : '';
+  return `
+    ${ledGlow}
+    <g>
+      <ellipse cx="${x}" cy="${y+22}" rx="26" ry="6" fill="rgba(0,0,0,0.4)"/>
+      <rect x="${x-22}" y="${y-8}" width="44" height="22" rx="4" fill="#0f1822" stroke="#475569" stroke-width="2"/>
+      <rect x="${x-26}" y="${y+10}" width="6" height="14" rx="2" fill="#1e293b" stroke="#475569"/>
+      <rect x="${x+20}" y="${y+10}" width="6" height="14" rx="2" fill="#1e293b" stroke="#475569"/>
+      <rect x="${x-18}" y="${y-22}" width="36" height="18" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>
+      <circle cx="${x-8}" cy="${y-13}" r="3" fill="#67e8f9"/>
+      <circle cx="${x+8}" cy="${y-13}" r="3" fill="#67e8f9"/>
+      <circle cx="${x-12}" cy="${y+1}" r="3.2" fill="${ledFill}" stroke="#94a3b8" stroke-width="0.8"/>
+      <circle cx="${x-4}"  cy="${y+1}" r="3.2" fill="${ledFill}" stroke="#94a3b8" stroke-width="0.8"/>
+      <circle cx="${x+4}"  cy="${y+1}" r="3.2" fill="${ledFill}" stroke="#94a3b8" stroke-width="0.8"/>
+      <circle cx="${x+12}" cy="${y+1}" r="3.2" fill="${ledFill}" stroke="#94a3b8" stroke-width="0.8"/>
+    </g>`;
+}
+
+function escapeXml(s) {
+  return String(s).replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
+}
+
+/* ---------------- Add / Icon picker ---------------- */
+const iconPicker = document.getElementById('iconPicker');
+const iconGrid = document.getElementById('iconGrid');
+let iconPickerCb = null;
+
+function openIconPicker(cb) {
+  iconPickerCb = cb;
+  iconGrid.innerHTML = '';
+  ICONS.forEach(ic => {
+    const b = document.createElement('button');
+    b.textContent = ic;
+    b.addEventListener('click', () => { iconPicker.classList.remove('show'); if (iconPickerCb) iconPickerCb(ic); });
+    iconGrid.appendChild(b);
+  });
+  iconPicker.classList.add('show');
+}
+iconPicker.addEventListener('click', (e) => { if (e.target === iconPicker) iconPicker.classList.remove('show'); });
+
+document.getElementById('addSceneBtn').addEventListener('click', () => {
+  openIconPicker((icon) => {
+    current.scenes.push(newScene({ icon, title:'Scene ' + (current.scenes.length + 1) }));
+    saveStore(); renderEditor();
+  });
+});
+
+document.getElementById('storyTitle').addEventListener('input', (e) => { current.title = e.target.value || 'Untitled Story'; saveStore(); renderLib(); });
+
+/* ---------------- Library ---------------- */
+const libListEl = document.getElementById('libList');
+
+function renderLib() {
+  libListEl.innerHTML = '';
+  const all = [...PRESETS, ...store.stories];
+  if (!all.length) { libListEl.innerHTML = '<div style="font-size:0.78rem;color:var(--steel);padding:6px;">No saved stories yet.</div>'; return; }
+  all.forEach(st => {
+    const row = document.createElement('div'); row.className='lib-item';
+    const name = document.createElement('span');
+    name.className = 'name' + (st.preset ? ' preset' : '');
+    name.textContent = (st.preset ? '⭐ ' : '') + st.title + ' (' + st.scenes.length + ')';
+    name.addEventListener('click', () => loadStory(st));
+    row.appendChild(name);
+    if (!st.preset) {
+      const del = document.createElement('button'); del.className='del'; del.textContent='🗑'; del.title='Delete';
+      del.addEventListener('click', () => {
+        if (!confirm('Delete "' + st.title + '"?')) return;
+        store.stories = store.stories.filter(s => s.id !== st.id);
+        saveStore(); renderLib();
+      });
+      row.appendChild(del);
+    }
+    libListEl.appendChild(row);
+  });
+}
+
+function loadStory(st) {
+  // Deep clone (preset or saved)
+  current = JSON.parse(JSON.stringify(st));
+  if (current.preset) { current.preset = false; current.id = uid(); }   // saving will create a new copy
+  activeIdx = -1; saveStore(); renderEditor(); renderLib();
+  log('· loaded "' + current.title + '"');
+}
+
+document.getElementById('saveBtn').addEventListener('click', () => {
+  // Upsert by id; if id collides with preset, replace with a fresh id
+  if (PRESETS.some(p => p.id === current.id)) current.id = uid();
+  const idx = store.stories.findIndex(s => s.id === current.id);
+  const copy = JSON.parse(JSON.stringify(current));
+  if (idx >= 0) store.stories[idx] = copy; else store.stories.push(copy);
+  saveStore(); renderLib();
+  log('· saved "' + current.title + '"', 'success');
+});
+
+document.getElementById('newBtn').addEventListener('click', () => {
+  current = newStory(); activeIdx = -1; saveStore(); renderEditor(); renderLib();
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(current, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = (current.title || 'story').replace(/\s+/g,'_').toLowerCase() + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+});
+
+const importFile = document.getElementById('importFile');
+document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+importFile.addEventListener('change', (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const o = JSON.parse(r.result);
+      if (!o || !Array.isArray(o.scenes)) throw new Error('not a story');
+      o.id = uid();
+      current = o; activeIdx = -1; saveStore(); renderEditor(); renderLib();
+      log('· imported "' + (o.title || 'story') + '"', 'success');
+    } catch(err) { alert('Import failed: ' + err.message); }
+  };
+  r.readAsText(f);
+  importFile.value = '';
+});
+
+/* ---------------- Playback ---------------- */
+const playBtn  = document.getElementById('playBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const stopBtn  = document.getElementById('stopBtn');
+
+function setPlayUi(state) {
+  playState = state;
+  playBtn.disabled  = (state === 'playing');
+  pauseBtn.disabled = (state === 'idle' || state === 'stopping');
+  stopBtn.disabled  = (state === 'idle');
+  pauseBtn.textContent = (state === 'paused') ? '▶' : '⏸';
+}
+
+function playFromIdx(i) {
+  if (i >= current.scenes.length) { finishPlay(); return; }
+  playPos = i;
+  activeIdx = i;
+  renderEditor();
+  const sc = current.scenes[i];
+  log('▶ scene ' + (i+1) + ': ' + sc.title);
+  driveCmd(sc.drive);
+  fireEffects(sc);
+  pausedSceneStart = performance.now();
+  pausedRemaining = sc.durationMs;
+  scheduleNext(sc.durationMs);
+}
+function scheduleNext(ms) {
+  clearTimeout(playTimer);
+  playTimer = setTimeout(() => {
+    BLE.stopAll();
+    if (playState !== 'playing') return;
+    playFromIdx(playPos + 1);
+  }, ms);
+}
+function finishPlay() {
+  BLE.stopAll();
+  setPlayUi('idle');
+  log('· story finished', 'success');
+  // Leave activeIdx so the last card stays highlighted briefly
+  setTimeout(() => { activeIdx = -1; renderEditor(); }, 600);
+}
+
+playBtn.addEventListener('click', () => {
+  if (playState === 'paused') {
+    setPlayUi('playing');
+    pausedSceneStart = performance.now();
+    scheduleNext(pausedRemaining);
+    // Re-fire drive in case motors stopped on pause
+    if (current.scenes[playPos]) driveCmd(current.scenes[playPos].drive);
+    return;
+  }
+  if (!current.scenes.length) return;
+  setPlayUi('playing');
+  playFromIdx(0);
+});
+pauseBtn.addEventListener('click', () => {
+  if (playState === 'playing') {
+    clearTimeout(playTimer);
+    pausedRemaining = Math.max(0, pausedRemaining - (performance.now() - pausedSceneStart));
+    BLE.stopAll();
+    setPlayUi('paused');
+    log('· paused');
+  } else if (playState === 'paused') {
+    setPlayUi('playing');
+    pausedSceneStart = performance.now();
+    scheduleNext(pausedRemaining);
+    if (current.scenes[playPos]) driveCmd(current.scenes[playPos].drive);
+  }
+});
+stopBtn.addEventListener('click', () => {
+  clearTimeout(playTimer);
+  BLE.stopAll();
+  setPlayUi('idle');
+  activeIdx = -1; renderEditor();
+  log('· stopped', 'warn');
+});
+
+/* ---------------- Print scene cards ---------------- */
+document.getElementById('printBtn').addEventListener('click', () => {
+  const root = document.getElementById('printRoot');
+  root.innerHTML = '';
+  current.scenes.forEach((sc, i) => {
+    const card = document.createElement('div');
+    card.className = 'print-card';
+    card.innerHTML = `
+      <div class="pc-icon">${escapeXml(sc.icon)}</div>
+      <div class="pc-title">${escapeXml(sc.title || '')}</div>
+      <div class="pc-num">Scene ${i+1} / ${current.scenes.length} — ${escapeXml(current.title)}</div>`;
+    root.appendChild(card);
+  });
+  setTimeout(() => window.print(), 80);
+});
+
+/* ---------------- Boot ---------------- */
+document.addEventListener('DOMContentLoaded', () => {
+  if (window.LabLogger) window.LabLogger.mount('#labLogger', { surface: 'Storyteller Lab' });
+  // Restore last edited story if any
+  if (store.currentId) {
+    const found = store.stories.find(s => s.id === store.currentId);
+    if (found) current = JSON.parse(JSON.stringify(found));
+  }
+  renderConnBar();
+  renderEditor();
+  renderLib();
+  setPlayUi('idle');
+  log('· Storyteller Lab ready');
+});
+</script>
+</body>
+</html>
