@@ -173,7 +173,7 @@ To kill duplication after the Maqueen tab landed:
 - **GamePad sub-tab** — duplicate of Maqueen Drive.
 - **Motors sub-tab** — duplicate of Maqueen Servos with the kit picker.
 
-## What's coming next (per [plan.md](plan.md))
+## What's coming next (per [todo.md § 🟢 Now](todo.md#now))
 
 - **Add-on framework** for Gravity sensors and I2C accessories (verb namespace stubbed in firmware).
 - Trilingual UI (EN / AR / FR) — already shipped for docs + workshops; main-app cockpit next.

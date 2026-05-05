@@ -1,6 +1,6 @@
 # Maqueen Lab — Roadmap
 
-> **Single source of truth** for what shipped and what's next. **`docs/next.md` was merged into this file** on 2026-05-04 to kill duplication; that file now redirects here. The "🟢 Now" section at the top is the active to-do (formerly `next.md`); the rest is the historical phase plan.
+> **Single source of truth** for what shipped and what's next. **`docs/next.md` was merged into this file** on 2026-05-04 (then removed in the consolidation pass). The "🟢 Now" section at the top is the active to-do; the rest is the historical phase plan.
 
 ---
 

@@ -14,7 +14,7 @@ The repo also ships:
 - **`docs/`** — User Guide, Pinout, Plan, Schematics, Curriculum + per-lab lesson plans (FR / EN / AR variants of each).
 - **`workshops/`** — printable A4 PDF-grade artifacts: bilingual **manual**, **booklet**, **cheat-cards**, **energizers**, **hub**, plus a kid-attracting **flyer** and **poster** (FR, 8 ans+, comic-book bursts, real QR code → live app, mobile scale-to-fit).
 
-> **Status:** v0.1.61 — Maqueen tab feature-complete; **10 labs** + **Living Twin** + **Cockpit Lab** (10 simulator panels); 🎤 Voice Tour + 🎯 Mission Mode + 🌐 EN/FR/AR i18n on the Twin; draggable cockpit FABs; brand sweep; flyer + poster v2 with QR codes. See [CHANGELOG.md](docs/CHANGELOG.md) for recent work, [plan.md](docs/plan.md) for the original build plan.
+> **Status:** v0.1.61 — Maqueen tab feature-complete; **10 labs** + **Living Twin** + **Cockpit Lab** (10 simulator panels); 🎤 Voice Tour + 🎯 Mission Mode + 🌐 EN/FR/AR i18n on the Twin; draggable cockpit FABs; brand sweep; flyer + poster v2 with QR codes. See [CHANGELOG.md](docs/CHANGELOG.md) for recent work, [todo.md](docs/todo.md) for the active roadmap.
 
 **Live:** https://abourdim.github.io/maqueen-lab/
 
@@ -121,7 +121,7 @@ The **8 Labs** (each connects via the same `js/ble.js`, mounts a pinned right-ra
 
 The pre-commit hook auto-bumps `BUILD_VERSION` **only** when `firmware/v1-maqueen-lib.ts` is in the staged change. Docs-only commits no longer bump the version — the stamp tracks real firmware churn. The `.hex` is **not** auto-compiled; rebuild it in MakeCode and re-flash when the version changes (see the User Guide's "Building the firmware .hex" section).
 
-See [plan.md](docs/plan.md) for the full plan.
+See [todo.md](docs/todo.md) for the active roadmap (or [the original April 2026 build plan](docs/_archive/plan-original-2026-04.md), now historical).
 
 ---
 

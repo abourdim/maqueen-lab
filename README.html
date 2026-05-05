@@ -81,7 +81,7 @@ The repo also ships:
 - **`docs/`** — User Guide, Pinout, Plan, Schematics, Curriculum + per-lab lesson plans (FR / EN / AR variants of each).
 - **`workshops/`** — printable A4 PDF-grade artifacts: bilingual **manual**, **booklet**, **cheat-cards**, **energizers**, **hub**, plus a kid-attracting **flyer** and **poster** (FR, 8 ans+, comic-book bursts, real QR code → live app, mobile scale-to-fit).
 
-> **Status:** v0.1.61 — Maqueen tab feature-complete; **10 labs** + **Living Twin** + **Cockpit Lab** (10 simulator panels); 🎤 Voice Tour + 🎯 Mission Mode + 🌐 EN/FR/AR i18n on the Twin; draggable cockpit FABs; brand sweep; flyer + poster v2 with QR codes. See [CHANGELOG.md](docs/CHANGELOG.md) for recent work, [plan.md](docs/plan.md) for the original build plan.
+> **Status:** v0.1.61 — Maqueen tab feature-complete; **10 labs** + **Living Twin** + **Cockpit Lab** (10 simulator panels); 🎤 Voice Tour + 🎯 Mission Mode + 🌐 EN/FR/AR i18n on the Twin; draggable cockpit FABs; brand sweep; flyer + poster v2 with QR codes. See [CHANGELOG.md](docs/CHANGELOG.md) for recent work, [todo.md](docs/todo.md) for the active roadmap.
 
 **Live:** https://abourdim.github.io/maqueen-lab/
 
@@ -188,7 +188,7 @@ The **8 Labs** (each connects via the same `js/ble.js`, mounts a pinned right-ra
 
 The pre-commit hook auto-bumps `BUILD_VERSION` **only** when `firmware/v1-maqueen-lib.ts` is in the staged change. Docs-only commits no longer bump the version — the stamp tracks real firmware churn. The `.hex` is **not** auto-compiled; rebuild it in MakeCode and re-flash when the version changes (see the User Guide's "Building the firmware .hex" section).
 
-See [plan.md](docs/plan.md) for the full plan.
+See [todo.md](docs/todo.md) for the active roadmap (or [the original April 2026 build plan](docs/_archive/plan-original-2026-04.md), now historical).
 
 ---
 
@@ -218,7 +218,7 @@ Le dépôt fournit aussi :
 - **`docs/`** — Guide utilisateur, Brochage, Plan, Schémas, Curriculum + plans de leçons par labo (variantes FR / EN / AR de chacun).
 - **`workshops/`** — supports imprimables A4 qualité PDF : **manuel** bilingue, **livret**, **cartes mémo**, **animations**, **hub**, plus un **flyer** et un **poster** attractifs pour enfants (FR, 8 ans+, étoiles BD, vrai QR code → app live, mise à l'échelle mobile).
 
-> **État :** v0.1.61 — onglet Maqueen complet ; **10 labos** + **Jumeau Vivant** + **Cockpit Lab** (10 panneaux simulateur) ; 🎤 Visite Guidée + 🎯 Mode Mission + 🌐 i18n EN/FR/AR sur le Jumeau ; FABs cockpit déplaçables ; nettoyage de marque ; flyer + poster v2 avec QR codes. Voir [CHANGELOG.md](docs/CHANGELOG.md) pour les évolutions récentes, [plan.md](docs/plan.md) pour le plan de construction d'origine.
+> **État :** v0.1.61 — onglet Maqueen complet ; **10 labos** + **Jumeau Vivant** + **Cockpit Lab** (10 panneaux simulateur) ; 🎤 Visite Guidée + 🎯 Mode Mission + 🌐 i18n EN/FR/AR sur le Jumeau ; FABs cockpit déplaçables ; nettoyage de marque ; flyer + poster v2 avec QR codes. Voir [CHANGELOG.md](docs/CHANGELOG.md) pour les évolutions récentes, [todo.md](docs/todo.md) pour la feuille de route active.
 
 **En ligne :** https://abourdim.github.io/maqueen-lab/
 
@@ -325,7 +325,7 @@ Les **8 Labs** (chacun se connecte via le même `js/ble.js` et monte un journal 
 
 Le hook pre-commit auto-incrémente `BUILD_VERSION` **uniquement** quand `firmware/v1-maqueen-lib.ts` fait partie du commit. Les commits docs-seuls n'incrémentent plus la version — le tampon suit désormais les vrais changements firmware. Le `.hex` n'est **pas** compilé automatiquement ; reconstruis-le dans MakeCode et reflashe quand la version change (voir la section "Building the firmware .hex" du Guide utilisateur).
 
-Voir [plan.md](docs/plan.md) pour le plan complet.
+Voir [todo.md](docs/todo.md) pour la feuille de route active (ou [le plan de construction d'origine d'avril 2026](docs/_archive/plan-original-2026-04.md), désormais historique).
 
 ---
 
@@ -355,7 +355,7 @@ MIT
 - **`docs/`** — دليل المستخدم، خريطة الأطراف، الخطّة، المخطَّطات، المنهج + خطط دروس لكلّ مختبر (متغيِّرات FR / EN / AR لكلٍّ منها).
 - **`workshops/`** — موادّ A4 قابلة للطباعة بجودة PDF : **دليل** ثنائي اللغة، **كتيِّب**، **بطاقات سريعة**، **منشِّطات**، **مركز**، إضافة إلى **منشور** و**ملصق** جذّابَين للأطفال (FR، 8 سنوات+، انفجارات قصصيّة، QR حقيقيّة → التطبيق المباشر، تحجيم تلقائي على الجوّال).
 
-> **الحالة :** v0.1.61 — تبويب Maqueen مكتمل ؛ **10 مختبرات** + **التوأم الحيّ** + **مختبر قمرة القيادة** (10 لوحات محاكاة) ؛ 🎤 جولة صوتيّة + 🎯 وضع مهمّات + 🌐 i18n إنجليزية/فرنسية/عربية على التوأم ؛ أزرار FAB قابلة للسحب ؛ تحديث العلامة ؛ منشور وملصق v2 مع QR. راجع [CHANGELOG.md](docs/CHANGELOG.md) للتطوّرات الأخيرة، و[plan.md](docs/plan.md) لخطّة البناء الأصليّة.
+> **الحالة :** v0.1.61 — تبويب Maqueen مكتمل ؛ **10 مختبرات** + **التوأم الحيّ** + **مختبر قمرة القيادة** (10 لوحات محاكاة) ؛ 🎤 جولة صوتيّة + 🎯 وضع مهمّات + 🌐 i18n إنجليزية/فرنسية/عربية على التوأم ؛ أزرار FAB قابلة للسحب ؛ تحديث العلامة ؛ منشور وملصق v2 مع QR. راجع [CHANGELOG.md](docs/CHANGELOG.md) للتطوّرات الأخيرة، و[todo.md](docs/todo.md) لخارطة الطريق النشطة.
 
 **مباشر :** https://abourdim.github.io/maqueen-lab/
 
@@ -462,7 +462,7 @@ DFRobot Maqueen Lite v4 (ROB0148) — روبوت تعليمي مبنيّ على 
 
 خطّاف pre-commit يرفع `BUILD_VERSION` تلقائيًّا **فقط** عندما يكون `firmware/v1-maqueen-lib.ts` ضمن التغيير المهيَّأ. لم تعد commits الوثائق وحدها ترفع النسخة — صار الختم يتتبَّع تغييرات البرنامج الثابت الحقيقيّة. ملفّ `.hex` **لا** يُترجَم تلقائيًّا ؛ أعِد بناءه في MakeCode وأعِد الفلش عند تغيير النسخة (انظر قسم "Building the firmware .hex" في دليل المستخدم).
 
-راجع [plan.md](docs/plan.md) للخطّة الكاملة.
+راجع [todo.md](docs/todo.md) لخارطة الطريق النشطة (أو [خطّة البناء الأصليّة من أبريل 2026](docs/_archive/plan-original-2026-04.md)، تاريخيّة الآن).
 
 ---
 

@@ -29,8 +29,8 @@
 2. **[CHANGELOG.md](CHANGELOG.md)** — what shipped, version by version (FR / EN / AR).
 3. **[todo.md](todo.md#now)** — active roadmap (🟢 Now section at top).
 4. **[CUSTOMIZE.md](CUSTOMIZE.md)** — fork checklist (FR / EN / AR).
-5. **[plan.md](plan.md)** — original build plan (historical, kept for reference).
-6. **[../firmware/v2-bare-metal-README.md](../firmware/v2-bare-metal-README.md)** — alternate firmware (extension-free).
+5. **[../firmware/v2-bare-metal-README.md](../firmware/v2-bare-metal-README.md)** — alternate firmware (extension-free).
+6. _Archived: [original April 2026 build plan](_archive/plan-original-2026-04.md) (historical)._
 
 ## 💼 I'm the Etsy seller (you)
 
@@ -46,13 +46,12 @@
 |---|:-:|:-:|:-:|
 | README | ✅ | ✅ | ✅ |
 | CHANGELOG | ✅ | ✅ | ✅ |
-| CUSTOMIZE | ✅ | ✅ | ✅ |
-| todo | ✅ | ✅ | ✅ |
+| CUSTOMIZE | ✅ | _archived_ | _archived_ |
+| todo | ✅ | _archived_ | _archived_ |
 | guide | ✅ | — | — |
 | pinout | ✅ | — | — |
 | curriculum | ✅ | — | — |
 | Lessons (10) | ✅ | — | — |
-| plan (historical) | ✅ | — | — |
 
 User-facing docs (guide / pinout / curriculum / lessons) currently EN-only. Translation is on the wishlist — see [todo.md](todo.md#now).
 
@@ -70,12 +69,10 @@ maqueen-lab/
 │   ├── pinout.md            ← hardware ref
 │   ├── curriculum.md        ← teacher master map
 │   ├── lessons/*.md         ← 10 lesson plans (one per Lab)
-│   ├── CHANGELOG.{md,fr.md,ar.md}     ← release notes
-│   ├── CUSTOMIZE.{md,fr.md,ar.md}     ← fork checklist
-│   ├── todo.{md,fr.md,ar.md}          ← active roadmap (incl. former next.md)
-│   ├── plan.md              ← historical build plan (SHIPPED)
-│   ├── next.md              ← redirect → todo.md
-│   └── _archive/            ← old session notes / dead docs
+│   ├── CHANGELOG.{md,fr.md,ar.md}     ← release notes (3 langs — user-facing)
+│   ├── CUSTOMIZE.md         ← fork checklist (EN — contributor-only)
+│   ├── todo.md              ← active roadmap (EN — contributor-only)
+│   └── _archive/            ← session notes, original plan, archived FR/AR translations
 │
 ├── etsy-package/
 │   ├── README.md            ← package layout

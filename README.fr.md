@@ -14,7 +14,7 @@ Le dépôt fournit aussi :
 - **`docs/`** — Guide utilisateur, Brochage, Plan, Schémas, Curriculum + plans de leçons par labo (variantes FR / EN / AR de chacun).
 - **`workshops/`** — supports imprimables A4 qualité PDF : **manuel** bilingue, **livret**, **cartes mémo**, **animations**, **hub**, plus un **flyer** et un **poster** attractifs pour enfants (FR, 8 ans+, étoiles BD, vrai QR code → app live, mise à l'échelle mobile).
 
-> **État :** v0.1.61 — onglet Maqueen complet ; **10 labos** + **Jumeau Vivant** + **Cockpit Lab** (10 panneaux simulateur) ; 🎤 Visite Guidée + 🎯 Mode Mission + 🌐 i18n EN/FR/AR sur le Jumeau ; FABs cockpit déplaçables ; nettoyage de marque ; flyer + poster v2 avec QR codes. Voir [CHANGELOG.md](docs/CHANGELOG.md) pour les évolutions récentes, [plan.md](docs/plan.md) pour le plan de construction d'origine.
+> **État :** v0.1.61 — onglet Maqueen complet ; **10 labos** + **Jumeau Vivant** + **Cockpit Lab** (10 panneaux simulateur) ; 🎤 Visite Guidée + 🎯 Mode Mission + 🌐 i18n EN/FR/AR sur le Jumeau ; FABs cockpit déplaçables ; nettoyage de marque ; flyer + poster v2 avec QR codes. Voir [CHANGELOG.md](docs/CHANGELOG.md) pour les évolutions récentes, [todo.md](docs/todo.md) pour la feuille de route active.
 
 **En ligne :** https://abourdim.github.io/maqueen-lab/
 
@@ -121,7 +121,7 @@ Les **8 Labs** (chacun se connecte via le même `js/ble.js` et monte un journal 
 
 Le hook pre-commit auto-incrémente `BUILD_VERSION` **uniquement** quand `firmware/v1-maqueen-lib.ts` fait partie du commit. Les commits docs-seuls n'incrémentent plus la version — le tampon suit désormais les vrais changements firmware. Le `.hex` n'est **pas** compilé automatiquement ; reconstruis-le dans MakeCode et reflashe quand la version change (voir la section "Building the firmware .hex" du Guide utilisateur).
 
-Voir [plan.md](docs/plan.md) pour le plan complet.
+Voir [todo.md](docs/todo.md) pour la feuille de route active (ou [le plan de construction d'origine d'avril 2026](docs/_archive/plan-original-2026-04.md), désormais historique).
 
 ---
 
