@@ -5187,14 +5187,8 @@ aside.log-rail {
   display: flex;
   flex-direction: column;
   background: var(--card-bg, #0f1e35);
-  /* Rail anchored to the LEFT side of the layout (was right). order:-1
-     makes the flex shell render the rail FIRST, before .app. Border +
-     shadow flipped so the visual depth-cue (shadow extends RIGHT into
-     the main content) matches a left-side panel. */
-  order: -1;
-  border-right: 1px solid var(--border, #1d3556);
-  border-left: none;
-  box-shadow: 10px 0 28px rgba(0, 0, 0, 0.35);
+  border-left: 1px solid var(--border, #1d3556);
+  box-shadow: -10px 0 28px rgba(0, 0, 0, 0.35);
   z-index: 50;
   /* Internal scroll if both CONNECT + LOG don't fit in viewport */
   overflow: hidden;
@@ -5476,10 +5470,7 @@ aside.log-rail .log-card #log {
    hover/drag so it doesn't compete with the rail border. */
 .log-rail-handle {
   position: absolute;
-  /* Rail is now on the LEFT side of the layout — its drag handle moves
-     to the RIGHT edge of the rail (which is the inner edge facing main). */
-  right: -4px;
-  left: auto;
+  left: -4px;
   top: 0;
   bottom: 0;
   width: 8px;
@@ -5500,8 +5491,7 @@ aside.log-rail .log-card #log {
 }
 .log-rail-handle.dragging {
   width: 10px;
-  right: -5px;
-  left: auto;
+  left: -5px;
 }
 
 /* Collapse / expand chevron — KID-FRIENDLY: big enough to spot,
@@ -5512,11 +5502,7 @@ aside.log-rail .log-card #log {
   position: fixed;
   top: 50%;
   transform: translateY(-50%);
-  /* Rail is on the LEFT now — collapse tab sits on the rail's RIGHT
-     edge (which is the inner edge facing main). var(--log-rail-w) is
-     the rail width; left = rail width = right edge of rail. */
-  left: var(--log-rail-w, 380px);
-  right: auto;
+  right: var(--log-rail-w, 380px);
   z-index: 100;
   width: 26px;
   height: 72px;
@@ -5613,8 +5599,7 @@ body.rail-collapsed aside.log-rail {
   display: none;
 }
 body.rail-collapsed .log-rail-collapse-btn {
-  left: 0;
-  right: auto;
+  right: 0;
 }
 
 .mq-copilot-btn { color: #38bdf8; border-color: rgba(56,189,248,0.4); }

@@ -300,17 +300,14 @@
 
     function paint() {
       const collapsed = document.body.classList.contains('rail-collapsed');
-      // Rail moved to LEFT side of layout (2026-05-05). Chevron points in
-      // the direction the rail will MOVE on click:
-      //   expanded   → click collapses → rail slides LEFT off-screen → '‹'
-      //   collapsed  → click expands   → rail slides RIGHT into view  → '›'
-      // (Was reversed when rail lived on the right.)
-      chev.textContent = collapsed ? '›' : '‹';
+      // ‹ when expanded (click to collapse → arrow points right-to-left)
+      // › when collapsed (click to expand → arrow points left-to-right)
+      chev.textContent = collapsed ? '‹' : '›';
       const linked = btn.classList.contains('is-connected');
       const linkTxt = linked ? ' • BLE linked' : ' • BLE offline';
       btn.title = (collapsed
-        ? 'Expand the left rail (CONNECT, sensors, log)'
-        : 'Collapse the left rail to free up width for the main app')
+        ? 'Expand the right rail (CONNECT, sensors, log)'
+        : 'Collapse the right rail to free up width for the main app')
         + linkTxt;
     }
 
