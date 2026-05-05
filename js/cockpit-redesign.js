@@ -368,6 +368,10 @@
     const KEY = storageKey || ('mq.fab.' + el.id);
     const PAD = 6;  // keep this many px from viewport edges
     const DRAG_THRESHOLD = 8;
+    // Approx vertical reach the fan needs above (or below) the mascot when
+    // it's open. 4 buttons * 64 px + 3 * 12 px gap + 12 px clearance ≈ 280.
+    // We round up so flipping triggers a hair earlier than a literal clip.
+    const FAN_REACH = 290;
     let dragging = false;
     let startX = 0, startY = 0;
     let elStartX = 0, elStartY = 0;
@@ -383,6 +387,20 @@
       ];
     }
 
+    // Decide which direction the fan should open from the mascot's CURRENT
+    // top-edge position. Default = up (the historical layout). If there's
+    // not enough room above for the fan, flip to open downward. We toggle a
+    // class on the hub; CSS rewrites the fan's anchor + stagger order.
+    function updateFanDirection(yTopApprox) {
+      const r = el.getBoundingClientRect();
+      // Use the most reliable measure of the mascot's top:
+      //  - During drag we know yTopApprox from the math
+      //  - Outside drag, fall back to the actual rect
+      const top = (typeof yTopApprox === 'number') ? yTopApprox : r.top;
+      const flip = top < FAN_REACH;     // not enough headroom → flip down
+      el.classList.toggle('mq-fan-flip', flip);
+    }
+
     function applyPos(x, y) {
       const [cx, cy] = clamp(x, y);
       // Switch from CSS-corner positioning (bottom/right/left) to absolute
@@ -391,6 +409,7 @@
       el.style.top    = cy + 'px';
       el.style.right  = 'auto';
       el.style.bottom = 'auto';
+      updateFanDirection(cy);
     }
 
     function savePos(x, y) {
@@ -473,7 +492,14 @@
     window.addEventListener('resize', () => {
       const r = el.getBoundingClientRect();
       if (r.left || r.top) applyPos(r.left, r.top);
+      else updateFanDirection();   // still re-evaluate flip on resize
     });
+
+    // Initial flip-direction evaluation for the default (un-dragged)
+    // position. Covers the case where the viewport is very short and the
+    // default bottom-right anchor still doesn't leave enough headroom for
+    // the fan to open upward.
+    requestAnimationFrame(() => updateFanDirection());
   }
 
   // ---- init --------------------------------------------------
