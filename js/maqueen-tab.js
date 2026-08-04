@@ -3919,12 +3919,21 @@
     const a = document.querySelector('.tab-btn.active');
     return a && a.getAttribute('data-page') === 'maqueen';
   }
+  // Which Maqueen sub-tab (Drive/Servos/LEDs/Distance/Line/IR/…) is
+  // currently visible. Auto-polling sensors the user isn't looking at
+  // just adds BLE traffic that competes with whatever IS active (drive
+  // commands, servo sweeps) — a real contributor to BLE congestion.
+  function activeSubTab() {
+    const p = document.querySelector('.mq-sub-page.mq-sub-active');
+    return p ? p.dataset.mqSub : null;
+  }
   function restartDistAuto() {
     const auto = document.getElementById('mqDistAuto');
     if (distAutoTimer) { clearInterval(distAutoTimer); distAutoTimer = null; }
-    // Only re-arm if Maqueen tab is active AND we're connected. Otherwise
-    // initTabGate / the disconnected handler owns lifecycle.
-    if (auto && auto.checked && maqueenTabActive()
+    // Only re-arm if Maqueen tab AND the Distance sub-tab are both active,
+    // and we're connected. Otherwise initTabGate / the disconnected
+    // handler owns lifecycle.
+    if (auto && auto.checked && maqueenTabActive() && activeSubTab() === 'ultrasonic'
         && window.bleScheduler && window.bleScheduler.isConnected()) {
       distAutoTimer = setInterval(pollDist, distRateMs);
     }
@@ -4122,9 +4131,9 @@
   function restartLineAuto() {
     const auto = document.getElementById('mqLineAuto');
     if (lineAutoTimer) { clearInterval(lineAutoTimer); lineAutoTimer = null; }
-    // Same gate as restartDistAuto — don't poll from inactive tabs or
-    // when disconnected.
-    if (auto && auto.checked && maqueenTabActive()
+    // Same gate as restartDistAuto — don't poll from an inactive sub-tab
+    // or when disconnected.
+    if (auto && auto.checked && maqueenTabActive() && activeSubTab() === 'lines'
         && window.bleScheduler && window.bleScheduler.isConnected()) {
       lineAutoTimer = setInterval(pollLine, lineRateMs);
     }
@@ -4542,6 +4551,14 @@
       buttons.forEach(b => b.classList.toggle('mq-active',     b.dataset.mqTarget === target));
       anatomyParts.forEach(g => g.classList.toggle('mq-anat-active', g.dataset.mqTarget === target));
       try { localStorage.setItem('maqueen.subTab', target); } catch {}
+      // Re-arm/disarm auto-polling for the sensor sub-tab that just
+      // became (in)visible — no point spending BLE bandwidth on DIST?/
+      // LINE? polls for a panel the user isn't looking at while driving
+      // or sweeping servos.
+      if (typeof restartDistAuto === 'function') restartDistAuto();
+      if (typeof restartLineAuto === 'function') restartLineAuto();
+      if (typeof refreshDistOrb  === 'function') refreshDistOrb();
+      if (typeof refreshLineOrb  === 'function') refreshLineOrb();
     }
     // Material-style click ripple — set CSS vars to the click point so
     // the ::after radial gradient blooms from where the user pressed.
