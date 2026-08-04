@@ -134,20 +134,24 @@
   }
 
   let btn;
+  let lastState = 'off';
   function paint(state) {
+    lastState = state;
     if (!btn) return;
+    const t = window.t;
     if (state === 'denied') {
       btn.textContent = '📱 ❌';
-      btn.title = 'Motion permission denied — enable in Settings → Safari → Motion & Orientation Access.';
+      btn.title = t ? t('tilt_denied_title') : 'Motion permission denied — enable in Settings → Safari → Motion & Orientation Access.';
       btn.classList.remove('mq-tilt-on');
       return;
     }
     btn.classList.toggle('mq-tilt-on', state === 'on');
-    btn.textContent = state === 'on' ? '📱 ON' : '📱 tilt';
+    btn.textContent = state === 'on' ? `📱 ${t ? t('state_on') : 'ON'}` : `📱 ${t ? t('mode_tilt') : 'tilt'}`;
     btn.title = state === 'on'
-      ? 'Tilt the phone to drive. Click to disable.'
-      : 'Tilt-to-drive: click and tilt your phone like a steering wheel.';
+      ? (t ? t('tilt_on_title') : 'Tilt the phone to drive. Click to disable.')
+      : (t ? t('tilt_off_title') : 'Tilt-to-drive: click and tilt your phone like a steering wheel.');
   }
+  document.addEventListener('langchange', () => paint(lastState));
 
   function inject() {
     const macroBar = document.querySelector('.mq-macro-bar');

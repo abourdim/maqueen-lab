@@ -140,12 +140,14 @@
   function paint() {
     if (!btn) return;
     btn.classList.toggle('mq-voice-on', listening);
-    btn.textContent = listening ? '🎙 ON' : '🎙 voice';
+    const t = window.t;
+    btn.textContent = listening ? `🎙 ${t ? t('state_on') : 'ON'}` : `🎙 ${t ? t('mode_voice') : 'voice'}`;
     btn.title = listening
-      ? 'Listening… try "forward", "stop", "spin left", "faster"'
-      : 'Voice control: click and grant mic permission';
+      ? (t ? t('voice_listening_title') : 'Listening… try "forward", "stop", "spin left", "faster"')
+      : (t ? t('voice_off_title') : 'Voice control: click and grant mic permission');
     try { localStorage.setItem(KEY_ENABLED, listening ? '1' : '0'); } catch {}
   }
+  document.addEventListener('langchange', paint);
 
   function inject() {
     // Park the toggle in the Drive sub-tab's macro bar (next to Record/

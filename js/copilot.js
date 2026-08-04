@@ -62,11 +62,13 @@
     const btn = document.getElementById('mqCoPilotBtn');
     if (!btn) return;
     btn.classList.toggle('mq-copilot-on', on);
-    btn.textContent = on ? '👯 ON' : '👯 co-pilot';
+    const t = window.t;
+    btn.textContent = on ? `👯 ${t ? t('state_on') : 'ON'}` : `👯 ${t ? t('mode_copilot') : 'co-pilot'}`;
     btn.title = on
-      ? 'Co-Pilot ON — Player 1: W/S (throttle), Player 2: J/L (steer). Both must press to drive.'
-      : 'Co-Pilot Mode — split keyboard between two kids.';
+      ? (t ? t('copilot_on_title') : 'Co-Pilot ON — Player 1: W/S (throttle), Player 2: J/L (steer). Both must press to drive.')
+      : (t ? t('copilot_off_title') : 'Co-Pilot Mode — split keyboard between two kids.');
   }
+  document.addEventListener('langchange', paintBtn);
 
   function setOn(v) {
     on = !!v;

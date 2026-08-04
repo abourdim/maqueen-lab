@@ -114,12 +114,14 @@
     const btn = document.getElementById('mqWhistleBtn');
     if (!btn) return;
     btn.classList.toggle('mq-whistle-on', on);
-    btn.textContent = on ? '🐕 ON' : '🐕 whistle';
+    const t = window.t;
+    btn.textContent = on ? `🐕 ${t ? t('state_on') : 'ON'}` : `🐕 ${t ? t('mode_whistle') : 'whistle'}`;
     btn.title = on
-      ? 'Whistle joystick: high=forward · mid=left · low=right · very low=reverse · silence=stop'
-      : 'Whistle Joystick — pilot the robot like Lassie';
+      ? (t ? t('whistle_on_title') : 'Whistle joystick: high=forward · mid=left · low=right · very low=reverse · silence=stop')
+      : (t ? t('whistle_off_title') : 'Whistle Joystick — pilot the robot like Lassie');
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch {}
   }
+  document.addEventListener('langchange', paintBtn);
 
   function init() {
     const macroBar = document.querySelector('.mq-macro-bar');

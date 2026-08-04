@@ -757,51 +757,59 @@
   // Per-kit servo metadata: labels for S1/S2 and 4 quick presets.
   const KITS = {
     base: {
-      name: 'generic',
-      s1Label: 'S1', s2Label: 'S2',
+      name: 'generic', nameKey: 'kit_name_generic',
+      s1Label: 'S1', s2Label: 'S2', s1Key: 'kit_s1', s2Key: 'kit_s2',
       presets: [
-        { label: '0°', s1: 0,   s2: 0   },
-        { label: '90°',s1: 90,  s2: 90  },
-        { label: '180°', s1: 180, s2: 180 },
+        { label: '0°', key: 'preset_0deg', s1: 0,   s2: 0   },
+        { label: '90°',key: 'preset_90deg', s1: 90,  s2: 90  },
+        { label: '180°', key: 'preset_180deg', s1: 180, s2: 180 },
       ],
     },
     forklift: {
-      name: 'Forklift',
-      s1Label: 'Lift', s2Label: 'Tilt',
+      name: 'Forklift', nameKey: 'kit_name_forklift',
+      s1Label: 'Lift', s2Label: 'Tilt', s1Key: 'kit_lift', s2Key: 'kit_tilt',
       presets: [
-        { label: '⬇ Down',   s1: 30,  s2: 90 },
-        { label: '🚚 Carry', s1: 110, s2: 75 },
-        { label: '⬆ Lift',   s1: 170, s2: 90 },
+        { label: '⬇ Down',   key: 'preset_down', s1: 30,  s2: 90 },
+        { label: '🚚 Carry', key: 'preset_carry', s1: 110, s2: 75 },
+        { label: '⬆ Lift',   key: 'preset_lift', s1: 170, s2: 90 },
       ],
     },
     loader: {
-      name: 'Loader',
-      s1Label: 'Arm', s2Label: 'Bucket',
+      name: 'Loader', nameKey: 'kit_name_loader',
+      s1Label: 'Arm', s2Label: 'Bucket', s1Key: 'kit_arm', s2Key: 'kit_bucket',
       presets: [
-        { label: '⛏ Scoop',  s1: 30,  s2: 30  },
-        { label: '🚛 Carry', s1: 100, s2: 60  },
-        { label: '🪣 Dump',  s1: 150, s2: 170 },
+        { label: '⛏ Scoop',  key: 'preset_scoop', s1: 30,  s2: 30  },
+        { label: '🚛 Carry', key: 'preset_carry', s1: 100, s2: 60  },
+        { label: '🪣 Dump',  key: 'preset_dump', s1: 150, s2: 170 },
       ],
     },
     beetle: {
-      name: 'Beetle gripper',
-      s1Label: 'Arm', s2Label: 'Grip',
+      name: 'Beetle gripper', nameKey: 'kit_name_beetle',
+      s1Label: 'Arm', s2Label: 'Grip', s1Key: 'kit_arm', s2Key: 'kit_grip',
       presets: [
-        { label: '🤲 Open',  s1: 90,  s2: 30  },
-        { label: '✊ Close', s1: 90,  s2: 150 },
-        { label: '⬆ Lift',  s1: 150, s2: 150 },
+        { label: '🤲 Open',  key: 'preset_open', s1: 90,  s2: 30  },
+        { label: '✊ Close', key: 'preset_close', s1: 90,  s2: 150 },
+        { label: '⬆ Lift',  key: 'preset_lift', s1: 150, s2: 150 },
       ],
     },
     push: {
-      name: 'Push / bulldozer',
-      s1Label: 'Blade', s2Label: '—',
+      name: 'Push / bulldozer', nameKey: 'kit_name_push',
+      s1Label: 'Blade', s2Label: '—', s1Key: 'kit_blade', s2Key: null,
       presets: [
-        { label: '⬇ Down', s1: 30,  s2: 90 },
-        { label: '↔ Mid',  s1: 90,  s2: 90 },
-        { label: '⬆ Up',   s1: 160, s2: 90 },
+        { label: '⬇ Down', key: 'preset_down', s1: 30,  s2: 90 },
+        { label: '↔ Mid',  key: 'preset_mid', s1: 90,  s2: 90 },
+        { label: '⬆ Up',   key: 'preset_up', s1: 160, s2: 90 },
       ],
     },
   };
+  function kitName(kit) { return window.t ? window.t(kit.nameKey) : kit.name; }
+  function kitS1(kit) { return window.t ? window.t(kit.s1Key) : kit.s1Label; }
+  function kitS2(kit) { return kit.s2Key ? (window.t ? window.t(kit.s2Key) : kit.s2Label) : kit.s2Label; }
+  function presetLabel(p) {
+    if (!window.t) return p.label;
+    const emoji = (p.label.match(/^\S+\s/) || [''])[0];
+    return emoji + window.t(p.key);
+  }
 
   let currentKit = 'base';
 
@@ -848,9 +856,9 @@
     const kit = KITS[kitKey] || KITS.base;
     currentKit = kitKey;
     updateAnatomyKit(kitKey);
-    document.getElementById('mqServosKitName').textContent = `(${kit.name})`;
-    document.getElementById('mqS1Label').textContent = kit.s1Label;
-    document.getElementById('mqS2Label').textContent = kit.s2Label;
+    document.getElementById('mqServosKitName').textContent = `(${kitName(kit)})`;
+    document.getElementById('mqS1Label').textContent = kitS1(kit);
+    document.getElementById('mqS2Label').textContent = kitS2(kit);
     const presetEl = document.getElementById('mqServoPresets');
     presetEl.innerHTML = '';
     // Cleanup: for the Base (generic) kit, the 3 default presets
@@ -864,7 +872,7 @@
     presetEl.style.display = 'flex';
     kit.presets.forEach(p => {
       const b = document.createElement('button');
-      b.textContent = p.label;
+      b.textContent = presetLabel(p);
       b.style.cssText = 'flex:1; min-width:80px; padding:8px 6px; background:#0a1628; color:#00d4ff; border:1px solid #00d4ff; border-radius:6px; cursor:pointer; font-size:11px;';
       b.addEventListener('click', () => {
         // Route through the slider 'input' event so initServos's setAngle
@@ -879,6 +887,7 @@
     });
     try { localStorage.setItem('maqueen.kit', kitKey); } catch {}
   }
+  document.addEventListener('langchange', () => applyKit(currentKit));
 
   function initServos() {
     const s1 = document.getElementById('mqS1Slider');

@@ -49,14 +49,16 @@
   function paint() {
     if (!listenBtnEl) return;
     listenBtnEl.classList.toggle('mq-claude-on', on);
+    const t = window.t;
     listenBtnEl.textContent = on
-      ? (listening ? '🤖💬 LISTENING' : '🤖💬 ON')
-      : '🤖💬 chat';
+      ? (listening ? `🤖💬 ${t ? t('listening_label') : 'LISTENING'}` : `🤖💬 ${t ? t('state_on') : 'ON'}`)
+      : `🤖💬 ${t ? t('mode_chat') : 'chat'}`;
     listenBtnEl.title = on
-      ? 'Conversational mode ON — say "Hey Maqueen, [request]"'
-      : 'Talk to Claude → robot acts. Needs Claude API key in localStorage.maqueen.claudeKey.';
+      ? (t ? t('chat_on_title') : 'Conversational mode ON — say "Hey Maqueen, [request]"')
+      : (t ? t('chat_off_title') : 'Talk to Claude → robot acts. Needs Claude API key in localStorage.maqueen.claudeKey.');
     try { localStorage.setItem(KEY_ENABLED, on ? '1' : '0'); } catch {}
   }
+  document.addEventListener('langchange', paint);
 
   async function callClaude(userText) {
     let key = getKey();

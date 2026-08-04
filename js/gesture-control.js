@@ -209,12 +209,14 @@
     const btn = document.getElementById('mqGestureBtn');
     if (!btn) return;
     btn.classList.toggle('mq-gesture-on', on);
-    btn.textContent = on ? '👋 ON' : '👋 hands';
+    const t = window.t;
+    btn.textContent = on ? `👋 ${t ? t('state_on') : 'ON'}` : `👋 ${t ? t('mode_hands') : 'hands'}`;
     btn.title = on
-      ? 'Hand gesture control ON — wave at the webcam to drive'
-      : 'Gesture control: webcam tracks hand pose → drive commands';
+      ? (t ? t('gesture_on_title') : 'Hand gesture control ON — wave at the webcam to drive')
+      : (t ? t('gesture_off_title') : 'Gesture control: webcam tracks hand pose → drive commands');
     try { localStorage.setItem(KEY, on ? '1' : '0'); } catch {}
   }
+  document.addEventListener('langchange', paintBtn);
 
   function inject() {
     const macroBar = document.querySelector('.mq-macro-bar');
