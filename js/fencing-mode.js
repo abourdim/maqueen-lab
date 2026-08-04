@@ -156,14 +156,14 @@
     sb.innerHTML = `
       <div style="display:flex; align-items:center; gap:14px; justify-content:center; flex-wrap:wrap;">
         <span style="font-size:20px;">🤺</span>
-        <span style="font-weight:700; color:#ef4444;">FENCING DUEL</span>
+        <span style="font-weight:700; color:#ef4444;" data-i18n="fencing_title">FENCING DUEL</span>
         <div style="text-align:center;">
-          <div style="font-size:11px; color:#4ade80; font-weight:700;">YOU</div>
+          <div style="font-size:11px; color:#4ade80; font-weight:700;" data-i18n="fencing_you">YOU</div>
           <div id="mqFencingMine" style="font-family:JetBrains Mono, monospace; font-size:36px; color:#4ade80; font-weight:700; min-width:60px;">0</div>
         </div>
-        <div style="font-size:24px; opacity:0.5;">vs</div>
+        <div style="font-size:24px; opacity:0.5;" data-i18n="fencing_vs">vs</div>
         <div style="text-align:center;">
-          <div style="font-size:11px; color:#ef4444; font-weight:700;">OPPONENT</div>
+          <div style="font-size:11px; color:#ef4444; font-weight:700;" data-i18n="fencing_opponent">OPPONENT</div>
           <div id="mqFencingTheirs" style="font-family:JetBrains Mono, monospace; font-size:36px; color:#ef4444; font-weight:700; min-width:60px;">0</div>
         </div>
       </div>

@@ -150,15 +150,15 @@
     panel.innerHTML = `
       <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap;">
         <span style="font-size:18px;">🐛</span>
-        <span style="font-weight:700; color:#ef4444;">FUZZING PLAYGROUND</span>
+        <span style="font-weight:700; color:#ef4444;" data-i18n="fuzz_title">FUZZING PLAYGROUND</span>
         <span style="font-size:11px; color:#94a3b8;" data-i18n="fuzz_subtitle">— bug bounty for kid hackers</span>
-        <span style="margin-left:auto; font-size:11px;">score: <b id="mqFuzzScore" style="color:#fbbf24;">0</b></span>
+        <span style="margin-left:auto; font-size:11px;"><span data-i18n="fuzz_score_label">score:</span> <b id="mqFuzzScore" style="color:#fbbf24;">0</b></span>
       </div>
       <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-        <button id="mqFuzzAtk1" type="button" style="padding:6px 12px; background:transparent; color:#ef4444; border:1px solid #ef4444; border-radius:6px; cursor:pointer; font-family:inherit; font-size:11px;" data-i18n="fuzz_btn_random">🎯 Random Bytes Cannon</button>
-        <button id="mqFuzzAtk2" type="button" style="padding:6px 12px; background:transparent; color:#fbbf24; border:1px solid #fbbf24; border-radius:6px; cursor:pointer; font-family:inherit; font-size:11px;">🧬 Verb Mutator</button>
-        <button id="mqFuzzAtk3" type="button" style="padding:6px 12px; background:transparent; color:#38bdf8; border:1px solid #38bdf8; border-radius:6px; cursor:pointer; font-family:inherit; font-size:11px;">⚡ Replay Storm</button>
-        <button id="mqFuzzHealth" type="button" style="padding:6px 12px; background:transparent; color:#4ade80; border:1px solid #4ade80; border-radius:6px; cursor:pointer; font-family:inherit; font-size:11px;">💓 Health Check</button>
+        <button id="mqFuzzAtk1" type="button" style="padding:6px 12px; background:transparent; color:#ef4444; border:1px solid #ef4444; border-radius:6px; cursor:pointer; font-family:inherit; font-size:11px;">🎯 <span data-i18n="fuzz_btn_random">Random Bytes Cannon</span></button>
+        <button id="mqFuzzAtk2" type="button" style="padding:6px 12px; background:transparent; color:#fbbf24; border:1px solid #fbbf24; border-radius:6px; cursor:pointer; font-family:inherit; font-size:11px;">🧬 <span data-i18n="fuzz_btn_mutator">Verb Mutator</span></button>
+        <button id="mqFuzzAtk3" type="button" style="padding:6px 12px; background:transparent; color:#38bdf8; border:1px solid #38bdf8; border-radius:6px; cursor:pointer; font-family:inherit; font-size:11px;">⚡ <span data-i18n="fuzz_btn_replay">Replay Storm</span></button>
+        <button id="mqFuzzHealth" type="button" style="padding:6px 12px; background:transparent; color:#4ade80; border:1px solid #4ade80; border-radius:6px; cursor:pointer; font-family:inherit; font-size:11px;">💓 <span data-i18n="fuzz_btn_health">Health Check</span></button>
       </div>
       <div id="mqFuzzLog" style="max-height:160px; overflow-y:auto; padding:8px; background:#000; border-radius:6px; border:1px solid #1f2a44;"></div>
       <div style="margin-top:8px; font-size:10px; color:#94a3b8; opacity:0.7;" data-i18n="fuzz_cap_note">

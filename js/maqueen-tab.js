@@ -1594,11 +1594,14 @@
         else            pR.setAttribute('d', 'M 100 30 L 200 30');
       }
     }
+    function stateText(on) {
+      return window.t ? window.t(on ? 'state_on' : 'state_off') : (on ? 'ON' : 'OFF');
+    }
     function updateLed(idx, on) {
       const dome = idx === '0' ? domeL : domeR;
       const lbl = stateLabel(idx);
       setDomeOn(dome, '#facc15', on);
-      if (lbl) lbl.textContent = on ? 'ON' : 'OFF';
+      if (lbl) lbl.textContent = stateText(on);
       const verb = `LED:${idx},${on ? 1 : 0}`;
       if (tape) tape.textContent = verb;
       ledOn[idx] = on;
@@ -1606,6 +1609,12 @@
       try { mqAnat.led(+idx, on); } catch {}
       send(verb);
     }
+    document.addEventListener('langchange', () => {
+      const lblL = stateLabel('0');
+      const lblR = stateLabel('1');
+      if (lblL) lblL.textContent = stateText(ledOn['0']);
+      if (lblR) lblR.textContent = stateText(ledOn['1']);
+    });
     updateLedScope();
     btns.forEach(btn => {
       btn.addEventListener('click', () => {

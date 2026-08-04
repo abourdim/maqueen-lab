@@ -30,14 +30,17 @@
   // 'keys' has no underlying toggle (it's the default when no input
   // mode is active). Selecting 'keys' just turns off whatever's on.
   const MODES = [
-    { id: 'keys',     label: '⌨️ keys',     btnId: null,           color: '#94a3b8' },
-    { id: 'voice',    label: '🎙 voice',    btnId: 'mqVoiceBtn',   color: '#c084fc' },
-    { id: 'tilt',     label: '📱 tilt',     btnId: 'mqTiltBtn',    color: '#fbbf24' },
-    { id: 'hands',    label: '👋 hands',    btnId: 'mqGestureBtn', color: '#22d3ee' },
-    { id: 'whistle',  label: '🐕 whistle',  btnId: 'mqWhistleBtn', color: '#fbbf24' },
-    { id: 'chat',     label: '🤖 chat',     btnId: 'mqClaudeBtn',  color: '#38bdf8' },
-    { id: 'copilot',  label: '👯 co-pilot', btnId: 'mqCoPilotBtn', color: '#38bdf8' },
+    { id: 'keys',     icon: '⌨️', i18nKey: 'mode_keys',    label: 'keys',     btnId: null,           color: '#94a3b8' },
+    { id: 'voice',    icon: '🎙', i18nKey: 'mode_voice',   label: 'voice',    btnId: 'mqVoiceBtn',   color: '#c084fc' },
+    { id: 'tilt',     icon: '📱', i18nKey: 'mode_tilt',    label: 'tilt',     btnId: 'mqTiltBtn',    color: '#fbbf24' },
+    { id: 'hands',    icon: '👋', i18nKey: 'mode_hands',   label: 'hands',    btnId: 'mqGestureBtn', color: '#22d3ee' },
+    { id: 'whistle',  icon: '🐕', i18nKey: 'mode_whistle', label: 'whistle',  btnId: 'mqWhistleBtn', color: '#fbbf24' },
+    { id: 'chat',     icon: '🤖', i18nKey: 'mode_chat',    label: 'chat',     btnId: 'mqClaudeBtn',  color: '#38bdf8' },
+    { id: 'copilot',  icon: '👯', i18nKey: 'mode_copilot', label: 'co-pilot', btnId: 'mqCoPilotBtn', color: '#38bdf8' },
   ];
+  function modeLabel(m) {
+    return window.t ? window.t(m.i18nKey) : m.label;
+  }
 
   // Buttons that are NOT input modes — hidden from the macro bar by
   // mode-dial, surfaced again later by the Lab drawer.
@@ -105,7 +108,8 @@
     dialEl.className = 'mq-mode-dial';
     const label = document.createElement('span');
     label.className = 'mq-mode-dial-label';
-    label.textContent = 'INPUT';
+    label.id = 'mqModeDialLabel';
+    label.textContent = window.t ? window.t('input_label') : 'INPUT';
     dialEl.appendChild(label);
     MODES.forEach(m => {
       const pill = document.createElement('button');
@@ -113,8 +117,8 @@
       pill.className = 'mq-mode-pill';
       pill.dataset.mode = m.id;
       pill.style.setProperty('--mode-color', m.color);
-      pill.textContent = m.label;
-      pill.title = `Switch input to ${m.label}`;
+      pill.textContent = `${m.icon} ${modeLabel(m)}`;
+      pill.title = `Switch input to ${modeLabel(m)}`;
       pill.addEventListener('click', () => selectMode(m.id));
       dialEl.appendChild(pill);
     });
@@ -122,6 +126,19 @@
     macroBar.insertBefore(dialEl, macroBar.firstChild);
     return true;
   }
+
+  function repaintLabels() {
+    if (!dialEl) return;
+    const label = document.getElementById('mqModeDialLabel');
+    if (label) label.textContent = window.t ? window.t('input_label') : 'INPUT';
+    dialEl.querySelectorAll('.mq-mode-pill').forEach(p => {
+      const m = MODES.find(x => x.id === p.dataset.mode);
+      if (!m) return;
+      p.textContent = `${m.icon} ${modeLabel(m)}`;
+      p.title = `Switch input to ${modeLabel(m)}`;
+    });
+  }
+  document.addEventListener('langchange', repaintLabels);
 
   function init() {
     let tries = 0;

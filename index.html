@@ -210,7 +210,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
     <div class="title-block">
         <img src="assets/logo.svg" alt="Maqueen Lab Logo" class="site-logo animated-logo">
         <h1 data-i18n="app_title">Maqueen Lab</h1>
-        <span id="appVersionBadge" style="font-family:'JetBrains Mono', monospace; font-size:11px; opacity:0.55; margin-left:6px; vertical-align:middle;">v0.1.2</span>
+        <span id="appVersionBadge" style="font-family:'JetBrains Mono', monospace; font-size:11px; opacity:0.55; margin-left:6px; vertical-align:middle;">v0.1.3</span>
         <div class="subtitle"><span data-i18n="app_subtitle">Play • Learn • Create</span></div>
     </div>
     <div class="header-actions">
@@ -282,7 +282,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
 
     <!-- ===== Maqueen Lite v4 live sensor strip (new firmware verbs) ===== -->
     <div id="maqueen-panel" style="display:flex; gap:14px; padding:10px 16px; margin:0 0 12px; background:linear-gradient(90deg, rgba(0,212,255,0.08), rgba(56,189,248,0.06)); border:1px solid rgba(0,212,255,0.25); border-radius:12px; flex-wrap:wrap; align-items:center; font-family:'JetBrains Mono', monospace; font-size:13px;">
-      <div style="font-weight:700; color:#00d4ff; padding-right:8px; border-right:1px solid rgba(255,255,255,0.1);">🤖 Maqueen Lite v4</div>
+      <div style="font-weight:700; color:#00d4ff; padding-right:8px; border-right:1px solid rgba(255,255,255,0.1);">🤖 <span data-i18n="maqueen_lite_v4">Maqueen Lite v4</span></div>
 
       <!-- Line sensors -->
       <div title="Line sensors L | R (P13 | P14)" style="display:flex; align-items:center; gap:6px;">
@@ -333,9 +333,9 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
 
       <!-- Polling controls -->
       <div style="display:flex; gap:6px; margin-left:8px;">
-        <button id="mq-poll-line" style="background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid #4ade80; border-radius:6px; padding:4px 10px; font-family:inherit; font-size:11px; cursor:pointer;">poll LINE</button>
-        <button id="mq-poll-dist" style="background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid #4ade80; border-radius:6px; padding:4px 10px; font-family:inherit; font-size:11px; cursor:pointer;">poll DIST</button>
-        <button id="mq-poll-ir" style="background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; padding:4px 10px; font-family:inherit; font-size:11px; cursor:pointer;">poll IR</button>
+        <button id="mq-poll-line" style="background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid #4ade80; border-radius:6px; padding:4px 10px; font-family:inherit; font-size:11px; cursor:pointer;"><span data-i18n="poll_line_btn">poll LINE</span></button>
+        <button id="mq-poll-dist" style="background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid #4ade80; border-radius:6px; padding:4px 10px; font-family:inherit; font-size:11px; cursor:pointer;"><span data-i18n="poll_dist_btn">poll DIST</span></button>
+        <button id="mq-poll-ir" style="background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; padding:4px 10px; font-family:inherit; font-size:11px; cursor:pointer;"><span data-i18n="poll_ir_btn">poll IR</span></button>
         <button id="mq-streams-toggle" title="Enable ACC/TEMP/LIGHT/COMPASS/BTN streams (needed for Sensors / Graph / 3D tabs)" style="background:var(--card-bg-2, #0a1628); color:#fbbf24; border:1px solid #fbbf24; border-radius:6px; padding:4px 10px; font-family:inherit; font-size:11px; cursor:pointer;">streams: OFF</button>
       </div>
     </div>
@@ -381,7 +381,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
 
                                 <div class="hint" id="appBuildInfo" style="font-family:'JetBrains Mono', monospace; font-size:12px; line-height:1.7;">
                                     <div style="font-weight:700; color:#00d4ff; font-size:13px;">🤖 Maqueen Lab</div>
-                                    <div style="opacity:0.7;">version <span style="color:#00d4ff;" id="appVersion">0.1.2</span></div>
+                                    <div style="opacity:0.7;">version <span style="color:#00d4ff;" id="appVersion">0.1.3</span></div>
                                     <div style="opacity:0.7;">built <span style="color:#00d4ff;" id="appBuildDate">2026-04-26</span></div>
                                     <div style="opacity:0.55; margin-top:4px;">commit <span style="color:#00d4ff;" id="appCommit">main</span></div>
                                     <div id="fwVersionLine" style="opacity:0.7; margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.06);">
@@ -529,32 +529,32 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                 <g transform="translate(40 30)">
                                     <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
                                     <text fill="var(--accent, #38bdf8)" font-size="20" y="7">🌐</text>
-                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">Browser</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45" data-i18n="stack_browser">Browser</text>
                                 </g>
                                 <g transform="translate(144 30)">
                                     <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
                                     <text fill="var(--accent, #38bdf8)" font-size="20" y="7">⏳</text>
-                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">Queue</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45" data-i18n="stack_queue">Queue</text>
                                 </g>
                                 <g transform="translate(248 30)">
                                     <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
                                     <text fill="var(--accent, #38bdf8)" font-size="20" y="7">📡</text>
-                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">BLE</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45" data-i18n="stack_ble">BLE</text>
                                 </g>
                                 <g transform="translate(352 30)">
                                     <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
                                     <text fill="var(--accent, #38bdf8)" font-size="20" y="7">🤖</text>
-                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">micro:bit</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45" data-i18n="stack_microbit">micro:bit</text>
                                 </g>
                                 <g transform="translate(456 30)">
                                     <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
                                     <text fill="var(--accent, #38bdf8)" font-size="20" y="7">⚙️</text>
-                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">Driver</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45" data-i18n="stack_driver">Driver</text>
                                 </g>
                                 <g transform="translate(560 30)">
                                     <circle r="20" fill="var(--card-bg-2, #0a1628)" stroke="var(--accent, #38bdf8)" stroke-width="1.4"/>
                                     <text fill="var(--accent, #38bdf8)" font-size="20" y="7">🎯</text>
-                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45">Output</text>
+                                    <text y="42" fill="var(--text, #93a8c4)" opacity="0.45" data-i18n="stack_output">Output</text>
                                 </g>
                             </g>
                             <!-- Particle layer — JS appends animated dots here -->
@@ -779,7 +779,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                         <div class="card">
                             <div class="card-header" style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
                                 <div style="flex:1;">
-                                    <div class="card-title"><span class="icon">🤖</span> Maqueen Lite v4</div>
+                                    <div class="card-title"><span class="icon">🤖</span> <span data-i18n="maqueen_lite_v4">Maqueen Lite v4</span></div>
                                 </div>
                                 <!-- 🗺 Robot anatomy mini-map: top-down Maqueen, click any part to jump
                                      to that sub-tab; the active sub-tab's part pulses. -->
@@ -855,28 +855,28 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                      by log-rail.js. The mini-robot preview SVG was removed (the
                                      rail anatomy SVG already shows kit attachments via #mqAnatomyKit). -->
                                 <select id="mqKitPicker" style="background:var(--card-bg-2, #0a1628); color:#00d4ff; border:1px solid #00d4ff; border-radius:6px; padding:6px 12px; font-family:'JetBrains Mono', monospace; font-size:12px;">
-                                    <option value="base">Base (no kit)</option>
-                                    <option value="forklift">🍴 Forklift (ROB0156-F)</option>
-                                    <option value="loader">🚜 Loader (ROB0156-L)</option>
-                                    <option value="beetle">🪲 Beetle gripper (ROB0156-B)</option>
-                                    <option value="push">🛻 Push / bulldozer (ROB0156-P)</option>
+                                    <option value="base" data-i18n="kit_base">Base (no kit)</option>
+                                    <option value="forklift" data-i18n="kit_forklift">🍴 Forklift (ROB0156-F)</option>
+                                    <option value="loader" data-i18n="kit_loader">🚜 Loader (ROB0156-L)</option>
+                                    <option value="beetle" data-i18n="kit_beetle">🪲 Beetle gripper (ROB0156-B)</option>
+                                    <option value="push" data-i18n="kit_push">🛻 Push / bulldozer (ROB0156-P)</option>
                                 </select>
                             </div>
 
                             <!-- Maqueen sub-tab strip — show one element at a time -->
                             <div id="mqSubTabBar" style="display:flex; flex-wrap:wrap; gap:6px; padding:14px 16px 0;">
-                                <button class="mq-sub-btn" data-mq-target="drive"      style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#fb923c; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">🛞 Drive</button>
-                                <button class="mq-sub-btn" data-mq-target="servos"     style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#00d4ff; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">🦾 Servos</button>
-                                <button class="mq-sub-btn" data-mq-target="leds"       style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#facc15; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">💡 LEDs</button>
-                                <button class="mq-sub-btn" data-mq-target="ultrasonic" style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">📡 Distance</button>
-                                <button class="mq-sub-btn" data-mq-target="lines"      style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">👀 Line</button>
-                                <button class="mq-sub-btn" data-mq-target="ir"         style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">📺 IR</button>
+                                <button class="mq-sub-btn" data-mq-target="drive"      style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#fb923c; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">🛞 <span data-i18n="tab_drive">Drive</span></button>
+                                <button class="mq-sub-btn" data-mq-target="servos"     style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#00d4ff; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">🦾 <span data-i18n="tab_servos">Servos</span></button>
+                                <button class="mq-sub-btn" data-mq-target="leds"       style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#facc15; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">💡 <span data-i18n="tab_leds">LEDs</span></button>
+                                <button class="mq-sub-btn" data-mq-target="ultrasonic" style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">📡 <span data-i18n="tab_distance">Distance</span></button>
+                                <button class="mq-sub-btn" data-mq-target="lines"      style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">👀 <span data-i18n="tab_line">Line</span></button>
+                                <button class="mq-sub-btn" data-mq-target="ir"         style="flex:1 1 auto; min-width:84px; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px;">📺 <span data-i18n="tab_ir">IR</span></button>
                                 <!-- NeoPixels + Buzzer collapsed into a "More" group — after IR -->
                                 <div id="mqSubMoreGroup" style="position:relative; flex:1 1 auto; min-width:84px;">
-                                  <button id="mqSubMoreBtn" type="button" style="width:100%; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#a3e635; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center; gap:4px;">⋯ More <span id="mqSubMoreArrow" style="display:inline-block; transition:transform 0.15s;">▾</span></button>
+                                  <button id="mqSubMoreBtn" type="button" style="width:100%; padding:8px 10px; background:var(--card-bg-2, #0a1628); color:#a3e635; border:1px solid var(--border, #1d3556); border-radius:8px; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center; gap:4px;">⋯ <span data-i18n="tab_more">More</span> <span id="mqSubMoreArrow" style="display:inline-block; transition:transform 0.15s;">▾</span></button>
                                   <div id="mqSubMoreDropdown" style="display:none; position:absolute; top:calc(100% + 4px); right:0; min-width:140px; z-index:20; background:var(--card-bg-2, #0a1628); border:1px solid var(--border, #1d3556); border-radius:8px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,0.5);">
-                                    <button class="mq-sub-btn" data-mq-target="neopixels" style="width:100%; padding:10px 14px; background:transparent; color:#38bdf8; border:none; border-bottom:1px solid var(--border, #1d3556); cursor:pointer; font-size:12px; text-align:left;">💎 NeoPixels</button>
-                                    <button class="mq-sub-btn" data-mq-target="buzzer"    style="width:100%; padding:10px 14px; background:transparent; color:#fbbf24; border:none; cursor:pointer; font-size:12px; text-align:left;">🔊 Buzzer</button>
+                                    <button class="mq-sub-btn" data-mq-target="neopixels" style="width:100%; padding:10px 14px; background:transparent; color:#38bdf8; border:none; border-bottom:1px solid var(--border, #1d3556); cursor:pointer; font-size:12px; text-align:left;">💎 <span data-i18n="tab_neopixels">NeoPixels</span></button>
+                                    <button class="mq-sub-btn" data-mq-target="buzzer"    style="width:100%; padding:10px 14px; background:transparent; color:#fbbf24; border:none; cursor:pointer; font-size:12px; text-align:left;">🔊 <span data-i18n="tab_buzzer">Buzzer</span></button>
                                   </div>
                                 </div>
                                 <script>
@@ -1233,20 +1233,20 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                              to localStorage('mq.joySkin'). All skins inherit theme via --accent. -->
                                         <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
                                             <select id="mqJoySkin" aria-label="Joystick skin" style="font-size:10px; padding:2px 8px; border-radius:6px; background:rgba(0,0,0,0.35); color:var(--text-secondary, #93a8c4); border:1px solid color-mix(in srgb, var(--accent, #fb923c) 35%, transparent); cursor:pointer;">
-                                                <option value="classic">● Classic</option>
-                                                <option value="reactor">⚛ Reactor</option>
-                                                <option value="eye">👁 Eye</option>
-                                                <option value="radar">📡 Radar</option>
-                                                <option value="hex">⬡ Hex grid</option>
-                                                <option value="crosshair">🎯 Crosshair</option>
-                                                <option value="gauge">🕒 Gauge</option>
-                                                <option value="holo">✨ Holo-pad</option>
-                                                <option value="mech">🤖 Mech</option>
-                                                <option value="arcade">🕹 Arcade</option>
-                                                <option value="dpad">✚ D-pad</option>
-                                                <option value="pixel">👾 Pixel</option>
-                                                <option value="compass">🧭 Compass</option>
-                                                <option value="puck">🛸 Puck</option>
+                                                <option value="classic" data-i18n="joy_skin_classic">● Classic</option>
+                                                <option value="reactor" data-i18n="joy_skin_reactor">⚛ Reactor</option>
+                                                <option value="eye" data-i18n="joy_skin_eye">👁 Eye</option>
+                                                <option value="radar" data-i18n="joy_skin_radar">📡 Radar</option>
+                                                <option value="hex" data-i18n="joy_skin_hex">⬡ Hex grid</option>
+                                                <option value="crosshair" data-i18n="joy_skin_crosshair">🎯 Crosshair</option>
+                                                <option value="gauge" data-i18n="joy_skin_gauge">🕒 Gauge</option>
+                                                <option value="holo" data-i18n="joy_skin_holo">✨ Holo-pad</option>
+                                                <option value="mech" data-i18n="joy_skin_mech">🤖 Mech</option>
+                                                <option value="arcade" data-i18n="joy_skin_arcade">🕹 Arcade</option>
+                                                <option value="dpad" data-i18n="joy_skin_dpad">✚ D-pad</option>
+                                                <option value="pixel" data-i18n="joy_skin_pixel">👾 Pixel</option>
+                                                <option value="compass" data-i18n="joy_skin_compass">🧭 Compass</option>
+                                                <option value="puck" data-i18n="joy_skin_puck">🛸 Puck</option>
                                             </select>
                                             <div id="mqJoyZone" data-skin="classic" style="width:140px; height:140px; position:relative; touch-action:none; user-select:none;">
                                                 <div class="joy-disc"></div>
@@ -1692,25 +1692,25 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         <!-- 🖊️ Pen mode panel -->
                                         <div id="mqPenPanel" style="display:none; flex-direction:column; gap:8px; padding:8px 4px 4px; border-top:1px solid var(--border,#1d3556); margin-top:4px;">
                                             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                                                <button id="mqPenModeTurtle" class="mq-pen-tab mq-pen-tab-active">🐢 Turtle</button>
-                                                <button id="mqPenModeDraw"   class="mq-pen-tab">✏️ Draw</button>
-                                                <button id="mqPenExport" class="mq-pen-export" style="margin-left:auto;">💾 SVG</button>
+                                                <button id="mqPenModeTurtle" class="mq-pen-tab mq-pen-tab-active">🐢 <span data-i18n="turtle_tab">Turtle</span></button>
+                                                <button id="mqPenModeDraw"   class="mq-pen-tab">✏️ <span data-i18n="draw_tab">Draw</span></button>
+                                                <button id="mqPenExport" class="mq-pen-export" style="margin-left:auto;">💾 <span data-i18n="svg_export_btn">SVG</span></button>
                                             </div>
                                             <!-- C: Turtle command input -->
                                             <div id="mqPenTurtleUI" style="display:flex; flex-direction:column; gap:6px;">
                                                 <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
-                                                    <button class="mq-turtle-btn mq-turtle-btn-sel" data-cmd="fwd">↑ Fwd</button>
-                                                    <button class="mq-turtle-btn" data-cmd="back">↓ Back</button>
-                                                    <button class="mq-turtle-btn" data-cmd="left">↺ Left</button>
-                                                    <button class="mq-turtle-btn" data-cmd="right">↻ Right</button>
+                                                    <button class="mq-turtle-btn mq-turtle-btn-sel" data-cmd="fwd">↑ <span data-i18n="turtle_fwd">Fwd</span></button>
+                                                    <button class="mq-turtle-btn" data-cmd="back">↓ <span data-i18n="turtle_back">Back</span></button>
+                                                    <button class="mq-turtle-btn" data-cmd="left">↺ <span data-i18n="turtle_left">Left</span></button>
+                                                    <button class="mq-turtle-btn" data-cmd="right">↻ <span data-i18n="turtle_right">Right</span></button>
                                                     <input id="mqTurtleVal" type="number" min="1" max="999" value="30" class="mq-turtle-input">
                                                     <span id="mqTurtleUnit" class="mq-turtle-unit">cm</span>
                                                     <button id="mqTurtleAdd" class="mq-turtle-add">＋</button>
                                                 </div>
-                                                <div id="mqTurtleCmds" class="mq-turtle-cmds"><span class="mq-tcmd-empty">— add commands —</span></div>
+                                                <div id="mqTurtleCmds" class="mq-turtle-cmds"><span class="mq-tcmd-empty" data-i18n="add_commands_hint">— add commands —</span></div>
                                                 <div style="display:flex; gap:6px;">
-                                                    <button id="mqTurtleRun"   class="mq-turtle-run">▶ Run</button>
-                                                    <button id="mqTurtleClear" class="mq-turtle-clear">🗑 Clear</button>
+                                                    <button id="mqTurtleRun"   class="mq-turtle-run">▶ <span data-i18n="run_btn">Run</span></button>
+                                                    <button id="mqTurtleClear" class="mq-turtle-clear">🗑 <span data-i18n="clear_btn">Clear</span></button>
                                                 </div>
                                             </div>
                                             <!-- A: Draw-then-drive -->
@@ -1802,7 +1802,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                         <rect x="68" y="20" width="10" height="30" rx="2" fill="#00d4ff"/>
                                                         <line x1="50" y1="55" x2="50" y2="20" stroke="#4ade80" stroke-width="2" marker-end="url(#mqArrowHead)"/>
                                                     </svg>
-                                                    <div style="font-size:10px; color:var(--text-secondary, #93a8c4); margin-top:4px;">Both wheels +200 → <strong style="color:#4ade80;">forward</strong></div>
+                                                    <div style="font-size:10px; color:var(--text-secondary, #93a8c4); margin-top:4px;"><span data-i18n="phys_both_plus">Both wheels +200 →</span> <strong style="color:#4ade80;" data-i18n="phys_forward">forward</strong></div>
                                                 </div>
                                                 <!-- Backward -->
                                                 <div style="background:var(--card-bg, #0f1e35); border:1px solid var(--border, #1d3556); border-radius:6px; padding:8px; text-align:center;">
@@ -1812,7 +1812,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                         <rect x="68" y="20" width="10" height="30" rx="2" fill="#00d4ff" opacity="0.4"/>
                                                         <line x1="50" y1="20" x2="50" y2="55" stroke="#f87171" stroke-width="2" marker-end="url(#mqArrowHead)"/>
                                                     </svg>
-                                                    <div style="font-size:10px; color:var(--text-secondary, #93a8c4); margin-top:4px;">Both wheels −200 → <strong style="color:#f87171;">backward</strong></div>
+                                                    <div style="font-size:10px; color:var(--text-secondary, #93a8c4); margin-top:4px;"><span data-i18n="phys_both_minus">Both wheels −200 →</span> <strong style="color:#f87171;" data-i18n="phys_backward">backward</strong></div>
                                                 </div>
                                                 <!-- Pivot left -->
                                                 <div style="background:var(--card-bg, #0f1e35); border:1px solid var(--border, #1d3556); border-radius:6px; padding:8px; text-align:center;">
@@ -1822,7 +1822,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                         <rect x="68" y="20" width="10" height="30" rx="2" fill="#00d4ff"/>
                                                         <path d="M 60 50 A 12 12 0 1 1 60 20" fill="none" stroke="#facc15" stroke-width="2" marker-end="url(#mqArrowHead)"/>
                                                     </svg>
-                                                    <div style="font-size:10px; color:var(--text-secondary, #93a8c4); margin-top:4px;">L−150 / R+150 → <strong style="color:#facc15;">spin left</strong></div>
+                                                    <div style="font-size:10px; color:var(--text-secondary, #93a8c4); margin-top:4px;">L−150 / R+150 → <strong style="color:#facc15;" data-i18n="phys_spin_left">spin left</strong></div>
                                                 </div>
                                                 <!-- Pivot right -->
                                                 <div style="background:var(--card-bg, #0f1e35); border:1px solid var(--border, #1d3556); border-radius:6px; padding:8px; text-align:center;">
@@ -1832,7 +1832,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                         <rect x="68" y="20" width="10" height="30" rx="2" fill="#00d4ff" opacity="0.4"/>
                                                         <path d="M 40 20 A 12 12 0 1 1 40 50" fill="none" stroke="#facc15" stroke-width="2" marker-end="url(#mqArrowHead)"/>
                                                     </svg>
-                                                    <div style="font-size:10px; color:var(--text-secondary, #93a8c4); margin-top:4px;">L+150 / R−150 → <strong style="color:#facc15;">spin right</strong></div>
+                                                    <div style="font-size:10px; color:var(--text-secondary, #93a8c4); margin-top:4px;">L+150 / R−150 → <strong style="color:#facc15;" data-i18n="phys_spin_right">spin right</strong></div>
                                                 </div>
                                             </div>
                                             <!-- BLE wire format -->
@@ -2231,7 +2231,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                     <ellipse cx="36" cy="30" rx="6" ry="3" fill="rgba(255,255,255,0.7)"/>
                                                 </svg>
                                             </div>
-                                            <div style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-secondary, #93a8c4);">LEFT · <span id="mqLedDomeLState" style="color:#ef4444; font-weight:700;">OFF</span></div>
+                                            <div style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-secondary, #93a8c4);"><span data-i18n="led_left">LEFT</span> · <span id="mqLedDomeLState" style="color:#ef4444; font-weight:700;">OFF</span></div>
                                         </div>
                                         <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
                                             <!-- 3D top-down 5mm LED — RED lens (Maqueen Lite v4 has red LEDs), visible die, glow halo when ON -->
@@ -2266,15 +2266,15 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                     <ellipse cx="36" cy="30" rx="6" ry="3" fill="rgba(255,255,255,0.7)"/>
                                                 </svg>
                                             </div>
-                                            <div style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-secondary, #93a8c4);">RIGHT · <span id="mqLedDomeRState" style="color:#ef4444; font-weight:700;">OFF</span></div>
+                                            <div style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-secondary, #93a8c4);"><span data-i18n="led_right">RIGHT</span> · <span id="mqLedDomeRState" style="color:#ef4444; font-weight:700;">OFF</span></div>
                                         </div>
                                     </div>
                                     <div style="display:flex; gap:8px;">
-                                        <button id="mqLedBlink" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#ef4444; border:1px solid #ef4444; border-radius:6px; cursor:pointer; font-size:11px;">⚡ Blink both 5×</button>
-                                        <button id="mqLedAllOff" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#f87171; border:1px solid #f87171; border-radius:6px; cursor:pointer; font-size:11px;">⏹ All OFF</button>
+                                        <button id="mqLedBlink" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#ef4444; border:1px solid #ef4444; border-radius:6px; cursor:pointer; font-size:11px;">⚡ <span data-i18n="led_blink_both">Blink both 5×</span></button>
+                                        <button id="mqLedAllOff" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#f87171; border:1px solid #f87171; border-radius:6px; cursor:pointer; font-size:11px;">⏹ <span data-i18n="led_all_off">All OFF</span></button>
                                     </div>
                                     <div style="margin-top:10px; padding:8px 10px; background:var(--bg-deep, #061121); border:1px solid var(--border, #1d3556); border-radius:6px; font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-secondary, #93a8c4); text-align:center;">
-                                        last sent: <span id="mqLedLastVerb" style="color:#ef4444; font-weight:700;">—</span>
+                                        <span data-i18n="last_sent_label">last sent:</span> <span id="mqLedLastVerb" style="color:#ef4444; font-weight:700;">—</span>
                                     </div>
                                     <!-- Digital high/low scope: each LED is a GPIO HIGH/LOW signal.
                                          Text labels overlay the SVG via absolute positioning so they
@@ -2576,18 +2576,18 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                 <!-- ULTRASONIC -->
                                 <div data-mq-sub="ultrasonic" class="mq-sub-page" style="background:rgba(74,222,128,0.05); border:1px solid rgba(74,222,128,0.3); border-radius:10px; padding:14px;">
                                     <div style="font-weight:700; color:#4ade80; margin-bottom:12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                        <span style="font-size:18px;">📡</span> Ultrasonic distance
+                                        <span style="font-size:18px;">📡</span> <span data-i18n="ultrasonic_distance_title">Ultrasonic distance</span>
                                         <span style="font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:400; color:var(--text-secondary, #93a8c4); background:var(--card-bg-2, #0a1628); padding:1px 6px; border-radius:4px;">P1·P2</span>
-                                        <span style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #93a8c4); background:var(--card-bg-2, #0a1628); padding:2px 8px; border-radius:4px;" title="Sends DIST? to the robot, gets DIST:cm back. 'DIST:-' = no echo / out of range.">DIST?</span>
+                                        <span style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #93a8c4); background:var(--card-bg-2, #0a1628); padding:2px 8px; border-radius:4px;" title="Sends DIST? to the robot, gets DIST:cm back. 'DIST:-' = no echo / out of range." data-i18n-title="dist_help_title">DIST?</span>
                                     </div>
                                     <!-- Radar-style selector: pick a visual treatment. All four read the
                                          same DIST:cm value, just present it differently. -->
                                     <div id="mqRadarStyleBar" style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
-                                        <button class="mq-radar-pick mq-radar-pick-active" data-style="bat" title="Bat echolocation — purple cave, expanding chirps" data-i18n-title="radar_bat_title" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; cursor:pointer; font-size:11px;">🦇 Bat</button>
-                                        <button class="mq-radar-pick" data-style="sonar" title="Submarine sonar — phosphor green CRT, sweeping arm" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">🟢 Sonar</button>
-                                        <button class="mq-radar-pick" data-style="lidar" title="LiDAR — modern laser scanner with point cloud" data-i18n-title="radar_lidar_title" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">🤖 LiDAR</button>
-                                        <button class="mq-radar-pick" data-style="heat" title="Heatmap — horizontal proximity bar" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">🔥 Heat</button>
-                                        <button class="mq-radar-pick" data-style="sweep" title="Arduino sweep radar — real (servo angle × distance) blips on phosphor CRT" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">📡 Sweep</button>
+                                        <button class="mq-radar-pick mq-radar-pick-active" data-style="bat" title="Bat echolocation — purple cave, expanding chirps" data-i18n-title="radar_bat_title" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; cursor:pointer; font-size:11px;">🦇 <span data-i18n="radar_bat">Bat</span></button>
+                                        <button class="mq-radar-pick" data-style="sonar" title="Submarine sonar — phosphor green CRT, sweeping arm" data-i18n-title="radar_sonar_title" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">🟢 <span data-i18n="radar_sonar">Sonar</span></button>
+                                        <button class="mq-radar-pick" data-style="lidar" title="LiDAR — modern laser scanner with point cloud" data-i18n-title="radar_lidar_title" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">🤖 <span data-i18n="radar_lidar">LiDAR</span></button>
+                                        <button class="mq-radar-pick" data-style="heat" title="Heatmap — horizontal proximity bar" data-i18n-title="radar_heat_title" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">🔥 <span data-i18n="radar_heat">Heat</span></button>
+                                        <button class="mq-radar-pick" data-style="sweep" title="Arduino sweep radar — real (servo angle × distance) blips on phosphor CRT" data-i18n-title="radar_sweep_title" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">📡 <span data-i18n="radar_sweep">Sweep</span></button>
                                     </div>
                                     <!-- Distance legend — same color thresholds across all 5 radar
                                          styles (and the dashboard SONAR gauge, the mascot eyes, etc.).
@@ -2956,9 +2956,9 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                 <!-- LINE SENSORS -->
                                 <div data-mq-sub="lines" class="mq-sub-page" style="background:rgba(74,222,128,0.05); border:1px solid rgba(74,222,128,0.3); border-radius:10px; padding:14px;">
                                     <div style="font-weight:700; color:#4ade80; margin-bottom:12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                        <span style="font-size:18px;">👀</span> Line sensors
+                                        <span style="font-size:18px;">👀</span> <span data-i18n="line_sensors_title">Line sensors</span>
                                         <span style="font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:400; color:var(--text-secondary, #93a8c4); background:var(--card-bg-2, #0a1628); padding:1px 6px; border-radius:4px;">P13·P14</span>
-                                        <span style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #93a8c4); background:var(--card-bg-2, #0a1628); padding:2px 8px; border-radius:4px;" title="Returns LINE:l,r where l/r = 0 (on black line) or 1 (on white floor).">LINE?</span>
+                                        <span style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #93a8c4); background:var(--card-bg-2, #0a1628); padding:2px 8px; border-radius:4px;" title="Returns LINE:l,r where l/r = 0 (on black line) or 1 (on white floor)." data-i18n-title="line_help_title">LINE?</span>
                                     </div>
                                     <!-- Two glossy "eye" domes -->
                                     <div style="display:flex; align-items:center; gap:18px; margin-bottom:8px; padding:14px; background:var(--bg-deep, #061121); border:1px solid var(--border, #1d3556); border-radius:10px;">
@@ -2974,7 +2974,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                     <!-- Sparkline: L (orange) + R (cyan) overlaid for last 30 sec -->
                                     <div style="background:var(--card-bg-2, #0a1628); border:1px solid var(--border, #1d3556); border-radius:6px; padding:6px; margin-bottom:8px;">
                                         <div style="display:flex; justify-content:space-between; font-size:9px; color:var(--text-secondary, #93a8c4); font-family:'JetBrains Mono', monospace; margin-bottom:2px;">
-                                            <span>📈 L/R history</span>
+                                            <span>📈 <span data-i18n="lr_history">L/R history</span></span>
                                             <span><span style="color:#fb923c;">━ L</span> · <span style="color:#00d4ff;">━ R</span></span>
                                         </div>
                                         <svg viewBox="0 0 100 16" preserveAspectRatio="none" style="width:100%; height:30px; display:block;">
@@ -2986,26 +2986,26 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         <span data-i18n="line_sensor_legend">● bright = on black line · ○ dim = on white floor</span>
                                     </div>
                                     <div style="display:flex; gap:6px; align-items:center;">
-                                        <button id="mqLinePoll" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid #4ade80; border-radius:6px; cursor:pointer; font-size:12px;">👁 Read now</button>
+                                        <button id="mqLinePoll" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid #4ade80; border-radius:6px; cursor:pointer; font-size:12px;">👁 <span data-i18n="read_now">Read now</span></button>
                                         <label style="font-size:11px; color:var(--text-secondary, #93a8c4); display:flex; align-items:center; gap:4px;">
-                                            <input type="checkbox" id="mqLineAuto" checked style="accent-color:#4ade80;"> auto
+                                            <input type="checkbox" id="mqLineAuto" checked style="accent-color:#4ade80;"> <span data-i18n="auto_label">auto</span>
                                         </label>
-                                        <span id="mqLineOrb" class="mq-status-orb mq-orb-on">polling</span>
+                                        <span id="mqLineOrb" class="mq-status-orb mq-orb-on" data-i18n="polling_label">polling</span>
                                     </div>
                                     <div style="display:flex; gap:8px; align-items:center; margin-top:6px; font-size:10px; color:var(--text-secondary, #93a8c4);">
-                                        <span>rate</span>
+                                        <span data-i18n="rate_label">rate</span>
                                         <input type="range" id="mqLineRate" min="200" max="2000" step="50" value="600" style="flex:1; accent-color:#4ade80;">
                                         <span id="mqLineRateRead" style="font-family:'JetBrains Mono', monospace; color:#4ade80; min-width:60px; text-align:right;">600 ms</span>
                                     </div>
                                     <!-- Auto mode: line follower (uses these sensors as input) -->
                                     <div style="margin-top:10px; padding-top:10px; border-top:1px solid #1d3556;">
                                         <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary, #93a8c4); margin-bottom:6px;">
-                                            <span>🛣️ Auto mode</span>
+                                            <span>🛣️ <span data-i18n="auto_mode_label">Auto mode</span></span>
                                             <span id="mqLineState" style="margin-left:auto; font-family:'JetBrains Mono', monospace; color:#4ade80;">L:— R:—</span>
                                         </div>
-                                        <button id="mqFollowBtn" style="width:100%; padding:8px; background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid #4ade80; border-radius:6px; cursor:pointer; font-size:12px; font-weight:700;">🟢 Follow line</button>
+                                        <button id="mqFollowBtn" style="width:100%; padding:8px; background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid #4ade80; border-radius:6px; cursor:pointer; font-size:12px; font-weight:700;">🟢 <span data-i18n="follow_line_btn">Follow line</span></button>
                                         <div style="display:flex; gap:8px; align-items:center; margin-top:6px; font-size:10px; color:var(--text-secondary, #93a8c4);">
-                                            <span>tick</span>
+                                            <span data-i18n="tick_label">tick</span>
                                             <input type="range" id="mqFollowRate" min="100" max="1000" step="50" value="200" style="flex:1; accent-color:#4ade80;">
                                             <span id="mqFollowRateRead" style="font-family:'JetBrains Mono', monospace; color:#4ade80; min-width:60px; text-align:right;">200 ms</span>
                                         </div>
@@ -3040,14 +3040,14 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
 
                                 <!-- IR REMOTE -->
                                 <div data-mq-sub="ir" class="mq-sub-page" style="background:rgba(192,132,252,0.05); border:1px solid rgba(192,132,252,0.3); border-radius:10px; padding:14px;">
-                                    <div style="font-weight:700; color:#c084fc; margin-bottom:12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><span style="font-size:18px;">📺</span> IR remote <span style="font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:400; color:var(--text-secondary, #93a8c4); background:var(--card-bg-2, #0a1628); padding:1px 6px; border-radius:4px;">NEC</span> <span style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #93a8c4); background:var(--card-bg-2, #0a1628); padding:2px 8px; border-radius:4px;" title="Polls last received IR code. Codes also push live (IR:nnn) when remote is pressed.">IR?</span></div>
+                                    <div style="font-weight:700; color:#c084fc; margin-bottom:12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;"><span style="font-size:18px;">📺</span> <span data-i18n="ir_remote_title">IR remote</span> <span style="font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:400; color:var(--text-secondary, #93a8c4); background:var(--card-bg-2, #0a1628); padding:1px 6px; border-radius:4px;">NEC</span> <span style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #93a8c4); background:var(--card-bg-2, #0a1628); padding:2px 8px; border-radius:4px;" title="Polls last received IR code. Codes also push live (IR:nnn) when remote is pressed." data-i18n-title="ir_help_title">IR?</span></div>
                                     <!-- Last code + flash indicator -->
                                     <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
                                         <div id="mqIRPulse" class="mq-glossy-dome" style="--glow:#c084fc; width:56px; height:56px; background-color:var(--border, #1d3556); flex-shrink:0;"></div>
                                         <div id="mqNECFrameWrap" style="flex:1; min-width:160px;">
                                             <div style="font-size:9px; color:var(--text-secondary, #93a8c4); font-family:'JetBrains Mono', monospace; margin-bottom:2px; display:flex; align-items:center; gap:6px;">
                                                 <span data-i18n="nec_frame_last_received">📺 NEC frame · last received</span>
-                                                <span style="margin-left:auto; color:#c084fc;">38 kHz carrier</span>
+                                                <span style="margin-left:auto; color:#c084fc;" data-i18n="ir_carrier_freq">38 kHz carrier</span>
                                             </div>
                                             <svg viewBox="0 0 200 36" preserveAspectRatio="none" style="width:100%; height:36px; display:block; background:var(--bg-deep, #061121); border:1px solid var(--border, #1d3556); border-radius:4px;">
                                                 <line x1="0" y1="28" x2="200" y2="28" stroke="var(--border, #1d3556)" stroke-width="0.5"/>
@@ -3067,11 +3067,11 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                     </div>
                                     <!-- Recent codes -->
                                     <div style="font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #93a8c4); margin-bottom:10px; min-height:14px;">
-                                        recent: <span id="mqIRHistory" style="color:#c084fc;">—</span>
+                                        <span data-i18n="ir_recent_label">recent:</span> <span id="mqIRHistory" style="color:#c084fc;">—</span>
                                     </div>
                                     <!-- Polling + name learning -->
                                     <div style="display:flex; gap:6px;">
-                                        <button id="mqIRPoll" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; cursor:pointer; font-size:12px;">📡 Poll IR</button>
+                                        <button id="mqIRPoll" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; cursor:pointer; font-size:12px;">📡 <span data-i18n="ir_poll_btn">Poll IR</span></button>
                                         <button id="mqIRNameBtn" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; cursor:pointer; font-size:12px;">🏷 <span data-i18n="ir_name_last_code">Name last code</span></button>
                                     </div>
                                 </div>
@@ -4413,7 +4413,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
             <a href="docs/pinout.html" style="color:#e6eef9; text-decoration:none; padding:4px 10px; border-radius:6px;">📌 Pinout reference</a>
             <a href="docs/todo.html" style="color:#e6eef9; text-decoration:none; padding:4px 10px; border-radius:6px;">📋 Roadmap</a>
             <a href="https://github.com/abourdim/maqueen-lab" target="_blank" rel="noopener" style="color:#e6eef9; text-decoration:none; padding:4px 10px; border-radius:6px;">⭐ GitHub</a>
-            <span style="margin-left:auto; font-size:11px; color:var(--text-secondary, #93a8c4);">v0.1.2 · forked from <a href="https://github.com/abourdim/bit-playground" style="color:#00d4ff;">bit-playground</a></span>
+            <span style="margin-left:auto; font-size:11px; color:var(--text-secondary, #93a8c4);">v0.1.3 · forked from <a href="https://github.com/abourdim/bit-playground" style="color:#00d4ff;">bit-playground</a></span>
         </div>
 
     </div>

@@ -42,10 +42,13 @@
   };
 
   const PILL_DEFS = [
-    { key: 'drive', icon: '🚗', label: 'Drive!',  color: '#f97316' },  // blazing orange
-    { key: 'map',   icon: '🗺️', label: 'Map',     color: '#38bdf8' },  // sky blue
-    { key: 'games', icon: '🎮', label: 'Play!',   color: '#22c55e' },  // neon green
+    { key: 'drive', icon: '🚗', label: 'Drive!',  i18nKey: 'wb_drive', color: '#f97316' },  // blazing orange
+    { key: 'map',   icon: '🗺️', label: 'Map',     i18nKey: 'wb_map',   color: '#38bdf8' },  // sky blue
+    { key: 'games', icon: '🎮', label: 'Play!',   i18nKey: 'wb_play',  color: '#22c55e' },  // neon green
   ];
+  function pillLabel(def) {
+    return window.t ? window.t(def.i18nKey) : def.label;
+  }
 
   const STORAGE_KEY = 'maqueen.workbench';
 
@@ -103,12 +106,21 @@
       b.className = 'mq-wb-pill';
       b.dataset.bench = def.key;
       b.style.setProperty('--pill-color', def.color);
-      b.innerHTML = `<span class="mq-wb-icon">${def.icon}</span><span>${def.label}</span>`;
+      b.innerHTML = `<span class="mq-wb-icon">${def.icon}</span><span class="mq-wb-label">${pillLabel(def)}</span>`;
       b.addEventListener('click', () => activate(def.key));
       bar.appendChild(b);
     });
     anchor.parentNode.insertBefore(bar, anchor);
   }
+
+  document.addEventListener('langchange', function () {
+    const bar = document.getElementById('mqWorkbenchPills');
+    if (!bar) return;
+    PILL_DEFS.forEach(def => {
+      const b = bar.querySelector(`[data-bench="${def.key}"] .mq-wb-label`);
+      if (b) b.textContent = pillLabel(def);
+    });
+  });
 
   function activate(key) {
     setActive(key);
