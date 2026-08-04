@@ -1309,10 +1309,14 @@
     function paintSweepButton(port) {
       const b = document.querySelector(`.mq-servo-sweep[data-port="${port}"]`);
       if (!b) return;
-      b.textContent = sweeping[port] ? '⏸ Stop' : '▶ Sweep';
+      const t = window.t;
+      b.textContent = sweeping[port]
+        ? `⏸ ${t ? t('sweep_stop_btn') : 'Stop'}`
+        : `▶ ${t ? t('sweep_btn') : 'Sweep'}`;
       // Toggle the .mq-servo-sweep-active class so CSS knows to pulse.
       b.classList.toggle('mq-servo-sweep-active', !!sweeping[port]);
     }
+    document.addEventListener('langchange', () => { paintSweepButton(1); paintSweepButton(2); });
     // Document-level event delegation — single listener that survives any
     // number of setMode() innerHTML rewrites of the quick-buttons container.
     // Previous implementation bound to each button at init; setMode then
@@ -1382,11 +1386,12 @@
         if (spinTimers[port]) { cancelAnimationFrame(spinTimers[port]); spinTimers[port] = null; }
       }
       if (quickEl) {
+        const sweepLabel = window.t ? window.t('sweep_btn') : 'Sweep';
         quickEl.innerHTML =
           '<button class="mq-servo-quick" data-port="' + port + '" data-angle="0"   style="flex:1; padding:5px; background:var(--card-bg-2, #0a1628); color:' + color + '; border:1px solid var(--border, #1d3556); border-radius:5px; cursor:pointer; font-size:10px;">0°</button>' +
           '<button class="mq-servo-quick" data-port="' + port + '" data-angle="90"  style="flex:1; padding:5px; background:var(--card-bg-2, #0a1628); color:' + color + '; border:1px solid var(--border, #1d3556); border-radius:5px; cursor:pointer; font-size:10px;">90°</button>' +
           '<button class="mq-servo-quick" data-port="' + port + '" data-angle="180" style="flex:1; padding:5px; background:var(--card-bg-2, #0a1628); color:' + color + '; border:1px solid var(--border, #1d3556); border-radius:5px; cursor:pointer; font-size:10px;">180°</button>' +
-          '<button class="mq-servo-sweep" data-port="' + port + '" style="flex:1; padding:5px; background:var(--card-bg-2, #0a1628); color:#facc15; border:1px solid var(--border, #1d3556); border-radius:5px; cursor:pointer; font-size:10px;">▶ Sweep</button>';
+          '<button class="mq-servo-sweep" data-port="' + port + '" style="flex:1; padding:5px; background:var(--card-bg-2, #0a1628); color:#facc15; border:1px solid var(--border, #1d3556); border-radius:5px; cursor:pointer; font-size:10px;">▶ <span data-i18n="sweep_btn">' + sweepLabel + '</span></button>';
         rewireQuickButtons();
       }
       if (m === '360') {
@@ -4192,19 +4197,28 @@
   }
 
   let followRateMs = +(localStorage.getItem('maqueen.followRate') || 200);
+  function paintFollowButton(btn) {
+    if (!btn) return;
+    const t = window.t;
+    if (following) {
+      btn.textContent = `🔴 ${t ? t('stop_following_btn') : 'Stop following'}`;
+      btn.style.color = '#f87171';
+      btn.style.borderColor = '#f87171';
+    } else {
+      btn.textContent = `🟢 ${t ? t('follow_line_btn') : 'Follow line'}`;
+      btn.style.color = '#4ade80';
+      btn.style.borderColor = '#4ade80';
+    }
+  }
+  document.addEventListener('langchange', () => paintFollowButton(document.getElementById('mqFollowBtn')));
   function startFollow() {
     if (following) return;
     if (!window.bleScheduler || !window.bleScheduler.isConnected()) {
-      alert('Connect to the robot first.');
+      alert(window.t ? window.t('connect_first_alert') : 'Connect to the robot first.');
       return;
     }
     following = true;
-    const btn = document.getElementById('mqFollowBtn');
-    if (btn) {
-      btn.textContent = '🔴 Stop following';
-      btn.style.color = '#f87171';
-      btn.style.borderColor = '#f87171';
-    }
+    paintFollowButton(document.getElementById('mqFollowBtn'));
     followTimer = setInterval(followTick, followRateMs);
   }
   function initFollowRate() {
@@ -4228,12 +4242,7 @@
     if (!following) return;
     following = false;
     if (followTimer) { clearInterval(followTimer); followTimer = null; }
-    const btn = document.getElementById('mqFollowBtn');
-    if (btn) {
-      btn.textContent = '🟢 Follow line';
-      btn.style.color = '#4ade80';
-      btn.style.borderColor = '#4ade80';
-    }
+    paintFollowButton(document.getElementById('mqFollowBtn'));
     if (window.bleScheduler && window.bleScheduler.isConnected()) {
       try { window.bleScheduler.clearCoalesced('M'); } catch {}
       window.bleScheduler.send('STOP').catch(() => {});
@@ -4283,12 +4292,7 @@
       if (followTimer)   { clearInterval(followTimer);   followTimer = null; }
       if (following) {
         following = false;
-        const btn = document.getElementById('mqFollowBtn');
-        if (btn) {
-          btn.textContent = '🟢 Follow line';
-          btn.style.color = '#4ade80';
-          btn.style.borderColor = '#4ade80';
-        }
+        paintFollowButton(document.getElementById('mqFollowBtn'));
       }
     });
   }
