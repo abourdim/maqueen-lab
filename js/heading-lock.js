@@ -82,7 +82,16 @@
     if (!window.bleScheduler) return;
     const idle = performance.now() - lastReplyAt;
     if (idle > 4000 && intervalMs < 5000) { intervalMs = 5000; schedule(); }
-    try { window.bleScheduler.send('HEAD?', { coalesce: true }).catch(() => {}); } catch {}
+    try {
+      window.bleScheduler.send('HEAD?', { coalesce: true }).catch((err) => {
+        // Firmware explicitly said it doesn't know this verb — stop
+        // polling for good instead of retrying every 5 s forever.
+        if (err && /UNKNOWN_VERB/.test(err.message) && pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      });
+    } catch {}
   }
   function schedule() {
     if (pollTimer) clearInterval(pollTimer);

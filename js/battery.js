@@ -66,7 +66,15 @@
     const idle = performance.now() - lastReplyAt;
     if (idle > 8000 && intervalMs < 10000) { intervalMs = 10000; schedule(); }
     try {
-      window.bleScheduler.send('BAT?', { coalesce: true }).catch(() => {});
+      window.bleScheduler.send('BAT?', { coalesce: true }).catch((err) => {
+        // Firmware explicitly said it doesn't know this verb — no amount
+        // of backoff will change that outcome, so stop for good instead
+        // of polling every 10 s forever.
+        if (err && /UNKNOWN_VERB/.test(err.message) && pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      });
     } catch {}
   }
   function schedule() {
