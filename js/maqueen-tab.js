@@ -4349,7 +4349,8 @@
       const ICON  = {fwd:'↑',back:'↓',left:'↺',right:'↻'};
       const UNIT  = {fwd:'cm',back:'cm',left:'°',right:'°'};
       const COLOR = {fwd:'#4ade80',back:'#f87171',left:'#38bdf8',right:'#fb923c'};
-      const empty = penMode === 'draw' ? '— tap the map —' : '— add commands —';
+      const empty = window.t ? (penMode === 'draw' ? window.t('tap_the_map') : window.t('add_commands_hint'))
+                              : (penMode === 'draw' ? '— tap the map —' : '— add commands —');
       const html  = commands.length
         ? commands.map((c,i) =>
             `<span class="mq-tcmd-chip" data-i="${i}" style="--cc:${COLOR[c.type]}">`+

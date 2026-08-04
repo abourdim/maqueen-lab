@@ -32,15 +32,28 @@
     secs  = rnd(1, 4);
     const expected = (speed * secs * VEL_SCALE).toFixed(1);
     const p = document.getElementById('mqMathProblem');
-    if (p) p.textContent =
-      `🤔  speed = ${speed},  time = ${secs} s   →   distance = ?  cm`;
+    if (p) {
+      const tpl = window.t ? window.t('math_problem_tpl') : '🤔  speed = {speed},  time = {secs} s   →   distance = ?  cm';
+      p.textContent = tpl.replace('{speed}', speed).replace('{secs}', secs);
+    }
     const fb = document.getElementById('mqMathFeedback');
-    if (fb) fb.textContent = `hint: 1 unit of speed ≈ 0.125 cm/s`;
+    if (fb) fb.textContent = window.t ? window.t('math_hint') : 'hint: 1 unit of speed ≈ 0.125 cm/s';
     const guess = document.getElementById('mqMathGuess');
     if (guess) { guess.value = ''; guess.focus(); }
     // Stash expected for verification.
     newProblem._expected = +expected;
   }
+
+  document.addEventListener('langchange', function () {
+    if (!speed || !secs) return;
+    const p = document.getElementById('mqMathProblem');
+    if (p) {
+      const tpl = window.t ? window.t('math_problem_tpl') : '🤔  speed = {speed},  time = {secs} s   →   distance = ?  cm';
+      p.textContent = tpl.replace('{speed}', speed).replace('{secs}', secs);
+    }
+    const fb = document.getElementById('mqMathFeedback');
+    if (fb) fb.textContent = window.t ? window.t('math_hint') : 'hint: 1 unit of speed ≈ 0.125 cm/s';
+  });
 
   function paintBest() {
     let best = 0;

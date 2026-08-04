@@ -182,7 +182,7 @@
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
         <span style="font-size:18px;">📡</span>
         <span style="font-weight:700; color:#38bdf8;">Buzzer Modem</span>
-        <span style="color:var(--text-secondary, #93a8c4); font-size:11px;">— send text robot-to-robot via audio (no BLE)</span>
+        <span style="color:var(--text-secondary, #93a8c4); font-size:11px;" data-i18n="modem_subtitle">— send text robot-to-robot via audio (no BLE)</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <input id="mqModemInput" type="text" maxlength="20" placeholder="message (≤ 20 chars)" style="flex:1; min-width:160px; padding:8px 10px; background:#000; color:#38bdf8; border:1px solid #1f2a44; border-radius:8px; font-family:JetBrains Mono, monospace; font-size:13px;"/>
@@ -191,7 +191,7 @@
       </div>
       <div id="mqModemStatus" style="margin-top:8px; font-family:monospace; font-size:11px; color:#94a3b8;">idle</div>
       <div id="mqModemReceived" style="margin-top:4px; font-family:monospace; font-size:14px; color:#4ade80; min-height:20px;"></div>
-      <div style="margin-top:6px; font-size:10px; color:#94a3b8; opacity:0.7;">
+      <div style="margin-top:6px; font-size:10px; color:#94a3b8; opacity:0.7;" data-i18n="modem_technical_note">
         Each char = 16 ms preamble + 2 frequency-coded nibbles. ~25 chars/sec. Real air-gap comm.
       </div>
     `;

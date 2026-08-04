@@ -149,7 +149,7 @@
     const streamsBtn = document.getElementById('mq-streams-toggle');
     if (drawerBody && streamsBtn && !streamsBtn.dataset.relocated) {
       const sec = ensureSection(drawerBody, 'mqDrawerStreams', '📡 Sensor streams');
-      sec.innerHTML += '<p style="font-size:0.85rem;opacity:0.78;margin:6px 0 8px;line-height:1.5;">Continuous ACC / TEMP / LIGHT / COMPASS / BTN updates from the micro:bit. Needed for the Sensors / Graph / 3D tabs. Off by default to keep the BLE channel quiet.</p>';
+      sec.innerHTML += '<p style="font-size:0.85rem;opacity:0.78;margin:6px 0 8px;line-height:1.5;" data-i18n="streams_toggle_note">Continuous ACC / TEMP / LIGHT / COMPASS / BTN updates from the micro:bit. Needed for the Sensors / Graph / 3D tabs. Off by default to keep the BLE channel quiet.</p>';
       sec.appendChild(streamsBtn);
       streamsBtn.dataset.relocated = '1';
       // Wider in the drawer (no longer constrained by the tight connect bar)

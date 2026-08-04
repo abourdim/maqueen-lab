@@ -137,7 +137,7 @@
           <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
             <span style="font-size:16px;">🎤</span>
             <span style="font-weight:700; color:#38bdf8; letter-spacing:0.05em; text-transform:uppercase; font-size:12px;">Voices</span>
-            <span style="font-size:11px; color:#94a3b8; margin-left:auto; font-style:italic;">picks remembered per language</span>
+            <span style="font-size:11px; color:#94a3b8; margin-left:auto; font-style:italic;" data-i18n="voices_hint">picks remembered per language</span>
           </div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
             <label style="display:flex; flex-direction:column; gap:4px; font-size:11px; color:#94a3b8;">

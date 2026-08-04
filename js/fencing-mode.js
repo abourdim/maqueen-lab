@@ -167,13 +167,22 @@
           <div id="mqFencingTheirs" style="font-family:JetBrains Mono, monospace; font-size:36px; color:#ef4444; font-weight:700; min-width:60px;">0</div>
         </div>
       </div>
-      <div style="margin-top:8px; text-align:center; font-size:11px; color:#94a3b8;">
+      <div id="mqFencingHint" style="margin-top:8px; text-align:center; font-size:11px; color:#94a3b8;">
         Drive within ${HIT_RANGE_CM} cm of opponent's robot to land a hit. Fast phone-tilt = ×2 damage.
       </div>
     `;
     drive.appendChild(sb);
+    renderFencingHint();
     return true;
   }
+
+  function renderFencingHint() {
+    const hint = document.getElementById('mqFencingHint');
+    if (!hint) return;
+    const tpl = window.t ? window.t('fencing_hit_hint') : "Drive within {n} cm of opponent's robot to land a hit. Fast phone-tilt = ×2 damage.";
+    hint.textContent = tpl.replace(/\{n\}/g, HIT_RANGE_CM);
+  }
+  document.addEventListener('langchange', renderFencingHint);
 
   function inject() {
     const macroBar = document.querySelector('.mq-macro-bar');

@@ -161,12 +161,8 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
 </style>
 <div id="compat-banner" role="alert">
   <span class="c-ic">⚠️</span>
-  <div class="c-msg">
-    <strong>Your browser doesn't support Web Bluetooth.</strong>
-    Maqueen Lab needs <strong>Chrome</strong>, <strong>Edge</strong>, or <strong>Opera</strong> on desktop / Android.
-    It will <strong>not</strong> connect to a micro:bit on Safari, Firefox, iPhone, or iPad.
-  </div>
-  <button onclick="this.parentElement.style.display='none';try{localStorage.setItem('compatBannerDismissed','1')}catch{}">Got it</button>
+  <div class="c-msg" data-i18n="compat_banner_msg">Your browser doesn't support Web Bluetooth. Maqueen Lab needs Chrome, Edge, or Opera on desktop / Android. It will not connect to a micro:bit on Safari, Firefox, iPhone, or iPad.</div>
+  <button data-i18n="compat_banner_dismiss" onclick="this.parentElement.style.display='none';try{localStorage.setItem('compatBannerDismissed','1')}catch{}">Got it</button>
 </div>
 <script>
 (function(){
@@ -244,7 +240,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
             <button class="lang-btn" data-lang="fr" title="Français"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></button>
             <button class="lang-btn" data-lang="ar" title="العربية"><svg width="24" height="16" viewBox="0 0 900 600"><defs><clipPath id="gl"><rect width="450" height="600"/></clipPath></defs><rect width="450" height="600" fill="#006233"/><rect x="450" width="450" height="600" fill="#FFF"/><g fill="#D21034" transform="translate(450,300)"><circle r="125"/><circle cx="25" r="100" fill="#FFF"/><g clip-path="url(#gl)" transform="translate(-450,-300)"><circle cx="475" cy="300" r="100" fill="#006233"/></g><path d="M85-12l22 67h71l-57 42 22 67-58-42-57 42 21-67-57-42h71z"/></g></svg></button>
         </div>
-        <a href="docs/schematics-kids.html" title="Meet your robot">🤖 <span>Meet robot</span></a>
+        <a href="docs/schematics-kids.html" title="Meet your robot">🤖 <span data-i18n="meet_robot_short">Meet robot</span></a>
         <a href="docs/schematics.html" title="Engineer schematic">📐 <span>Schematic</span></a>
         <a href="docs/pinout.html" title="Pinout reference">📌 <span>Pinout</span></a>
         <a href="start.html" target="_blank" title="First Day Setup — for first-timers">🚀 <span>First Day</span></a>
@@ -355,7 +351,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                 <span class="icon">📡</span>
                                 <span data-i18n="connect_title">Connect</span>
                             </div>
-                            <div class="card-subtitle expert-only">
+                            <div class="card-subtitle expert-only" data-i18n="connect_subtitle">
                                 Bluetooth connection to your micro:bit
                             </div>
                         </div>
@@ -388,7 +384,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                     <div style="opacity:0.7;">built <span style="color:#00d4ff;" id="appBuildDate">2026-04-26</span></div>
                                     <div style="opacity:0.55; margin-top:4px;">commit <span style="color:#00d4ff;" id="appCommit">main</span></div>
                                     <div id="fwVersionLine" style="opacity:0.7; margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.06);">
-                                      <span id="fwVersion" style="color:var(--text-secondary, #93a8c4);">— (connect to detect)</span>
+                                      <span id="fwVersion" data-i18n="fw_connect_to_detect" style="color:var(--text-secondary, #93a8c4);">— (connect to detect)</span>
                                       <span id="fwVersionBadge" style="display:none; font-size:10px; padding:1px 6px; border-radius:4px; margin-left:4px;"></span>
                                     </div>
                                 </div>
@@ -475,7 +471,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                     window.bleScheduler.on('disconnected', () => {
                                       const el = document.getElementById('fwVersion');
                                       const badge = document.getElementById('fwVersionBadge');
-                                      if (el) { el.textContent = '— (connect to detect)'; el.style.color = '#93a8c4'; }
+                                      if (el) { el.textContent = (window.t ? window.t('fw_connect_to_detect') : '— (connect to detect)'); el.style.color = '#93a8c4'; }
                                       if (badge) badge.style.display = 'none';
                                       fwDetectedNotified = false;
                                     });
@@ -512,7 +508,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                          it's about the link, not the log) at the bottom edge. -->
                     <div id="mqStackFlow" style="margin-top:8px; background:var(--bg-deep, #061121); border:1px solid var(--border, #1d3556); border-radius:6px; padding:6px;">
                         <div style="display:flex; align-items:center; gap:6px; margin-bottom:2px; font-size:9px; color:var(--text-secondary, #93a8c4); font-family:'JetBrains Mono', monospace;">
-                            <span>📡 BLE stack flow</span>
+                            <span data-i18n="ble_stack_flow">📡 BLE stack flow</span>
                             <span id="mqStackFlowStats" style="margin-left:auto; color:var(--accent, #38bdf8);">— ms · — / —</span>
                         </div>
                         <svg id="mqStackFlowSvg" viewBox="0 0 600 100" preserveAspectRatio="none" style="width:100%; height:64px; display:block;">
@@ -591,7 +587,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                 <span class="icon">📜</span>
                                 <span data-i18n="message_log">Message Log</span>
                             </div>
-                            <div class="card-subtitle">
+                            <div class="card-subtitle" data-i18n="raw_uart_messages">
                                 Raw UART messages
                             </div>
                         </div>
@@ -619,7 +615,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                     <div id="log" class="log" aria-live="polite" role="log"></div>
 
                     <div class="log-footer">
-                        <div class="badge">
+                        <div class="badge" data-i18n="microbit_playground_badge">
                             micro:bit ⇄ Playground
                         </div>
                     </div>
@@ -800,7 +796,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         <!-- Spoke marker — invisible at rest, spins when motor active -->
                                         <line id="mqAnatSpokeL" x1="16" y1="50" x2="16" y2="86" stroke="#fb923c" stroke-width="1.6" stroke-linecap="round" style="transform-origin:16px 68px; opacity:0;"/>
                                         <line id="mqAnatSpokeR" x1="204" y1="50" x2="204" y2="86" stroke="#fb923c" stroke-width="1.6" stroke-linecap="round" style="transform-origin:204px 68px; opacity:0;"/>
-                                        <title>Drive (motors / wheels)</title>
+                                        <title data-i18n="anat_drive">Drive (motors / wheels)</title>
                                     </g>
                                     <!-- Body -->
                                     <rect x="32" y="22" width="156" height="92" rx="14" fill="url(#mqAnatomyBody)" stroke="#0f1e35" stroke-width="1"/>
@@ -808,14 +804,14 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                     <g class="mq-anat-part" data-mq-target="lines" style="cursor:pointer;">
                                         <circle id="mqAnatLineL" cx="80"  cy="108" r="5" fill="#0a1628" stroke="#4ade80" stroke-width="1.2" style="transition:fill 0.15s, filter 0.15s;"/>
                                         <circle id="mqAnatLineR" cx="140" cy="108" r="5" fill="#0a1628" stroke="#4ade80" stroke-width="1.2" style="transition:fill 0.15s, filter 0.15s;"/>
-                                        <title>Line sensors (P13 / P14)</title>
+                                        <title data-i18n="anat_lines">Line sensors (P13 / P14)</title>
                                     </g>
                                     <!-- Ultrasonic — pulses on each ping -->
                                     <g class="mq-anat-part" data-mq-target="ultrasonic" style="cursor:pointer;">
                                         <rect id="mqAnatSonar" x="98" y="100" width="24" height="14" rx="2" fill="#1e293b" stroke="#4ade80" stroke-width="1" style="transition:filter 0.2s;"/>
                                         <circle cx="105" cy="107" r="3.5" fill="#0a1628" stroke="#4ade80" stroke-width="0.8"/>
                                         <circle cx="115" cy="107" r="3.5" fill="#0a1628" stroke="#4ade80" stroke-width="0.8"/>
-                                        <title>Ultrasonic distance (P1 trig · P2 echo)</title>
+                                        <title data-i18n="anat_ultrasonic">Ultrasonic distance (P1 trig · P2 echo)</title>
                                     </g>
                                     <!-- micro:bit in middle -->
                                     <rect x="80" y="48" width="60" height="40" rx="4" fill="#0a1628" stroke="#94a3b8" stroke-width="0.8"/>
@@ -824,7 +820,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                     <g class="mq-anat-part" data-mq-target="leds" style="cursor:pointer;">
                                         <circle id="mqAnatLedL" cx="58"  cy="56" r="4" fill="#0a1628" stroke="#ef4444" stroke-width="1.2" style="transition:fill 0.15s, filter 0.15s;"/>
                                         <circle id="mqAnatLedR" cx="162" cy="56" r="4" fill="#0a1628" stroke="#ef4444" stroke-width="1.2" style="transition:fill 0.15s, filter 0.15s;"/>
-                                        <title>Simple LEDs (P8 / P12)</title>
+                                        <title data-i18n="anat_leds">Simple LEDs (P8 / P12)</title>
                                     </g>
                                     <!-- 4 NeoPixels — colors update live as user picks them -->
                                     <g class="mq-anat-part" data-mq-target="neopixels" style="cursor:pointer;">
@@ -832,24 +828,24 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         <circle id="mqAnatNeo1" cx="80"  cy="92" r="3" fill="#22c55e"/>
                                         <circle id="mqAnatNeo2" cx="140" cy="92" r="3" fill="#3b82f6"/>
                                         <circle id="mqAnatNeo3" cx="160" cy="92" r="3" fill="#38bdf8"/>
-                                        <title>NeoPixels x 4 (P15)</title>
+                                        <title data-i18n="anat_neopixels">NeoPixels x 4 (P15)</title>
                                     </g>
                                     <!-- Servo headers — pulse when their servo moves -->
                                     <g class="mq-anat-part" data-mq-target="servos" style="cursor:pointer;">
                                         <rect id="mqAnatServoS1" x="34"  y="38" width="6" height="10" rx="1" fill="#1e293b" stroke="#00d4ff" stroke-width="0.8" style="transition:filter 0.18s;"/>
                                         <rect id="mqAnatServoS2" x="180" y="38" width="6" height="10" rx="1" fill="#1e293b" stroke="#4ade80" stroke-width="0.8" style="transition:filter 0.18s;"/>
-                                        <title>Servos S1 / S2</title>
+                                        <title data-i18n="anat_servos">Servos S1 / S2</title>
                                     </g>
                                     <!-- IR receiver — pulses on every code received -->
                                     <g class="mq-anat-part" data-mq-target="ir" style="cursor:pointer;">
                                         <rect id="mqAnatIR" x="50" y="28" width="14" height="8" rx="1" fill="#1e293b" stroke="#c084fc" stroke-width="0.8" style="transition:filter 0.2s;"/>
-                                        <title>IR remote receiver</title>
+                                        <title data-i18n="anat_ir">IR remote receiver</title>
                                     </g>
                                     <!-- Buzzer — concentric ring pulse while playing -->
                                     <g class="mq-anat-part" data-mq-target="buzzer" style="cursor:pointer;">
                                         <circle cx="160" cy="32" r="6" fill="#1e293b" stroke="#fbbf24" stroke-width="0.8"/>
                                         <circle id="mqAnatBuzzer" cx="160" cy="32" r="2.5" fill="#fbbf24" style="transition:filter 0.18s;"/>
-                                        <title>Piezo buzzer (P0)</title>
+                                        <title data-i18n="anat_buzzer">Piezo buzzer (P0)</title>
                                     </g>
                                     <!-- Mechanic kit attachment overlay (drawn at the front; populated by JS) -->
                                     <g id="mqAnatomyKit"></g>
@@ -1127,7 +1123,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                     <span class="mq-keypad-cap">S</span>
                                                 </button>
                                             </div>
-                                            <div class="mq-keypad-hint">tap or press <kbd>W A S D</kbd> · <kbd>Space</kbd> = stop</div>
+                                            <div class="mq-keypad-hint" data-i18n="keypad_hint">tap or press W A S D · Space = stop</div>
                                         </div>
                                         <!-- CENTER: SVG Maqueen mascot, top-down -->
                                         <div style="display:flex; justify-content:center;">
@@ -1257,7 +1253,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                 <div class="joy-cross-h"></div>
                                                 <div id="mqJoyThumb" class="joy-thumb"></div>
                                             </div>
-                                            <div style="font-size:10px; color:var(--text-secondary, #93a8c4); text-align:center;">drag to drive · release = stop</div>
+                                            <div style="font-size:10px; color:var(--text-secondary, #93a8c4); text-align:center;" data-i18n="joystick_hint">drag to drive · release = stop</div>
                                         </div>
                                         <script>
                                             // Joystick skin picker — restore last choice and persist on change.
@@ -1293,12 +1289,12 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
 
                                     <!-- Speed + hold-to-drive + auto-wander (one row of motion controls) -->
                                     <div style="display:flex; align-items:center; gap:10px; font-size:11px; color:var(--text-secondary, #93a8c4); flex-wrap:wrap;">
-                                        <span>Speed</span>
+                                        <span data-i18n="label_speed">Speed</span>
                                         <input type="range" id="mqSpeedSlider" min="50" max="255" value="200" style="flex:1; min-width:120px; accent-color:#fb923c;"/>
                                         <span id="mqSpeedReadout" style="font-family:monospace; color:#fb923c; min-width:30px; text-align:right;">200</span>
                                         <label style="display:flex; align-items:center; gap:5px; padding-left:10px; border-left:1px solid var(--border, #1d3556); cursor:pointer;" title="Hold a key/button to drive, release to stop. Off = click to set, click STOP to brake.">
                                             <input type="checkbox" id="mqHoldToDrive" style="accent-color:#fb923c;">
-                                            hold to drive
+                                            <span data-i18n="hold_to_drive">hold to drive</span>
                                         </label>
                                         <button id="mqDriveAutoWander" type="button" class="mq-wander-btn" title="Hands-off demo — robot drives forward, watches the sonar, and turns on its own when it sees an obstacle. Touch any drive control to take back over." data-i18n="mq_drive_wander">🚦 Auto wander</button>
                                         <label style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary, #93a8c4);" title="When auto-wander sees something closer than this, it stops, scans with the sonar, and turns toward open space.">
@@ -1718,8 +1714,8 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                             </div>
                                             <!-- A: Draw-then-drive -->
                                             <div id="mqPenDrawUI" style="display:none; flex-direction:column; gap:6px;">
-                                                <p style="margin:0; font-size:11px; color:var(--text-secondary,#93a8c4);">👆 Click on the map to place waypoints. Commands auto-generate below.</p>
-                                                <div id="mqDrawCmds" class="mq-turtle-cmds"><span class="mq-tcmd-empty">— tap the map —</span></div>
+                                                <p style="margin:0; font-size:11px; color:var(--text-secondary,#93a8c4);" data-i18n="draw_map_hint">👆 Click on the map to place waypoints. Commands auto-generate below.</p>
+                                                <div id="mqDrawCmds" class="mq-turtle-cmds"><span class="mq-tcmd-empty" data-i18n="tap_the_map">— tap the map —</span></div>
                                                 <div style="display:flex; gap:6px;">
                                                     <button id="mqDrawRun"   class="mq-turtle-run">▶ Run</button>
                                                     <button id="mqDrawClear" class="mq-turtle-clear">🗑 Clear</button>
@@ -1790,10 +1786,10 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
 
                                     <!-- "How does this work?" — visual lesson on differential drive -->
                                     <details style="margin-top:8px;">
-                                        <summary style="font-size:11px; color:#4ade80; cursor:pointer; user-select:none;">🧪 How does this work? <span style="opacity:0.6;">(show the physics)</span></summary>
+                                        <summary style="font-size:11px; color:#4ade80; cursor:pointer; user-select:none;"><span data-i18n="physics_how_it_works">🧪 How does this work?</span> <span style="opacity:0.6;" data-i18n="physics_show">(show the physics)</span></summary>
                                         <div style="margin-top:10px; padding:12px; background:var(--card-bg-2, #0a1628); border:1px solid var(--border, #1d3556); border-radius:8px;">
-                                            <div style="font-size:11px; color:var(--text, #b8c8e0); margin-bottom:10px; line-height:1.5;">
-                                                The Maqueen uses <strong style="color:#4ade80;">differential drive</strong> — two wheels, no steering. The robot turns by spinning the two wheels at different speeds.
+                                            <div style="font-size:11px; color:var(--text, #b8c8e0); margin-bottom:10px; line-height:1.5;" data-i18n="physics_intro">
+                                                The Maqueen uses differential drive — two wheels, no steering. The robot turns by spinning the two wheels at different speeds.
                                             </div>
                                             <!-- 4 little visual examples -->
                                             <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;">
@@ -1840,7 +1836,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                             </div>
                                             <!-- BLE wire format -->
                                             <div style="margin-top:12px; padding-top:10px; border-top:1px solid #1d3556; font-size:11px; color:var(--text, #b8c8e0); line-height:1.6;">
-                                                Every move you make becomes a tiny text message over Bluetooth:
+                                                <span data-i18n="ble_wire_format_intro">Every move you make becomes a tiny text message over Bluetooth:</span>
                                                 <div style="margin:8px 0; padding:8px 12px; background:var(--bg-deep, #061121); border-left:3px solid #4ade80; font-family:'JetBrains Mono', monospace; font-size:11px; color:#4ade80;">
                                                     #42 M:200,200
                                                 </div>
@@ -1938,7 +1934,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                     </g>
                                                     <!-- Cable nub at the back -->
                                                     <rect x="92" y="160" width="16" height="6" rx="2" fill="var(--card-bg, #1d3556)" stroke="#00d4ff" stroke-width="0.6"/>
-                                                    <text x="100" y="180" fill="var(--text-secondary, #93a8c4)" font-size="6.5" font-family="JetBrains Mono, monospace" text-anchor="middle">SG90 · top view</text>
+                                                    <text x="100" y="180" fill="var(--text-secondary, #93a8c4)" font-size="6.5" font-family="JetBrains Mono, monospace" text-anchor="middle" data-i18n="sg90_top_view">SG90 · top view</text>
                                                 </svg>
                                             </div>
                                             <!-- Mode toggle: 180 deg position vs 360 deg continuous rotation.
@@ -2101,7 +2097,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                          actually know what angle to go to?' — opt-in via summary. -->
                                     <details style="margin-top:12px; background:var(--bg-deep, #061121); border:1px solid var(--border, #1d3556); border-radius:8px;">
                                         <summary style="cursor:pointer; padding:10px; font-size:10px; color:var(--text-secondary, #93a8c4); user-select:none; list-style:none;">
-                                            📟 view PWM signal · <span id="mqServoScopeInfoSummary" style="color:#facc15; font-family:'JetBrains Mono', monospace;">1.50 ms HIGH every 20 ms</span>
+                                            <span data-i18n="view_pwm_signal">📟 view PWM signal ·</span> <span id="mqServoScopeInfoSummary" style="color:#facc15; font-family:'JetBrains Mono', monospace;">1.50 ms HIGH every 20 ms</span>
                                         </summary>
                                     <div style="padding:10px; border-top:1px solid var(--border, #1d3556);">
                                         <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:10px; color:var(--text-secondary, #93a8c4);">
@@ -2136,7 +2132,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         </svg>
                                         <div style="display:flex; justify-content:space-between; font-size:9px; color:var(--text, #93a8c4); font-family:'JetBrains Mono', monospace; margin-top:4px;">
                                             <span>0 ms</span>
-                                            <span><span style="color:#facc15;">━ signal</span> · <span style="color:#4ade80;">┄ pulse width</span> · period repeats every 20 ms</span>
+                                            <span><span style="color:#facc15;">━ <span data-i18n="pwm_legend_signal">signal</span></span> · <span style="color:#4ade80;">┄ <span data-i18n="pwm_legend_pulse_width">pulse width</span></span> · <span data-i18n="pwm_legend_period">period repeats every 20 ms</span></span>
                                             <span>60 ms (50 Hz × 3)</span>
                                         </div>
                                     </div>
@@ -2145,12 +2141,12 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                     <!-- Code preview — what the firmware does when you move the slider -->
                                     <div style="margin-top:12px;">
                                         <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
-                                            <span style="font-size:10px; color:var(--text-secondary, #93a8c4);">🧱 Code that runs on the micro:bit</span>
+                                            <span style="font-size:10px; color:var(--text-secondary, #93a8c4);" data-i18n="servo_code_runs_label">🧱 Code that runs on the micro:bit</span>
                                             <span style="margin-left:auto; display:flex; gap:0;">
                                                 <button class="mq-servo-codetab mq-servo-codetab-active" data-tab="lib" style="padding:3px 9px; background:#1d3556; color:#00d4ff; border:1px solid #00d4ff; border-radius:5px 0 0 5px; cursor:pointer; font-size:10px; font-family:'JetBrains Mono', monospace;">maqueen.* (lib)</button>
                                                 <button class="mq-servo-codetab" data-tab="raw" style="padding:3px 9px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-left:none; border-radius:0 5px 5px 0; cursor:pointer; font-size:10px; font-family:'JetBrains Mono', monospace;">pins.* (raw I²C)</button>
                                             </span>
-                                            <span id="mqServoCodeStatus" style="font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #93a8c4); min-width:80px; text-align:right;">— move slider to send —</span>
+                                            <span id="mqServoCodeStatus" style="font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #93a8c4); min-width:80px; text-align:right;" data-i18n="servo_move_slider_to_send">— move slider to send —</span>
                                         </div>
                                         <pre id="mqServoCodeView" style="margin:0; padding:10px 12px; background:var(--bg-deep, #061121); border:1px solid var(--border, #1d3556); border-radius:6px; font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--text, #b8c8e0); line-height:1.6; min-height:50px; white-space:pre-wrap;">maqueen.servoRun(maqueen.Servos.S1, <span style="color:#facc15; background:#fbbf2433; padding:0 4px; border-radius:3px;">90</span>)</pre>
                                     </div>
@@ -2285,7 +2281,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                          preserveAspectRatio="none" on the underlying SVG). -->
                                     <div style="margin-top:10px; background:var(--bg-deep, #061121); border:1px solid var(--border, #1d3556); border-radius:6px; padding:8px;">
                                         <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:11px; color:var(--text-secondary, #93a8c4);">
-                                            <span>📟 GPIO digital output</span>
+                                            <span data-i18n="gpio_digital_output">📟 GPIO digital output</span>
                                             <span style="margin-left:auto; font-family:'JetBrains Mono', monospace; color:#facc15;">3.3 V CMOS</span>
                                         </div>
                                         <div style="position:relative; height:68px; background:var(--bg-deep, #0a1628); border-radius:4px;">
@@ -2337,7 +2333,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                          T1H = 0.8 us HIGH, T1L = 0.45 us LOW (encodes a '1'). -->
                                     <div style="background:var(--bg-deep, #061121); border:1px solid var(--border, #1d3556); border-radius:8px; padding:10px; margin-bottom:10px;">
                                         <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:10px; color:var(--text-secondary, #93a8c4);">
-                                            <span>🎼 WS2812 bit timing · self-clocked single-wire serial</span>
+                                            <span data-i18n="ws2812_bit_timing">🎼 WS2812 bit timing · self-clocked single-wire serial</span>
                                             <span style="margin-left:auto; font-family:'JetBrains Mono', monospace; color:#38bdf8;">~800 kHz</span>
                                         </div>
                                         <svg viewBox="0 0 400 60" preserveAspectRatio="none" style="width:100%; height:60px; display:block; background:var(--bg-deep, #0a1628); border-radius:4px;">
@@ -2353,7 +2349,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                             <text x="109" y="58" fill="#38bdf8" font-family="JetBrains Mono, monospace" font-size="8" text-anchor="middle">"1"</text>
                                             <text x="10" y="11" fill="#4ade80" font-family="JetBrains Mono, monospace" font-size="7" text-anchor="middle">0.4us</text>
                                             <text x="100" y="11" fill="#4ade80" font-family="JetBrains Mono, monospace" font-size="7" text-anchor="middle">0.8us</text>
-                                            <text x="160" y="13" fill="var(--text-secondary, #93a8c4)" font-family="JetBrains Mono, monospace" font-size="8">pixel 0 frame (24-bit GRB):</text>
+                                            <text x="160" y="13" fill="var(--text-secondary, #93a8c4)" font-family="JetBrains Mono, monospace" font-size="8" data-i18n="pixel_frame_label">pixel 0 frame (24-bit GRB):</text>
                                             <path id="mqNeoFrameTrace" d="" fill="none" stroke="#38bdf8" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
                                         </svg>
                                         <div style="display:flex; justify-content:space-between; font-size:9px; color:var(--text-secondary, #93a8c4); font-family:'JetBrains Mono', monospace; margin-top:4px;">
@@ -2382,12 +2378,12 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         </label>
                                     </div>
                                     <div style="display:flex; gap:6px; margin-top:10px;">
-                                        <button id="mqRgbAllOff" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#f87171; border:1px solid #f87171; border-radius:6px; cursor:pointer; font-size:11px;">⏹ All OFF</button>
-                                        <button id="mqRgbRainbow" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#38bdf8; border:1px solid #38bdf8; border-radius:6px; cursor:pointer; font-size:11px;">💎 Rainbow</button>
+                                        <button id="mqRgbAllOff" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#f87171; border:1px solid #f87171; border-radius:6px; cursor:pointer; font-size:11px;">⏹ <span data-i18n="rgb_all_off">All OFF</span></button>
+                                        <button id="mqRgbRainbow" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#38bdf8; border:1px solid #38bdf8; border-radius:6px; cursor:pointer; font-size:11px;">💎 <span data-i18n="rgb_rainbow">Rainbow</span></button>
                                     </div>
-                                    <div style="margin-top:8px; font-size:10px; color:var(--text-secondary, #93a8c4); text-align:center; line-height:1.4;">
-                                        ⚠️ Standard <code>neopixel</code> conflicts with <code>bluetooth</code> on micro:bit.
-                                        The pearls above show your <em>intent</em> — actual on-bot lighting requires a BLE-safe NeoPixel fork.
+                                    <div style="margin-top:8px; font-size:10px; color:var(--text-secondary, #93a8c4); text-align:center; line-height:1.4;" data-i18n="neopixel_ble_conflict">
+                                        ⚠️ Standard neopixel conflicts with bluetooth on micro:bit.
+                                        The pearls above show your intent — actual on-bot lighting requires a BLE-safe NeoPixel fork.
                                     </div>
 
                                     <!-- ============================================================
@@ -2586,9 +2582,9 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                     <!-- Radar-style selector: pick a visual treatment. All four read the
                                          same DIST:cm value, just present it differently. -->
                                     <div id="mqRadarStyleBar" style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
-                                        <button class="mq-radar-pick mq-radar-pick-active" data-style="bat" title="Bat echolocation — purple cave, expanding chirps" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; cursor:pointer; font-size:11px;">🦇 Bat</button>
+                                        <button class="mq-radar-pick mq-radar-pick-active" data-style="bat" title="Bat echolocation — purple cave, expanding chirps" data-i18n-title="radar_bat_title" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; cursor:pointer; font-size:11px;">🦇 Bat</button>
                                         <button class="mq-radar-pick" data-style="sonar" title="Submarine sonar — phosphor green CRT, sweeping arm" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">🟢 Sonar</button>
-                                        <button class="mq-radar-pick" data-style="lidar" title="LiDAR — modern laser scanner with point cloud" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">🤖 LiDAR</button>
+                                        <button class="mq-radar-pick" data-style="lidar" title="LiDAR — modern laser scanner with point cloud" data-i18n-title="radar_lidar_title" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">🤖 LiDAR</button>
                                         <button class="mq-radar-pick" data-style="heat" title="Heatmap — horizontal proximity bar" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">🔥 Heat</button>
                                         <button class="mq-radar-pick" data-style="sweep" title="Arduino sweep radar — real (servo angle × distance) blips on phosphor CRT" style="flex:1; min-width:70px; padding:5px 8px; background:var(--card-bg-2, #0a1628); color:var(--text-secondary, #93a8c4); border:1px solid var(--border, #1d3556); border-radius:6px; cursor:pointer; font-size:11px;">📡 Sweep</button>
                                     </div>
@@ -2672,7 +2668,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                     <circle cx="98" cy="112" r="0.8" fill="#fbbf24"/>
                                                     <circle cx="102" cy="112" r="0.8" fill="#fbbf24"/>
                                                 </g>
-                                                <text x="100" y="137" fill="var(--text, #93a8c4)" font-size="6" font-family="JetBrains Mono, monospace" text-anchor="middle">echolocation · HC-SR04 (P1 trig · P2 echo)</text>
+                                                <text x="100" y="137" fill="var(--text, #93a8c4)" font-size="6" font-family="JetBrains Mono, monospace" text-anchor="middle" data-i18n="echolocation_label">echolocation · HC-SR04 (P1 trig · P2 echo)</text>
                                                 <!-- Hidden compat shims -->
                                                 <text id="mqDistEmoji" x="0" y="0" opacity="0" font-size="1">🦇</text>
                                                 <text id="mqDistGaugeNum" x="0" y="0" opacity="0" font-size="1">— cm</text>
@@ -2694,7 +2690,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         <div style="margin-top:10px; max-width:540px; margin-left:auto; margin-right:auto;">
                                             <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:#c084fc; font-family:'JetBrains Mono', monospace; margin-bottom:6px; letter-spacing:0.05em;">
                                                 <span>📈 LAST 30 PINGS</span>
-                                                <span id="mqDistSparkInfo" style="color:#94a3b8; font-weight:400;">— waiting for first reading —</span>
+                                                <span id="mqDistSparkInfo" style="color:#94a3b8; font-weight:400;" data-i18n="waiting_for_first_reading">— waiting for first reading —</span>
                                             </div>
                                             <svg viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%; height:32px; display:block; background:var(--bg-deep, #0a1628); border-radius:6px; border:1px solid rgba(192,132,252,0.2);">
                                                 <path id="mqDistSpark" d="" fill="none" stroke="#c084fc" stroke-width="1.2" vector-effect="non-scaling-stroke"/>
@@ -2744,7 +2740,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                 </g>
                                                 <!-- Sensor body at the bottom -->
                                                 <rect x="86" y="115" width="28" height="10" rx="2" fill="#052e16" stroke="#22c55e" stroke-width="0.8"/>
-                                                <text x="100" y="137" fill="#86efac" font-size="6" font-family="JetBrains Mono, monospace" text-anchor="middle">SUBMARINE SONAR · 3 s sweep</text>
+                                                <text x="100" y="137" fill="#86efac" font-size="6" font-family="JetBrains Mono, monospace" text-anchor="middle" data-i18n="submarine_sonar_label">SUBMARINE SONAR · 3 s sweep</text>
                                             </svg>
                                             <!-- Distance readout — same prominent treatment as the Bat
                                                  style, painted in the sonar's phosphor green. -->
@@ -2789,7 +2785,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                 <!-- Sensor module (looks like a tiny lidar puck) -->
                                                 <rect x="88" y="113" width="24" height="14" rx="3" fill="#0c1d3a" stroke="#38bdf8" stroke-width="0.8"/>
                                                 <circle cx="100" cy="120" r="3" fill="#38bdf8"/>
-                                                <text x="100" y="137" fill="#7dd3fc" font-size="6" font-family="JetBrains Mono, monospace" text-anchor="middle">LiDAR · class-1 laser scanner</text>
+                                                <text x="100" y="137" fill="#7dd3fc" font-size="6" font-family="JetBrains Mono, monospace" text-anchor="middle" data-i18n="lidar_label">LiDAR · class-1 laser scanner</text>
                                             </svg>
                                             <!-- Distance readout — same prominent treatment as Bat/Sonar
                                                  styles, painted in the LiDAR's cyan/sky-blue palette. -->
@@ -2825,7 +2821,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                                 <span id="mqHeatStatus" style="margin-left:10px; font-size:11px; color:var(--text-secondary, #93a8c4);">cooling...</span>
                                             </div>
                                             <div style="text-align:center; margin-top:6px; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #93a8c4); opacity:0.7;">
-                                                Closer = warmer · further = cooler
+                                                <span data-i18n="closer_warmer_hint">Closer = warmer · further = cooler</span>
                                             </div>
                                         </div>
                                     </div>
@@ -2986,7 +2982,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         </svg>
                                     </div>
                                     <div style="font-size:10px; color:var(--text-secondary, #93a8c4); text-align:center; margin-bottom:10px;">
-                                        ● bright = on black line · ○ dim = on white floor
+                                        <span data-i18n="line_sensor_legend">● bright = on black line · ○ dim = on white floor</span>
                                     </div>
                                     <div style="display:flex; gap:6px; align-items:center;">
                                         <button id="mqLinePoll" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#4ade80; border:1px solid #4ade80; border-radius:6px; cursor:pointer; font-size:12px;">👁 Read now</button>
@@ -3012,7 +3008,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                             <input type="range" id="mqFollowRate" min="100" max="1000" step="50" value="200" style="flex:1; accent-color:#4ade80;">
                                             <span id="mqFollowRateRead" style="font-family:'JetBrains Mono', monospace; color:#4ade80; min-width:60px; text-align:right;">200 ms</span>
                                         </div>
-                                        <div style="font-size:10px; color:var(--text-secondary, #93a8c4); margin-top:4px; text-align:center;">uses Drive speed slider · steers via these eyes</div>
+                                        <div style="font-size:10px; color:var(--text-secondary, #93a8c4); margin-top:4px; text-align:center;" data-i18n="line_uses_drive_speed">uses Drive speed slider · steers via these eyes</div>
                                     </div>
 
                                     <!-- ============================================================
@@ -3049,7 +3045,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         <div id="mqIRPulse" class="mq-glossy-dome" style="--glow:#c084fc; width:56px; height:56px; background-color:var(--border, #1d3556); flex-shrink:0;"></div>
                                         <div id="mqNECFrameWrap" style="flex:1; min-width:160px;">
                                             <div style="font-size:9px; color:var(--text-secondary, #93a8c4); font-family:'JetBrains Mono', monospace; margin-bottom:2px; display:flex; align-items:center; gap:6px;">
-                                                <span>📺 NEC frame · last received</span>
+                                                <span data-i18n="nec_frame_last_received">📺 NEC frame · last received</span>
                                                 <span style="margin-left:auto; color:#c084fc;">38 kHz carrier</span>
                                             </div>
                                             <svg viewBox="0 0 200 36" preserveAspectRatio="none" style="width:100%; height:36px; display:block; background:var(--bg-deep, #061121); border:1px solid var(--border, #1d3556); border-radius:4px;">
@@ -3063,9 +3059,9 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                             </svg>
                                         </div>
                                         <div style="flex:1;">
-                                            <div style="font-size:11px; color:var(--text-secondary, #93a8c4);">last code received</div>
+                                            <div style="font-size:11px; color:var(--text-secondary, #93a8c4);" data-i18n="last_code_received">last code received</div>
                                             <div style="font-family:'JetBrains Mono', monospace; font-size:22px; font-weight:700; color:#c084fc; line-height:1.1;" id="mqIRBig">—</div>
-                                            <div style="font-size:11px; color:var(--text-secondary, #93a8c4); margin-top:2px;" id="mqIRName">point a NEC remote at the robot</div>
+                                            <div style="font-size:11px; color:var(--text-secondary, #93a8c4); margin-top:2px;" id="mqIRName" data-i18n="ir_point_remote">point a NEC remote at the robot</div>
                                         </div>
                                     </div>
                                     <!-- Recent codes -->
@@ -3075,7 +3071,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                     <!-- Polling + name learning -->
                                     <div style="display:flex; gap:6px;">
                                         <button id="mqIRPoll" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; cursor:pointer; font-size:12px;">📡 Poll IR</button>
-                                        <button id="mqIRNameBtn" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; cursor:pointer; font-size:12px;">🏷 Name last code</button>
+                                        <button id="mqIRNameBtn" style="flex:1; padding:8px; background:var(--card-bg-2, #0a1628); color:#c084fc; border:1px solid #c084fc; border-radius:6px; cursor:pointer; font-size:12px;">🏷 <span data-i18n="ir_name_last_code">Name last code</span></button>
                                     </div>
                                 </div>
 
@@ -3094,7 +3090,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         <span data-i18n="controls_title">Controls</span>
                                     </div>
                                     <div class="card-subtitle expert-only">
-                                        Send commands to your micro:bit
+                                        <span data-i18n="send_commands_subtitle">Send commands to your micro:bit</span>
                                     </div>
                                 </div>
                             </div>
@@ -3187,10 +3183,10 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                     <div class="section-header">
                                         <div class="section-title">
                                             <span class="section-icon">🧪</span>
-                                            Custom JSON command
+                                            <span data-i18n="custom_json_command">Custom JSON command</span>
                                         </div>
                                         <div class="section-subtitle">
-                                            Send raw JSON payloads to the micro:bit for advanced experiments.
+                                            <span data-i18n="custom_json_desc">Send raw JSON payloads to the micro:bit for advanced experiments.</span>
                                         </div>
                                     </div>
 <textarea id="customJsonInput" rows="4" class="code-input" aria-label="Custom JSON">
@@ -3216,7 +3212,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                                         <span data-i18n="sensors_title">Sensors</span>
                                     </div>
                                     <div class="card-subtitle">
-                                        See what your micro:bit senses!
+                                        <span data-i18n="sensors_see_what">See what your micro:bit senses!</span>
                                     </div>
                                 </div>
                             </div>
@@ -3451,7 +3447,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
                     <span data-i18n="graph_title">Live Graph</span>
                 </div>
                 <div class="card-subtitle">
-                    Plot sensor data and custom values in real time.
+                    <span data-i18n="telemetry_plot_realtime">Plot sensor data and custom values in real time.</span>
                 </div>
             </div>
         </div>
@@ -3545,7 +3541,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
         <details class="code-snippets">
             <summary>📖 MakeCode Examples</summary>
             <div class="snippet">
-                <div class="snippet-title">Send custom data to graph</div>
+                <div class="snippet-title" data-i18n="graph_send_custom_data">Send custom data to graph</div>
                 <pre><code>basic.forever(function () {
     let distance = pins.analogReadPin(AnalogPin.P1)
     serial.writeLine("GRAPH:Distance:" + distance)
@@ -3553,7 +3549,7 @@ html[dir="rtl"] .hint ol { padding-left: 0; padding-right: 20px; }
 })</code></pre>
             </div>
             <div class="snippet">
-                <div class="snippet-title">Plot multiple values</div>
+                <div class="snippet-title" data-i18n="telemetry_plot_multiple">Plot multiple values</div>
                 <pre><code>serial.writeLine("GRAPH:Speed:" + speed)
 serial.writeLine("GRAPH:Angle:" + angle)
 serial.writeLine("GRAPH:Force:" + force)</code></pre>
@@ -3846,9 +3842,9 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                         </div>
                         <div id="otherDataTable"
                              style="height:120px;overflow:auto;border-radius:8px;border:1px solid var(--border-color,#555);padding:6px;font-size:0.7rem;">
-                            (No samples yet)
+                            <span data-i18n="no_samples_yet">(No samples yet)</span>
                         </div>
-                        <button id="otherCsvDownloadBtn" class="chip-btn" style="margin-top:6px;">Download CSV</button>
+                        <button id="otherCsvDownloadBtn" class="chip-btn" style="margin-top:6px;" data-i18n="download_csv">Download CSV</button>
                     </div>
                 </div>
             </details>
@@ -3860,7 +3856,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                         <span class="section-icon">⏱️</span>
                         <span data-i18n="audio_time_random">Audio, Time & Random</span>
                     </div>
-                    <div class="section-subtitle">
+                    <div class="section-subtitle" data-i18n="audio_time_random_sub">
                         Buzzer, timers and random tests.
                     </div>
                 </summary>
@@ -3919,7 +3915,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                         <span class="section-icon">🧠</span>
                         <span data-i18n="advanced_controls">Advanced Controls & Presets</span>
                     </div>
-                    <div class="section-subtitle">
+                    <div class="section-subtitle" data-i18n="other_global_sub">
                         Modes, ranges, presets and global actions.
                     </div>
                 </summary>
@@ -4001,10 +3997,10 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                         <div class="section-header">
                             <div class="section-title"><span class="section-icon">🧹</span><span data-i18n="other_global">Global</span></div>
                         </div>
-                        <button id="otherGlobalResetBtn" class="chip-btn" style="width:100%;margin-bottom:4px;">Reset
+                        <button id="otherGlobalResetBtn" class="chip-btn" style="width:100%;margin-bottom:4px;" data-i18n="reset_controls">Reset
                             controls
                         </button>
-                        <button id="otherGlobalClearBtn" class="chip-btn" style="width:100%;">Clear graphs & logs</button>
+                        <button id="otherGlobalClearBtn" class="chip-btn" style="width:100%;" data-i18n="clear_graphs_logs">Clear graphs & logs</button>
                     </div>
 
                     <!-- Theme -->
@@ -4029,7 +4025,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                         <span class="section-icon">🧪</span>
                         <span data-i18n="simulators_hardware">Simulators & Hardware</span>
                     </div>
-                    <div class="section-subtitle">
+                    <div class="section-subtitle" data-i18n="other_misc_sub">
                         LED matrix, sensors, pins, servo, keypad…
                     </div>
                 </summary>
@@ -4178,7 +4174,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                             <div class="section-title"><span class="section-icon">📁</span><span data-i18n="other_file_io">File I/O</span></div>
                         </div>
                         <input id="otherFileUpload" type="file" style="width:100%;margin-bottom:6px;">
-                        <div id="otherFileUploadLabel" style="font-size:0.75rem;">No file loaded</div>
+                        <div id="otherFileUploadLabel" style="font-size:0.75rem;" data-i18n="no_file_loaded">No file loaded</div>
                     </div>
                 </div>
             </details>
@@ -4227,7 +4223,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                 <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
                   <span style="font-size:16px;">🦾</span>
                   <span style="font-weight:700; color:#38bdf8; letter-spacing:0.05em; text-transform:uppercase; font-size:12px;" data-i18n="settings_sweep">Sweep Engine</span>
-                  <span id="mqSettingsSweepCapInline" style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #94a3b8);">— firmware caps unknown —</span>
+                  <span id="mqSettingsSweepCapInline" style="margin-left:auto; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-secondary, #94a3b8);" data-i18n="firmware_caps_unknown">— firmware caps unknown —</span>
                 </div>
                 <div style="display:flex; flex-direction:column; gap:4px; font-family:'JetBrains Mono', monospace; font-size:13px;">
                   <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; padding:8px 10px; border-radius:6px;">
@@ -4288,11 +4284,11 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
               <div style="padding-top:8px; margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid rgba(74,222,128,0.15);">
                 <div style="font-weight:700; color:#4ade80; letter-spacing:0.05em; text-transform:uppercase; font-size:12px; margin-bottom:8px;">🚀 Quick start</div>
                 <div>• Flash <code>firmware/v1-maqueen-lib.ts</code> first.</div>
-                <div>• Click <strong>Connect</strong> top-right.</div>
-                <div>• Live readings appear in the strip above (LINE / DIST / IR / ACC).</div>
-                <div>• Echo round-trip and lost packets show in the <code>BLE</code> bench.</div>
-                <div>• Pick a Mechanic Kit (top-right of the Maqueen panel) to load servo presets.</div>
-                <div style="margin-top:8px;"><a href="docs/schematics-kids.html" style="color:#4ade80;">🤖 Meet your robot →</a></div>
+                <div>• <span data-i18n="guide_bullet_click_connect">Click</span> <strong>Connect</strong> <span data-i18n="guide_bullet_top_right">top-right.</span></div>
+                <div>• <span data-i18n="guide_bullet_live_readings">Live readings appear in the strip above (LINE / DIST / IR / ACC).</span></div>
+                <div>• <span data-i18n="guide_bullet_echo">Echo round-trip and lost packets show in the</span> <code>BLE</code> <span data-i18n="guide_bullet_bench">bench.</span></div>
+                <div>• <span data-i18n="guide_bullet_kit">Pick a Mechanic Kit (top-right of the Maqueen panel) to load servo presets.</span></div>
+                <div style="margin-top:8px;"><a href="docs/schematics-kids.html" style="color:#4ade80;">🤖 <span data-i18n="meet_robot_arrow">Meet your robot →</span></a></div>
               </div>
 
               <!-- Cheatsheet -->
@@ -4319,13 +4315,13 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
 
               <!-- 🆘 PRIMARY TRIAGE — 3 scenario-first big buttons -->
               <div style="padding-top:16px; margin-top:14px; border-top:1px solid rgba(74,222,128,0.18);">
-                <div style="font-weight:700; color:#4ade80; letter-spacing:0.05em; text-transform:uppercase; font-size:12px; margin-bottom:10px;" data-i18n="help_what_you_need">🆘 What do you need? <span style="opacity:0.7; text-transform:none; font-weight:400;">(pick one)</span></div>
+                <div style="font-weight:700; color:#4ade80; letter-spacing:0.05em; text-transform:uppercase; font-size:12px; margin-bottom:10px;" data-i18n="help_what_you_need">🆘 What do you need? (pick one)</div>
 
                 <a href="start.html" target="_blank" rel="noopener" style="display:flex; align-items:center; gap:12px; padding:14px 16px; margin-bottom:8px; background:linear-gradient(90deg, rgba(56,189,248,0.18), rgba(56,189,248,0.06)); border:2px solid rgba(56,189,248,0.55); border-radius:12px; color:#e6eef9; text-decoration:none;">
                   <div style="font-size:28px; line-height:1;">🚀</div>
                   <div style="flex:1; min-width:0;">
-                    <div style="font-weight:800; font-size:14px; color:#38bdf8;">First time using this?</div>
-                    <div style="font-size:11.5px; opacity:0.85; margin-top:2px;">Connect your robot in 5 minutes — step-by-step setup card.</div>
+                    <div style="font-weight:800; font-size:14px; color:#38bdf8;" data-i18n="first_time_using">First time using this?</div>
+                    <div style="font-size:11.5px; opacity:0.85; margin-top:2px;" data-i18n="connect_5_minutes">Connect your robot in 5 minutes — step-by-step setup card.</div>
                   </div>
                   <div style="font-size:18px; opacity:0.6;">›</div>
                 </a>
@@ -4334,7 +4330,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                   <div style="font-size:28px; line-height:1;">👨‍🏫</div>
                   <div style="flex:1; min-width:0;">
                     <div style="font-weight:800; font-size:14px; color:#fbbf24;">Running a workshop?</div>
-                    <div style="font-size:11.5px; opacity:0.85; margin-top:2px;">Workshop hub — 12 missions, manual, cheat cards, energizers.</div>
+                    <div style="font-size:11.5px; opacity:0.85; margin-top:2px;" data-i18n="workshop_hub_desc">Workshop hub — 12 missions, manual, cheat cards, energizers.</div>
                   </div>
                   <div style="font-size:18px; opacity:0.6;">›</div>
                 </a>
@@ -4342,8 +4338,8 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                 <a id="mqHelpUserGuide" href="docs/guide.html" target="_blank" rel="noopener" style="display:flex; align-items:center; gap:12px; padding:14px 16px; margin-bottom:6px; background:linear-gradient(90deg, rgba(74,222,128,0.18), rgba(74,222,128,0.06)); border:2px solid rgba(74,222,128,0.55); border-radius:12px; color:#e6eef9; text-decoration:none;">
                   <div style="font-size:28px; line-height:1;">📖</div>
                   <div style="flex:1; min-width:0;">
-                    <div style="font-weight:800; font-size:14px; color:#4ade80;">Looking up a feature?</div>
-                    <div style="font-size:11.5px; opacity:0.85; margin-top:2px;">User Guide — every tab, card, shortcut. (FR / EN / AR)</div>
+                    <div style="font-weight:800; font-size:14px; color:#4ade80;" data-i18n="looking_up_feature">Looking up a feature?</div>
+                    <div style="font-size:11.5px; opacity:0.85; margin-top:2px;" data-i18n="user_guide_desc">User Guide — every tab, card, shortcut. (FR / EN / AR)</div>
                   </div>
                   <div style="font-size:18px; opacity:0.6;">›</div>
                 </a>
@@ -4357,7 +4353,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                 <div style="margin-top:10px;">
                   <div style="font-weight:700; color:#38bdf8; letter-spacing:0.05em; text-transform:uppercase; font-size:11px; margin-bottom:6px;">🧑‍🚀 For kids</div>
                   <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                    <a href="docs/schematics-kids.html" target="_blank" rel="noopener" title="Cartoon schematic — every part of your robot, named and pictured" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(56,189,248,0.10); border:1px solid rgba(56,189,248,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">🤖 <span>Meet your robot</span></a>
+                    <a href="docs/schematics-kids.html" target="_blank" rel="noopener" title="Cartoon schematic — every part of your robot, named and pictured" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(56,189,248,0.10); border:1px solid rgba(56,189,248,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">🤖 <span data-i18n="meet_your_robot">Meet your robot</span></a>
                     <a href="workshops/booklet.html" target="_blank" rel="noopener" title="Mission journal — kids fill it in as they go" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(56,189,248,0.10); border:1px solid rgba(56,189,248,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">🎒 <span>Mission journal</span></a>
                   </div>
                 </div>
@@ -4366,10 +4362,10 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                 <div style="margin-top:12px;">
                   <div style="font-weight:700; color:#fbbf24; letter-spacing:0.05em; text-transform:uppercase; font-size:11px; margin-bottom:6px;">👨‍🏫 Teacher resources</div>
                   <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                    <a href="workshops/manual.html" target="_blank" rel="noopener" title="Full 45-min classroom field manual" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(251,191,36,0.10); border:1px solid rgba(251,191,36,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">📚 <span>Workshop manual (45 min)</span></a>
-                    <a href="workshops/cheatcards.html" target="_blank" rel="noopener" title="Printable A4 quick-reference cards" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(251,191,36,0.10); border:1px solid rgba(251,191,36,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">🃏 <span>Cheat cards (printable)</span></a>
-                    <a href="workshops/energizers.html" target="_blank" rel="noopener" title="5-minute warm-up activities" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(251,191,36,0.10); border:1px solid rgba(251,191,36,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">⚡ <span>Energizers (5-min games)</span></a>
-                    <a href="docs/curriculum.html" target="_blank" rel="noopener" title="Lab → standards mapping (FR Cycle 3-4, NGSS, CCSS, CSTA)" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(251,191,36,0.10); border:1px solid rgba(251,191,36,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">🎓 <span>Curriculum (standards map)</span></a>
+                    <a href="workshops/manual.html" target="_blank" rel="noopener" title="Full 45-min classroom field manual" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(251,191,36,0.10); border:1px solid rgba(251,191,36,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">📚 <span data-i18n="workshop_manual_link">Workshop manual (45 min)</span></a>
+                    <a href="workshops/cheatcards.html" target="_blank" rel="noopener" title="Printable A4 quick-reference cards" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(251,191,36,0.10); border:1px solid rgba(251,191,36,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">🃏 <span data-i18n="cheatcards_link">Cheat cards (printable)</span></a>
+                    <a href="workshops/energizers.html" target="_blank" rel="noopener" title="5-minute warm-up activities" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(251,191,36,0.10); border:1px solid rgba(251,191,36,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">⚡ <span data-i18n="energizers_link">Energizers (5-min games)</span></a>
+                    <a href="docs/curriculum.html" target="_blank" rel="noopener" title="Lab → standards mapping (FR Cycle 3-4, NGSS, CCSS, CSTA)" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(251,191,36,0.10); border:1px solid rgba(251,191,36,0.35); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:600;">🎓 <span data-i18n="curriculum_link">Curriculum (standards map)</span></a>
                   </div>
                 </div>
 
@@ -4377,7 +4373,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                 <div style="margin-top:12px;">
                   <div style="font-weight:700; color:#4ade80; letter-spacing:0.05em; text-transform:uppercase; font-size:11px; margin-bottom:6px;">🛠 Reference & devs</div>
                   <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                    <a href="docs/index.html" target="_blank" rel="noopener" title="Every doc, sorted by audience" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(74,222,128,0.10); border:1px solid rgba(74,222,128,0.45); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:700;">🗂️ <span>All docs (catalog)</span></a>
+                    <a href="docs/index.html" target="_blank" rel="noopener" title="Every doc, sorted by audience" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(74,222,128,0.10); border:1px solid rgba(74,222,128,0.45); border-radius:8px; color:#e6eef9; text-decoration:none; font-size:12px; font-weight:700;">🗂️ <span data-i18n="all_docs_link">All docs (catalog)</span></a>
                     <a href="docs/schematics.html" target="_blank" rel="noopener" title="Engineer schematic with full pinout" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(74,222,128,0.08); border:1px solid rgba(74,222,128,0.3); border-radius:8px; color:#4ade80; text-decoration:none; font-size:12px;">📐 <span>Schematic</span></a>
                     <a href="docs/pinout.html" target="_blank" rel="noopener" title="Every micro:bit pin + I2C registers + conflicts" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(74,222,128,0.08); border:1px solid rgba(74,222,128,0.3); border-radius:8px; color:#4ade80; text-decoration:none; font-size:12px;">📌 <span data-i18n="help_link_pinout">Pinout</span></a>
                     <a href="docs/todo.html" target="_blank" rel="noopener" title="Active roadmap — what shipped + what's next" style="display:inline-flex; align-items:center; gap:6px; padding:7px 12px; background:rgba(74,222,128,0.08); border:1px solid rgba(74,222,128,0.3); border-radius:8px; color:#4ade80; text-decoration:none; font-size:12px;">📋 <span>Roadmap (devs)</span></a>
@@ -4411,7 +4407,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
                 } catch {}
               })();
             </script>
-            <a href="docs/schematics-kids.html" style="color:#e6eef9; text-decoration:none; padding:4px 10px; border-radius:6px;">🤖 Meet your robot</a>
+            <a href="docs/schematics-kids.html" style="color:#e6eef9; text-decoration:none; padding:4px 10px; border-radius:6px;">🤖 <span data-i18n="meet_your_robot">Meet your robot</span></a>
             <a href="docs/schematics.html" style="color:#e6eef9; text-decoration:none; padding:4px 10px; border-radius:6px;">📐 Engineer schematic</a>
             <a href="docs/pinout.html" style="color:#e6eef9; text-decoration:none; padding:4px 10px; border-radius:6px;">📌 Pinout reference</a>
             <a href="docs/todo.html" style="color:#e6eef9; text-decoration:none; padding:4px 10px; border-radius:6px;">📋 Roadmap</a>
@@ -4443,7 +4439,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
 
         <!-- Highlighted extension URL — copyable, opens GitHub in new tab. -->
         <div style="margin:0 0 12px; padding:8px 10px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.4); border-left:3px solid #f59e0b; border-radius:6px; font-size:0.78rem;">
-            <div style="font-weight:700; color:#fbbf24; margin-bottom:4px;">📦 Extension to install</div>
+            <div style="font-weight:700; color:#fbbf24; margin-bottom:4px;" data-i18n="extension_to_install">📦 Extension to install</div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                 <a href="https://github.com/DFRobot/pxt-maqueen" target="_blank" rel="noopener"
                    style="font-family:'JetBrains Mono', monospace; font-size:0.85em; color:#fde68a; background:rgba(0,0,0,0.35); padding:3px 8px; border-radius:4px; text-decoration:none; border:1px dashed rgba(253,230,138,0.45);">
@@ -4459,7 +4455,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
         <!-- Bluetooth config — paste into MakeCode's pxt.json so the BLE UART
              stack is enabled. Without this, the firmware can't advertise. -->
         <details style="margin:0 0 12px; padding:8px 10px; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.4); border-left:3px solid #38bdf8; border-radius:6px; font-size:0.78rem;">
-            <summary style="font-weight:700; color:#38bdf8; cursor:pointer;">📡 Bluetooth config — paste into <code>pxt.json</code> if BLE is silent</summary>
+            <summary style="font-weight:700; color:#38bdf8; cursor:pointer;"><span data-i18n="ble_config_summary">📡 Bluetooth config — paste into</span> <code>pxt.json</code> <span data-i18n="ble_config_summary2">if BLE is silent</span></summary>
             <div style="position:relative; margin-top:8px;">
                 <button type="button" onclick="const t=this.parentNode.querySelector('pre').textContent;navigator.clipboard.writeText(t).then(()=>{this.textContent='✓ copied';setTimeout(()=>this.textContent='📋 copy',1500);})"
                    style="position:absolute; top:6px; right:6px; font-size:0.72rem; padding:2px 8px; border-radius:4px; background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.45); cursor:pointer; z-index:1;">
@@ -4477,7 +4473,7 @@ serial.writeLine("GRAPH:Force:" + force)</code></pre>
     "advertising_power": 7
 }</pre>
             </div>
-            <div style="margin-top:6px; font-size:0.72rem; opacity:0.75;">In MakeCode: <b>⚙ Project Settings → Edit Settings As text</b> → paste the block above into the existing <code>pxt.json</code>.</div>
+            <div style="margin-top:6px; font-size:0.72rem; opacity:0.75;"><span data-i18n="makecode_settings_hint1">In MakeCode:</span> <b data-i18n="makecode_settings_hint2">⚙ Project Settings → Edit Settings As text</b> <span data-i18n="makecode_settings_hint3">→ paste the block above into the existing</span> <code>pxt.json</code>.</div>
         </details>
         <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
             <button id="firmwareCopyBtn" class="primary" data-i18n="copy_code">Copy Code</button>
@@ -4637,7 +4633,7 @@ if ('serviceWorker' in navigator) {
   <div style="background:var(--card-bg, #0f1f3d); border:1px solid var(--card-border, rgba(148,163,184,0.25)); border-radius:16px; max-width:360px; width:100%; padding:22px 22px 18px; box-shadow:0 20px 60px rgba(0,0,0,0.6);">
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
       <span style="font-size:1.4rem;">📱</span>
-      <h2 id="qrShareTitle" style="margin:0; font-size:1.05rem; font-family:'JetBrains Mono', monospace; color:var(--text-primary, #e6eef9);">Open on your phone</h2>
+      <h2 id="qrShareTitle" style="margin:0; font-size:1.05rem; font-family:'JetBrains Mono', monospace; color:var(--text-primary, #e6eef9);" data-i18n="open_on_phone">Open on your phone</h2>
       <button id="qrShareClose" type="button" aria-label="Close"
               style="margin-left:auto; background:none; border:none; color:var(--text-secondary, #93a8c4); font-size:1.5rem; line-height:1; cursor:pointer; padding:0 4px;">×</button>
     </div>
@@ -4648,7 +4644,7 @@ if ('serviceWorker' in navigator) {
       <button id="qrShareCopy" type="button" title="Copy URL"
               style="background:var(--accent, #38bdf8); color:var(--bg-deep, #061121); border:none; border-radius:6px; padding:6px 10px; font-size:11px; font-weight:700; cursor:pointer;">copy</button>
     </div>
-    <div style="margin-top:10px; font-size:11px; color:var(--text-secondary, #93a8c4); text-align:center;">
+    <div style="margin-top:10px; font-size:11px; color:var(--text-secondary, #93a8c4); text-align:center;" data-i18n="scan_phone_camera_hint">
       Scan with your phone camera — Chrome / Edge required for BLE.
     </div>
   </div>
@@ -4669,7 +4665,7 @@ if ('serviceWorker' in navigator) {
   </div>
   <button id="mqArClose" type="button" style="position:absolute; right:14px; top:14px; padding:8px 14px; background:rgba(0,0,0,0.55); color:#fff; border:1px solid rgba(255,255,255,0.3); border-radius:8px; cursor:pointer;">✕ close</button>
   <div id="mqArHint" style="position:absolute; bottom:18px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,0.7); font-size:12px; padding:6px 12px; background:rgba(0,0,0,0.55); border-radius:8px;">
-    crosshair = robot's heading · ring = sonar reading
+    <span data-i18n="ar_crosshair_hint">crosshair = robot's heading · ring = sonar reading</span>
   </div>
 </div>
 
@@ -4701,15 +4697,15 @@ if ('serviceWorker' in navigator) {
   <div style="background:var(--card-bg, #0f1f3d); border:1px solid var(--card-border, rgba(148,163,184,0.25)); border-radius:16px; max-width:560px; width:100%; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,0.6); max-height:90vh; overflow-y:auto;">
     <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
       <span style="font-size:1.4rem;">🤝</span>
-      <h2 style="margin:0; font-size:1.05rem; font-family:'JetBrains Mono', monospace; color:var(--text-primary, #e6eef9);">Pair two robots</h2>
+      <h2 style="margin:0; font-size:1.05rem; font-family:'JetBrains Mono', monospace; color:var(--text-primary, #e6eef9);" data-i18n="pair_two_robots">Pair two robots</h2>
       <button id="mqPairClose" type="button" aria-label="Close" style="margin-left:auto; background:none; border:none; color:var(--text-secondary, #93a8c4); font-size:1.5rem; line-height:1; cursor:pointer; padding:0 4px;">×</button>
     </div>
     <div style="font-size:12px; color:var(--text-secondary, #93a8c4); line-height:1.6; margin-bottom:12px;">
-      Two Maqueens, two browser tabs. Your drive commands mirror to the other tab over WebRTC — no server needed. Manual handshake: Tab A creates an offer, Tab B pastes it &amp; answers, Tab A pastes the answer.
+      <span data-i18n="pair_robots_desc">Two Maqueens, two browser tabs. Your drive commands mirror to the other tab over WebRTC — no server needed. Manual handshake: Tab A creates an offer, Tab B pastes it &amp; answers, Tab A pastes the answer.</span>
     </div>
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
       <button id="mqPairOffer"  type="button" style="padding:6px 12px; background:#38bdf8; color:#01202b; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;">A · create offer</button>
-      <button id="mqPairAnswer" type="button" style="padding:6px 12px; background:#c084fc; color:#1a0e2a; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;">B · paste offer &amp; answer</button>
+      <button id="mqPairAnswer" type="button" style="padding:6px 12px; background:#c084fc; color:#1a0e2a; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;" data-i18n="pair_paste_answer">B · paste offer &amp; answer</button>
       <button id="mqPairAccept" type="button" style="padding:6px 12px; background:#4ade80; color:#01202b; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;">A · paste answer</button>
     </div>
     <textarea id="mqPairBox" rows="8" placeholder="SDP appears here…" style="width:100%; box-sizing:border-box; padding:8px; background:var(--bg-deep, #061121); color:var(--text, #b8c8e0); border:1px solid var(--border, #1d3556); border-radius:8px; font-family:'JetBrains Mono', monospace; font-size:11px;"></textarea>
