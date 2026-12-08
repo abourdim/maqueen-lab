@@ -20,6 +20,17 @@
 
 ---
 
+## الفيديوهات
+
+فيديوهات تقديمية بدقّة 1080p، في `videos/`:
+
+| الجمهور | English | Français | العربية | المدّة |
+|---|---|---|---|---|
+| الأطفال | [kids-en.mp4](videos/kids-en.mp4) | [kids-fr.mp4](videos/kids-fr.mp4) | [kids-ar.mp4](videos/kids-ar.mp4) | 2:30 |
+| المعلّمون | [teachers-en.mp4](videos/teachers-en.mp4) | [teachers-fr.mp4](videos/teachers-fr.mp4) | [teachers-ar.mp4](videos/teachers-ar.mp4) | 2:32 |
+
+---
+
 ## العتاد
 
 DFRobot Maqueen Lite v4 (ROB0148) — روبوت تعليمي مبنيّ على micro:bit. أطقم ميكانيكيّة اختياريّة : Forklift (ROB0156-F)، Loader (ROB0156-L)، Beetle gripper (ROB0156-B)، Push (ROB0156-P).
