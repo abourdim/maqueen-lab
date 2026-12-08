@@ -185,6 +185,17 @@
   .card .chip.use  { color: var(--amber); border-color: rgba(251,191,36,0.35); }
   .card .chip.print { color: var(--cyan); border-color: rgba(56,189,248,0.35); }
 
+  /* Presentation video cards */
+  .card.video-card { grid-column: 1 / -1; cursor: default; }
+  .card.video-card video {
+    width: 100%; max-width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #000;
+    margin: 6px 0 4px;
+  }
+
   /* Audience badge top-right of card */
   .card .who {
     position: absolute;
@@ -300,6 +311,23 @@
     <p class="lead" data-i18n="sec_kids_lead">Pages a child <b>opens directly</b>. Friendly tone, big buttons, illustrated mascot, age-10+ vocabulary. No engineer jargon.</p>
     <div class="cards">
 
+      <div class="card video-card">
+        <span class="who">Kid</span>
+        <div class="top">
+          <div class="ic">🎬</div>
+          <div>
+            <h3 data-i18n="card_vkids_h">Watch: Meet Maqueen Lab</h3>
+            <div class="filename" data-vid-name="kids">videos/kids-en.mp4</div>
+          </div>
+        </div>
+        <video controls preload="metadata" playsinline data-vid="kids" src="../videos/kids-en.mp4"></video>
+        <div class="meta-row">
+          <span class="chip lang">EN · FR · AR</span>
+          <span class="chip use">2:30</span>
+          <span class="chip" data-i18n="card_vkids_tag">Start here</span>
+        </div>
+      </div>
+
       <a class="card" href="../start.html">
         <span class="who">Kid</span>
         <div class="top">
@@ -359,6 +387,23 @@
     <h2 data-i18n="sec_teach_h">👨‍🏫 For Teachers / Parents</h2>
     <p class="lead" data-i18n="sec_teach_lead">Pages for the <b>grown-up running the workshop</b>. Lesson plans, prep checklists, classroom logistics, prompts to give kids, what to do when things go wrong.</p>
     <div class="cards">
+
+      <div class="card video-card">
+        <span class="who">Teacher</span>
+        <div class="top">
+          <div class="ic">🎬</div>
+          <div>
+            <h3 data-i18n="card_vteach_h">Watch: Maqueen Lab for teachers</h3>
+            <div class="filename" data-vid-name="teachers">videos/teachers-en.mp4</div>
+          </div>
+        </div>
+        <video controls preload="metadata" playsinline data-vid="teachers" src="../videos/teachers-en.mp4"></video>
+        <div class="meta-row">
+          <span class="chip lang">EN · FR · AR</span>
+          <span class="chip use">2:32</span>
+          <span class="chip" data-i18n="card_vteach_tag">Before the first workshop</span>
+        </div>
+      </div>
 
       <a class="card" href="../workshops/hub.html">
         <span class="who">Teacher</span>
@@ -742,7 +787,11 @@ const T = {
     card_github_h:     'Source on GitHub',
     card_github_p:     'The whole repo: app, firmware, workshop materials, build scripts, change log. MIT-licensed — fork it, modify it, run your own workshop with the same tools.',
     card_github_use:   'Fork / contribute',
-    card_github_tag:   'MIT license'
+    card_github_tag:   'MIT license',
+    card_vkids_h:      'Watch: Meet Maqueen Lab',
+    card_vkids_tag:    'Start here',
+    card_vteach_h:     'Watch: Maqueen Lab for teachers',
+    card_vteach_tag:   'Before the first workshop'
   },
   fr: {
     header_title:    'Maqueen Lab // Documentation',
@@ -806,7 +855,11 @@ const T = {
     card_github_h:     'Code Source sur GitHub',
     card_github_p:     "Le dépôt complet : app, firmware, supports d'atelier, scripts de build, journal des changements. Sous licence MIT — forke-le, modifie-le, lance ton propre atelier avec les mêmes outils.",
     card_github_use:   'Forker / contribuer',
-    card_github_tag:   'Licence MIT'
+    card_github_tag:   'Licence MIT',
+    card_vkids_h:      'Vidéo : Découvre Maqueen Lab',
+    card_vkids_tag:    'Commence ici',
+    card_vteach_h:     'Vidéo : Maqueen Lab pour les enseignants',
+    card_vteach_tag:   'Avant le premier atelier'
   },
   ar: {
     header_title:    'مكوين لاب // التوثيق',
@@ -870,7 +923,11 @@ const T = {
     card_github_h:     'الكود المصدري على GitHub',
     card_github_p:     'المستودع كاملاً: التطبيق، البرنامج الثابت، موادّ الورشة، سكربتات البناء، سجلّ التغييرات. برخصة MIT — انسخه، عدّله، شغّل ورشتك الخاصّة بنفس الأدوات.',
     card_github_use:   'انسخ / ساهم',
-    card_github_tag:   'رخصة MIT'
+    card_github_tag:   'رخصة MIT',
+    card_vkids_h:      'فيديو: تعرّف على مكوين لاب',
+    card_vkids_tag:    'ابدأ من هنا',
+    card_vteach_h:     'فيديو: مكوين لاب للمعلّمين',
+    card_vteach_tag:   'قبل الورشة الأولى'
   }
 };
 
@@ -883,6 +940,14 @@ function setL(lang) {
   document.documentElement.lang = lang;
   document.documentElement.dir  = (lang === 'ar') ? 'rtl' : 'ltr';
   document.querySelectorAll('.lang-pill[data-lang]').forEach(p => p.classList.toggle('active', p.dataset.lang === lang));
+  // Presentation videos follow the page language (kids-en.mp4, teachers-fr.mp4, ...)
+  const vl = ['en', 'fr', 'ar'].includes(lang) ? lang : 'en';
+  document.querySelectorAll('video[data-vid]').forEach(v => {
+    const file = 'videos/' + v.dataset.vid + '-' + vl + '.mp4';
+    if (v.getAttribute('src') !== '../' + file) { v.pause(); v.setAttribute('src', '../' + file); v.load(); }
+    const name = document.querySelector('[data-vid-name="' + v.dataset.vid + '"]');
+    if (name) name.textContent = file;
+  });
   try { localStorage.setItem('robi.lang', lang); } catch (e) {}
 }
 document.querySelectorAll('.lang-pill[data-lang]').forEach(btn => btn.addEventListener('click', () => setL(btn.dataset.lang)));
